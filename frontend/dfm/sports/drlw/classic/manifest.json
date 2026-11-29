@@ -1,0 +1,19 @@
+{
+  "module": "drlw.classic.frontend",
+  "sport_code": "DRLW",
+  "game_mode": "classic",
+  "version": "0.1.0",
+  "status": "navigation-foundation",
+  "backend_manifest": "backend/dfm/sports/drlw/classic/manifest.json",
+  "screens": [
+    "overview",
+    "roster",
+    "overall-rankings",
+    "leagues",
+    "marketplace",
+    "fixture",
+    "awards"
+  ],
+  "authentication": "deferred-to-final-phase",
+  "persistence": "not-connected-preview-only"
+}
