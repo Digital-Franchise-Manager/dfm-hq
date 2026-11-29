@@ -1,0 +1,14 @@
+{
+  "name": "@dfm/drlw-game-classic",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Independent DRLW Classic contracts; no DRL competition logic.",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./src/index.ts"
+    }
+  }
+}
