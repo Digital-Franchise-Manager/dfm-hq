@@ -1,0 +1,2 @@
+import React from "react";
+export function DraftTradePanel() { return <section className="drldp-module"><header><span>FRANCHISE-TO-FRANCHISE</span><h3>TRADE CENTRE</h3></header><div className="drldp-module-state"><b>TRADE SERVICE NOT CONNECTED</b><p>Trade offers, requested players, counteroffers, acceptance, review periods and completed transfers will be displayed from the Trade Engine. No player ownership is changed in this preview.</p></div></section>; }
