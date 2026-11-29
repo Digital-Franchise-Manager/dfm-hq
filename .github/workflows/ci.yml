@@ -1,7 +1,7 @@
 name: DFM Quality Checks
 on:
   push:
-    branches: [main, "security/**", "feature/**"]
+    branches: [main, "security/**", "feature/**", "codex/**"]
   pull_request:
     branches: [main, "feature/**"]
   workflow_dispatch:
