@@ -1,0 +1,13 @@
+{
+  "module": "drlw.draft",
+  "sport_code": "DRLW",
+  "game_mode": "draft",
+  "version": "0.1.0",
+  "status": "foundation-only",
+  "core_path": "backend/dfm/sports/drlw/draft/core",
+  "packages_path": "backend/dfm/sports/drlw/draft/packages",
+  "typescript_package": "@dfm/drlw-game-draft",
+  "engines": [],
+  "rules_status": "awaiting-DRLW-specific-rules",
+  "independent_engine_boundary": true
+}
