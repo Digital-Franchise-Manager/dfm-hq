@@ -3,20 +3,27 @@
   "sport_code": "DRL",
   "game_mode": "draft",
   "version": "0.1.0",
+  "status": "navigation-foundation",
   "backend_manifest": "backend/dfm/sports/drl/draft/manifest.json",
-  "core_path": "frontend/dfm/drl/draft-premiership/core",
-  "packages_path": "frontend/dfm/drl/draft-premiership/packages",
   "typescript_package": "@dfm/web-game-draft",
-  "engines": [
-    "core/draft_engine",
-    "core/draft_order_engine",
-    "core/awards_engine",
-    "core/newsroom",
-    "core/ladder_engine",
-    "core/squad_engine",
-    "core/points_engine",
-    "core/lockout_engine",
-    "core/trade_engine",
-    "core/waiver_engine"
-  ]
+  "screens": [
+    "dashboard",
+    "active-leagues",
+    "create-league",
+    "join-league",
+    "league-news",
+    "league-chatroom",
+    "league-roster",
+    "league-marketplace",
+    "league-fixture",
+    "league-standings"
+  ],
+  "marketplace_sections": [
+    "f2f",
+    "rfa",
+    "fa"
+  ],
+  "fixture_rounds": 27,
+  "authentication": "deferred-to-final-phase",
+  "persistence": "not-connected-preview-only"
 }
