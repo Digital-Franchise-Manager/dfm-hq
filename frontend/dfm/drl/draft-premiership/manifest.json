@@ -1,0 +1,22 @@
+{
+  "module": "drl.draft.frontend",
+  "sport_code": "DRL",
+  "game_mode": "draft",
+  "version": "0.1.0",
+  "backend_manifest": "backend/dfm/sports/drl/draft/manifest.json",
+  "core_path": "frontend/dfm/drl/draft-premiership/core",
+  "packages_path": "frontend/dfm/drl/draft-premiership/packages",
+  "typescript_package": "@dfm/web-game-draft",
+  "engines": [
+    "core/draft_engine",
+    "core/draft_order_engine",
+    "core/awards_engine",
+    "core/newsroom",
+    "core/ladder_engine",
+    "core/squad_engine",
+    "core/points_engine",
+    "core/lockout_engine",
+    "core/trade_engine",
+    "core/waiver_engine"
+  ]
+}

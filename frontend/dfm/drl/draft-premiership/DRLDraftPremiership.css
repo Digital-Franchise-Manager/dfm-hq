@@ -1,0 +1,69 @@
+.drldp-app{min-height:100vh;background:#080a08;color:#f5f7f2;font-family:Inter,Arial,sans-serif}
+.drldp-app *{box-sizing:border-box}
+.drldp-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:66px;padding:0 clamp(14px,3vw,36px);border-bottom:1px solid rgba(255,255,255,.12);background:rgba(8,10,8,.97);backdrop-filter:blur(12px)}
+.drldp-back{display:flex;align-items:center;gap:9px;border:0;background:transparent;color:#c7ff00;font-size:9px;font-weight:900;letter-spacing:.1em;cursor:pointer}
+.drldp-back span{font-size:18px}
+.drldp-brand{display:flex;align-items:center;gap:10px;font-family:'Barlow Condensed',Impact,sans-serif;font-size:17px;font-weight:900;letter-spacing:.08em}
+.drldp-brand span{display:grid;place-items:center;width:34px;height:34px;border:1px solid #c7ff00;color:#c7ff00;clip-path:polygon(0 0,100% 0,100% 76%,50% 100%,0 76%)}
+.drldp-header-status{color:#899084;font-size:8px;font-weight:900;letter-spacing:.13em}
+.drldp-main{width:100%;max-width:1450px;margin:0 auto;padding:clamp(18px,3vw,38px)}
+.drldp-content{max-width:1160px;margin:0 auto}
+.drldp-breadcrumb{margin-bottom:23px;color:#858b7e;font-size:8px;font-weight:900;letter-spacing:.14em}
+.drldp-breadcrumb span{padding:0 8px;color:#c7ff00}
+.drldp-hero{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:clamp(22px,4vw,42px);border:1px solid rgba(199,255,0,.3);background:linear-gradient(115deg,rgba(199,255,0,.13),#10130f 65%)}
+.drldp-kicker{color:#c7ff00;font-size:8px;font-weight:900;letter-spacing:.16em}
+.drldp-hero h1{margin:12px 0;font-family:'Barlow Condensed',Impact,sans-serif;font-size:clamp(42px,7vw,76px);line-height:.9;letter-spacing:.01em}
+.drldp-hero h1 em,.drldp-league-banner h2 em{color:#c7ff00;font-style:normal}
+.drldp-hero p,.drldp-league-banner p{max-width:690px;color:#b4baad;font-size:11px;line-height:1.8}
+.drldp-hero-mark{display:grid;place-items:center;flex:0 0 clamp(76px,13vw,150px);width:clamp(76px,13vw,150px);height:clamp(90px,15vw,170px);border:3px solid #c7ff00;clip-path:polygon(0 0,100% 0,100% 75%,50% 100%,0 75%);color:#c7ff00;font-family:'Barlow Condensed',Impact,sans-serif;font-size:clamp(30px,5vw,58px);font-weight:900}
+.drldp-preview-tag{display:inline-flex;margin-top:12px;padding:7px 9px;border:1px solid rgba(199,255,0,.35);color:#c7ff00;font-size:7px;font-weight:900;letter-spacing:.12em}
+.drldp-destination-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}
+.drldp-destination{display:flex;min-height:175px;flex-direction:column;align-items:flex-start;padding:20px;border:1px solid rgba(255,255,255,.14);background:#10130f;color:#f5f7f2;text-align:left;cursor:pointer;transition:border-color .18s,transform .18s}
+.drldp-destination:hover{border-color:#c7ff00;transform:translateY(-2px)}
+.drldp-destination>span{color:#c7ff00;font-size:7px;font-weight:900;letter-spacing:.13em}
+.drldp-destination strong{margin-top:22px;font-family:'Barlow Condensed',Impact,sans-serif;font-size:27px}
+.drldp-destination small{margin-top:5px;color:#969d90;font-size:9px;line-height:1.5}
+.drldp-destination b{margin-top:auto;padding-top:18px;color:#c7ff00;font-size:8px;letter-spacing:.1em}
+.drldp-featured{border-color:rgba(199,255,0,.45);background:linear-gradient(140deg,rgba(199,255,0,.1),#10130f 65%)}
+.drldp-notice{margin-top:16px;padding:17px 19px;border-left:2px solid #c7ff00;background:#10130f}
+.drldp-notice strong{color:#c7ff00;font-size:8px;letter-spacing:.12em}
+.drldp-notice p{margin:7px 0 0;color:#aeb4a7;font-size:10px;line-height:1.7}
+.drldp-panel{margin-top:14px;padding:clamp(16px,3vw,27px);border:1px solid rgba(255,255,255,.13);background:#0d100d}
+.drldp-panel-heading{margin-bottom:20px}
+.drldp-panel-heading>span{color:#c7ff00;font-size:8px;font-weight:900;letter-spacing:.14em}
+.drldp-panel-heading h2{margin:7px 0 0;font-family:'Barlow Condensed',Impact,sans-serif;font-size:clamp(28px,4vw,42px)}
+.drldp-empty{padding:clamp(18px,3vw,28px);border:1px dashed rgba(199,255,0,.25);background:rgba(255,255,255,.02)}
+.drldp-empty>strong{color:#c7ff00;font-size:9px;font-weight:900;letter-spacing:.1em}
+.drldp-empty p{max-width:760px;margin:10px 0;color:#aeb4a7;font-size:10px;line-height:1.8}
+.drldp-empty>small{display:block;margin-top:10px;color:#828a7d;font-size:8px}
+.drldp-primary{min-height:40px;margin-top:13px;padding:0 16px;border:1px solid #c7ff00;background:#c7ff00;color:#090b08;font-size:8px;font-weight:900;letter-spacing:.1em;cursor:pointer}
+.drldp-primary:disabled{opacity:.45;cursor:not-allowed}
+.drldp-form{display:grid;max-width:620px;gap:15px}
+.drldp-form label{display:grid;gap:7px;color:#c7ff00;font-size:8px;font-weight:900;letter-spacing:.1em}
+.drldp-form input,.drldp-form select{width:100%;min-height:43px;padding:0 12px;border:1px solid rgba(255,255,255,.18);border-radius:0;background:#080a08;color:#f5f7f2;font-size:11px}
+.drldp-form input:focus,.drldp-form select:focus{outline:1px solid #c7ff00;outline-offset:1px}
+.drldp-inline-note{margin:0;color:#8f9789;font-size:9px;line-height:1.7}
+.drldp-feedback{margin-top:15px;padding:12px;border:1px solid rgba(199,255,0,.3);color:#c7ff00;font-size:10px;line-height:1.6}
+.drldp-league-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:clamp(18px,3vw,30px);border:1px solid rgba(199,255,0,.25);background:linear-gradient(110deg,rgba(199,255,0,.1),#10130f 70%)}
+.drldp-league-banner h2{margin:8px 0;font-family:'Barlow Condensed',Impact,sans-serif;font-size:clamp(32px,5vw,48px)}
+.drldp-tabs{display:flex;gap:5px;margin:14px 0;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.drldp-tabs button{flex:0 0 auto;min-height:40px;padding:0 15px;border:1px solid rgba(255,255,255,.13);background:#10130f;color:#aeb4a7;font-size:9px;font-weight:900;cursor:pointer}
+.drldp-tabs button.active{border-color:#c7ff00;background:rgba(199,255,0,.1);color:#c7ff00}
+.drldp-market-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:13px}
+.drldp-market-tabs button{display:flex;min-height:66px;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:10px;border:1px solid rgba(255,255,255,.14);background:#10130f;color:#f5f7f2;text-align:left;cursor:pointer}
+.drldp-market-tabs button.active{border-color:#c7ff00;background:rgba(199,255,0,.08)}
+.drldp-market-tabs strong{color:#c7ff00;font-family:'Barlow Condensed',Impact,sans-serif;font-size:19px}
+.drldp-market-tabs small{color:#9da496;font-size:8px}
+.drldp-action-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.drldp-action-chips span{padding:7px 9px;border:1px solid rgba(199,255,0,.25);color:#c7ff00;font-size:7px;font-weight:900;letter-spacing:.08em}
+.drldp-round-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.drldp-round-heading strong{font-family:'Barlow Condensed',Impact,sans-serif;font-size:25px}
+.drldp-round-heading span{color:#929a8d;font-size:8px;font-weight:900;letter-spacing:.1em}
+.drldp-round-strip{display:flex;gap:5px;overflow-x:auto;padding:4px 2px 13px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.drldp-round-strip button{flex:0 0 36px;height:36px;border:1px solid rgba(255,255,255,.15);background:#10130f;color:#aeb4a7;font-size:9px;font-weight:900;cursor:pointer}
+.drldp-round-strip button.active{border-color:#c7ff00;background:#c7ff00;color:#090b08}
+.drldp-footer{display:flex;align-items:center;gap:16px;margin-top:35px;padding:17px 0;border-top:1px solid rgba(255,255,255,.12);color:#8b9385;font-size:7px;font-weight:900;letter-spacing:.13em}
+.drldp-footer span:nth-child(2){color:#c7ff00}
+.drldp-footer button{margin-left:auto;border:0;background:transparent;color:#c7ff00;font-size:8px;font-weight:900;cursor:pointer}
+@media(max-width:700px){.drldp-header{min-height:60px;gap:8px;padding:0 12px}.drldp-brand{gap:7px;font-size:13px}.drldp-brand span{width:29px;height:30px}.drldp-header-status{font-size:6px}.drldp-main{padding:15px 12px 24px}.drldp-destination-grid{grid-template-columns:1fr}.drldp-destination{min-height:135px}.drldp-destination strong{margin-top:14px}.drldp-hero{align-items:flex-start}.drldp-hero-mark{margin-top:20px}.drldp-market-tabs{grid-template-columns:1fr}.drldp-market-tabs button{min-height:54px}.drldp-league-banner{align-items:flex-start;flex-direction:column}.drldp-footer{flex-wrap:wrap}.drldp-footer button{width:100%;margin:4px 0 0;text-align:left}}
+@media(prefers-reduced-motion:reduce){.drldp-destination{transition:none}}
