@@ -1,0 +1,22 @@
+{
+  "module": "drlw",
+  "sport_code": "DRLW",
+  "display_name": "Digital Rugby League Women's",
+  "version": "0.1.0",
+  "status": "independent-foundation",
+  "independence": {
+    "separate_from": [
+      "drl"
+    ],
+    "competition_engines": true,
+    "competition_data": true,
+    "frontend": true
+  },
+  "modes": {
+    "classic": "backend/dfm/sports/drlw/classic/manifest.json",
+    "draft": "backend/dfm/sports/drlw/draft/manifest.json"
+  },
+  "rules_status": "not-defined-in-this-foundation",
+  "authentication": "deferred-to-final-phase",
+  "persistence": "not-connected"
+}
