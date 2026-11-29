@@ -1,0 +1,2 @@
+import React from "react";
+export function DraftEnginePanel() { return <section className="drldp-module"><header><span>PLAYER SELECTION</span><h3>DRAFT SESSION</h3></header><div className="drldp-module-state"><b>DRAFT SESSION SERVICE NOT CONNECTED</b><p>Draft session status, pick validation and player availability will be presented here from the Draft Engine. No draft picks are simulated.</p></div></section>; }
