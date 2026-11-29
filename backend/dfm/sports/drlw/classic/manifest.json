@@ -1,0 +1,13 @@
+{
+  "module": "drlw.classic",
+  "sport_code": "DRLW",
+  "game_mode": "classic",
+  "version": "0.1.0",
+  "status": "foundation-only",
+  "core_path": "backend/dfm/sports/drlw/classic/core",
+  "packages_path": "backend/dfm/sports/drlw/classic/packages",
+  "typescript_package": "@dfm/drlw-game-classic",
+  "engines": [],
+  "rules_status": "awaiting-DRLW-specific-rules",
+  "independent_engine_boundary": true
+}
