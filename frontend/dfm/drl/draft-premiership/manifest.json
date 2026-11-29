@@ -2,28 +2,29 @@
   "module": "drl.draft.frontend",
   "sport_code": "DRL",
   "game_mode": "draft",
-  "version": "0.1.0",
-  "status": "navigation-foundation",
+  "version": "0.2.0",
+  "status": "responsive-engine-interface-preview",
   "backend_manifest": "backend/dfm/sports/drl/draft/manifest.json",
   "typescript_package": "@dfm/web-game-draft",
-  "screens": [
-    "dashboard",
-    "active-leagues",
-    "create-league",
-    "join-league",
-    "league-news",
-    "league-chatroom",
-    "league-roster",
-    "league-marketplace",
-    "league-fixture",
-    "league-standings"
+  "core_path": "frontend/dfm/drl/draft-premiership/core",
+  "engines": [
+    "core/draft_engine",
+    "core/draft_order_engine",
+    "core/squad_engine",
+    "core/trade_engine",
+    "core/waiver_engine",
+    "core/points_engine",
+    "core/ladder_engine",
+    "core/awards_engine",
+    "core/odds_engine",
+    "core/newsroom",
+    "core/lockout_engine"
   ],
-  "marketplace_sections": [
-    "f2f",
-    "rfa",
-    "fa"
-  ],
-  "fixture_rounds": 27,
+  "screens": ["dashboard","active-leagues","create-league","join-league","league-news","league-chatroom","league-roster","league-marketplace","league-fixture","league-standings"],
+  "marketplace_sections": ["f2f","rfa","fa"],
+  "season_structure": {"regular_season_rounds": 23,"finals_rounds": 4,"total_rounds": 27,"finals_start_round": 24},
+  "responsive_targets": ["Apple iPhone","Apple iPad","Android phones","Android tablets","foldable devices","desktop browsers"],
+  "responsive_requirements": ["fluid layouts","touch-first controls","portrait and landscape","safe-area insets","keyboard accessibility","reduced motion","no fixed-width page overflow"],
   "authentication": "deferred-to-final-phase",
   "persistence": "not-connected-preview-only"
 }
