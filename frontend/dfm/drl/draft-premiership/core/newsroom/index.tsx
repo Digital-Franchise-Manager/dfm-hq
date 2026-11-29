@@ -1,0 +1,2 @@
+import React from "react";
+export function DraftNewsroomPanel() { return <section className="drldp-module"><header><span>LEAGUE PUBLICATIONS</span><h3>LEAGUE NEWSROOM</h3></header><div className="drldp-module-state"><b>NEWSROOM SERVICE NOT CONNECTED</b><p>Verified league announcements, editorial stories, fixture releases, trade notices, deadlines and award announcements will appear here. System announcements belong in Newsroom, not Chatroom.</p></div></section>; }
