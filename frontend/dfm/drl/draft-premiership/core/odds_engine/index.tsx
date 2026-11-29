@@ -1,0 +1,2 @@
+import React from "react";
+export function DraftOddsPanel() { return <section className="drldp-module"><header><span>DFM MODELLED PROJECTIONS</span><h3>PREMIERSHIP ODDS</h3></header><div className="drldp-module-state"><b>ODDS SERVICE NOT CONNECTED</b><p>League and fixture projections will be displayed as DFM modelled probabilities and decimal projections, not bookmaker prices or betting offers.</p></div></section>; }
