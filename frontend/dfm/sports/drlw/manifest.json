@@ -1,0 +1,14 @@
+{
+  "module": "drlw.frontend",
+  "sport_code": "DRLW",
+  "display_name": "Digital Rugby League Women's",
+  "version": "0.1.0",
+  "status": "independent-navigation-foundation",
+  "backend_manifest": "backend/dfm/sports/drlw/manifest.json",
+  "competition_modes": {
+    "classic": "frontend/dfm/sports/drlw/classic/manifest.json",
+    "draft": "frontend/dfm/sports/drlw/draft/manifest.json"
+  },
+  "authentication": "deferred-to-final-phase",
+  "persistence": "not-connected-preview-only"
+}
