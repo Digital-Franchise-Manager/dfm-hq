@@ -1,0 +1,2 @@
+import React from "react";
+export function DraftPointsPanel() { return <section className="drldp-module"><header><span>SCORING & PERFORMANCE</span><h3>POINTS CENTRE</h3></header><div className="drldp-module-state"><b>POINTS SERVICE NOT CONNECTED</b><p>Verified player scores, franchise round totals, multipliers and scoring status will be presented from the Draft Points Engine. The front end will not calculate or alter official scores.</p></div></section>; }
