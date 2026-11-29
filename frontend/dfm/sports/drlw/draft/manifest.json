@@ -1,0 +1,20 @@
+{
+  "module": "drlw.draft.frontend",
+  "sport_code": "DRLW",
+  "game_mode": "draft",
+  "version": "0.1.0",
+  "status": "navigation-foundation",
+  "backend_manifest": "backend/dfm/sports/drlw/draft/manifest.json",
+  "screens": [
+    "overview",
+    "active-leagues",
+    "create-league",
+    "join-league",
+    "roster",
+    "marketplace",
+    "fixture",
+    "standings"
+  ],
+  "authentication": "deferred-to-final-phase",
+  "persistence": "not-connected-preview-only"
+}
