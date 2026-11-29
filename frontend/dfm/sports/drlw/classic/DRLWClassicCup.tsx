@@ -14,6 +14,10 @@ const screens: { id: Screen; label: string; detail: string }[] = [
 ];
 export default function DRLWClassicCup({ onExit }: Props) {
   const [screen, setScreen] = useState<Screen>("overview");
-  const active = screens.find((item) => item.id === screen) ?? screens[0];
+  const active = screens.find((item) => item.id === screen) ?? {
+    id: "overview" as Screen,
+    label: "Competition Overview",
+    detail: "DRLW Classic Cup home"
+  };
   return <main className="drlw-app"><header className="drlw-header"><button onClick={onExit}>← DFM HQ</button><div><span>DRLW</span><strong>CLASSIC CUP</strong></div><small>INDEPENDENT SPORT ENVIRONMENT</small></header><section className="drlw-hero"><p>DIGITAL RUGBY LEAGUE WOMEN'S</p><h1>CLASSIC <em>CUP.</em></h1><span>Dedicated women's competition foundation. Separate from DRL.</span></section><nav className="drlw-nav" aria-label="DRLW Classic Cup navigation">{screens.map((item) => <button key={item.id} className={screen === item.id ? "active" : ""} onClick={() => setScreen(item.id)}>{item.label}</button>)}</nav><section className="drlw-panel"><span className="drlw-kicker">DRLW CLASSIC / {active.label.toUpperCase()}</span><h2>{active.label}</h2><p>{active.detail}</p><div className="drlw-notice"><strong>FOUNDATION PREVIEW</strong><span>No DRL rules, player records, results or competition data are reused. DRLW-specific rules must be established before engines are implemented.</span></div></section><footer className="drlw-footer">DIGITAL RUGBY LEAGUE WOMEN'S · CLASSIC CUP</footer></main>;
 }
