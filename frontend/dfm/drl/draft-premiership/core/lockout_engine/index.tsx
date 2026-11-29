@@ -1,0 +1,2 @@
+import React from "react";
+export function DraftLockoutPanel() { return <section className="drldp-module"><header><span>ROUND ACCESS CONTROL</span><h3>LOCKOUT STATUS</h3></header><div className="drldp-module-state"><b>LOCKOUT SERVICE NOT CONNECTED</b><p>Round lockout times and action restrictions will be displayed from the Lockout Engine. No action is represented as available until the authoritative service confirms it.</p></div></section>; }
