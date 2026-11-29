@@ -1,0 +1,2 @@
+import React from "react";
+export function DraftOrderPanel() { return <section className="drldp-module"><header><span>SELECTION SEQUENCE</span><h3>DRAFT ORDER</h3></header><div className="drldp-module-state"><b>DRAFT ORDER SERVICE NOT CONNECTED</b><p>Franchise order, pick number, round sequence and snake/linear order presentation will be supplied by the Draft Order Engine.</p></div></section>; }
