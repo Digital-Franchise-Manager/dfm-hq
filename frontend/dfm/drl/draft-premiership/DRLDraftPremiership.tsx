@@ -1,58 +1,129 @@
 import React, { useState } from "react";
 import "./DRLDraftPremiership.css";
-import { DraftEnginePanel, DraftOrderPanel, DraftSquadPanel, DraftTradePanel, DraftWaiverPanel, DraftPointsPanel, DraftLadderPanel, DraftAwardsPanel, DraftOddsPanel, DraftNewsroomPanel, DraftLockoutPanel, DRAFT_ROUNDS } from "./core";
+import DMLDraftPremiershipArchive from "./DMLDraftPremiershipArchive";
 
 type Screen = "dashboard" | "active-leagues" | "create-league" | "join-league" | "league";
-type LeagueTab = "news" | "chatroom" | "roster" | "marketplace" | "fixture" | "standings";
-type MarketTab = "f2f" | "rfa" | "fa";
-const leagueTabs: { id: LeagueTab; label: string }[] = [
-  { id: "news", label: "News" }, { id: "chatroom", label: "Chatroom" }, { id: "roster", label: "Roster" },
-  { id: "marketplace", label: "Marketplace" }, { id: "fixture", label: "Fixture" }, { id: "standings", label: "Standings" }
-];
-const marketTabs: { id: MarketTab; label: string; description: string }[] = [
-  { id: "f2f", label: "F2F", description: "Franchise-to-Franchise" },
-  { id: "rfa", label: "RFA", description: "Restricted Free Agent" }, { id: "fa", label: "FA", description: "Free Agent" }
-];
 type Props = { onExit: () => void };
+
 export default function DRLDraftPremiership({ onExit }: Props) {
-  const [screen,setScreen]=useState<Screen>("dashboard");
-  const [leagueTab,setLeagueTab]=useState<LeagueTab>("news");
-  const [marketTab,setMarketTab]=useState<MarketTab>("f2f");
-  const [leagueName,setLeagueName]=useState("");
-  const [privacy,setPrivacy]=useState<"private"|"public">("private");
-  const [leagueSearch,setLeagueSearch]=useState("");
-  const [inviteCode,setInviteCode]=useState("");
-  const [notice,setNotice]=useState("");
-  const [round,setRound]=useState(1);
-  const [standingsView,setStandingsView]=useState<"competition"|"players"|"coaches">("competition");
-  const [positionFilter,setPositionFilter]=useState("ALL");
-  const [selectedRosterAction,setSelectedRosterAction]=useState<"none"|"trade"|"captain"|"vice-captain"|"swap">("none");
-  const navigate=(next:Screen)=>{setNotice("");setScreen(next);if(next==="league"){setLeagueTab("news");setMarketTab("f2f");setRound(1);}};
-  const back=()=>{if(screen==="dashboard"){onExit();return;}navigate(screen==="league"?"active-leagues":"dashboard");};
-  const title=screen==="dashboard"?"DRAFT PREMIERSHIP":screen==="active-leagues"?"ACTIVE LEAGUES":screen==="create-league"?"CREATE A LEAGUE":screen==="join-league"?"JOIN A LEAGUE":"LEAGUE WORKSPACE";
-  const roundStage=round<=23?"REGULAR SEASON":"FINALS";
-  let content:React.ReactNode;
-  if(screen==="dashboard") content=<>
-    <section className="drldp-hero"><div><span className="drldp-kicker">DIGITAL RUGBY LEAGUE / DRAFT MODE</span><h1>DRAFT <em>PREMIERSHIP.</em></h1><p>Every Draft league has its own franchise rosters, player market, fixture, standings and communications.</p><span className="drldp-preview-tag">NAVIGATION PREVIEW · NO ACCOUNT REQUIRED</span></div><div className="drldp-hero-mark" aria-hidden="true">DP</div></section>
-    <div className="drldp-destination-grid">
-      <button className="drldp-destination drldp-featured" onClick={()=>navigate("active-leagues")}><span>01 / YOUR COMPETITIONS</span><strong>ACTIVE LEAGUES</strong><small>Open your Draft league workspaces</small><b>VIEW ACTIVE LEAGUES ↗</b></button>
-      <button className="drldp-destination" onClick={()=>navigate("join-league")}><span>02 / FIND A COMPETITION</span><strong>JOIN A LEAGUE</strong><small>Find a public league or enter an invitation code</small><b>FIND A LEAGUE ↗</b></button>
-      <button className="drldp-destination" onClick={()=>navigate("create-league")}><span>03 / COMMISSIONER</span><strong>CREATE A LEAGUE</strong><small>Preview the league setup pathway</small><b>CREATE A LEAGUE ↗</b></button>
-    </div>
-    <div className="drldp-notice"><strong>DRAFT COMPETITION STRUCTURE</strong><p>League-based competition: 23 regular-season rounds followed by four finals rounds (Rounds 24–27). There is no standalone Draft overall rankings competition.</p></div>
-  </>;
-  else if(screen==="active-leagues") content=<section className="drldp-panel"><div className="drldp-panel-heading"><span>YOUR COMPETITIONS</span><h2>ACTIVE LEAGUES</h2></div><div className="drldp-empty"><strong>LEAGUE MEMBERSHIP SERVICE NOT CONNECTED</strong><p>Your active Draft leagues will appear here when the secured league service is implemented. No sample memberships are fabricated.</p><button className="drldp-primary" onClick={()=>navigate("league")}>PREVIEW INDIVIDUAL LEAGUE WORKSPACE</button><small>Preview only — no membership is created.</small></div></section>;
-  else if(screen==="create-league") content=<section className="drldp-panel"><div className="drldp-panel-heading"><span>COMMISSIONER / LEAGUE SETUP</span><h2>CREATE A LEAGUE</h2></div><form className="drldp-form" onSubmit={e=>{e.preventDefault();setNotice("League creation is not connected. No league has been created or saved.");}}><label>LEAGUE NAME<input value={leagueName} onChange={e=>setLeagueName(e.target.value)} placeholder="Enter a league name" maxLength={60} required/></label><label>LEAGUE VISIBILITY<select value={privacy} onChange={e=>setPrivacy(e.target.value as "private"|"public")}><option value="private">Private league</option><option value="public">Public league</option></select></label><p className="drldp-inline-note">Preview only. League setup, invitations and persistence are deferred until the secured services phase.</p><button className="drldp-primary" type="submit" disabled={!leagueName.trim()}>CONTINUE TO LEAGUE SETUP</button></form>{notice&&<p className="drldp-feedback" role="status">{notice}</p>}</section>;
-  else if(screen==="join-league") content=<section className="drldp-panel"><div className="drldp-panel-heading"><span>FIND A COMPETITION</span><h2>JOIN A LEAGUE</h2></div><form className="drldp-form" onSubmit={e=>{e.preventDefault();setNotice("League discovery and joining are not connected. No membership has been created.");}}><label>PUBLIC LEAGUE SEARCH<input value={leagueSearch} onChange={e=>setLeagueSearch(e.target.value)} placeholder="Search public Draft leagues"/></label><label>PRIVATE INVITATION CODE<input value={inviteCode} onChange={e=>setInviteCode(e.target.value)} placeholder="Enter invitation code" maxLength={32}/></label><p className="drldp-inline-note">Discovery and membership changes require the secured Draft league service.</p><button className="drldp-primary" type="submit" disabled={!leagueSearch.trim()&&!inviteCode.trim()}>SEARCH / CONTINUE</button></form>{notice&&<p className="drldp-feedback" role="status">{notice}</p>}</section>;
-  else content=<>
-    <section className="drldp-league-banner"><div><span className="drldp-kicker">DRAFT LEAGUE / WORKSPACE PREVIEW</span><h2>YOUR <em>LEAGUE.</em></h2><p>League-specific competition tools and communications are grouped together. This is not a live league.</p></div><span className="drldp-preview-tag">PREVIEW ONLY</span></section>
-    <nav className="drldp-tabs" aria-label="Draft league navigation">{leagueTabs.map(tab=><button key={tab.id} className={leagueTab===tab.id?"active":""} onClick={()=>setLeagueTab(tab.id)} aria-pressed={leagueTab===tab.id}>{tab.label}</button>)}</nav>
-    {leagueTab==="news"&&<DraftNewsroomPanel/>}
-    {leagueTab==="chatroom"&&<section className="drldp-module"><header><span>LEAGUE COMMUNICATION</span><h3>CHATROOM / COACHES BOX</h3></header><div className="drldp-module-state"><b>CHAT SERVICE NOT CONNECTED</b><p>Permanent league group chat and authorised private manager messages require server-side membership checks and access controls. No messaging or private data is exposed in this preview.</p></div></section>}
-    {leagueTab==="roster"&&<><section className="drldp-module"><header><span>SELECTED FRANCHISE</span><h3>ROSTER MANAGEMENT</h3></header><div className="drldp-module-state"><b>DRAFT ROSTER SERVICE NOT CONNECTED</b><p>The Draft roster will use its own confirmed squad structure. Classic Cup positional counts are deliberately not applied to Draft.</p></div><div className="drldp-roster-actions"><button type="button" onClick={()=>setSelectedRosterAction("trade")}>TRADE PLAYER</button><button type="button" onClick={()=>setSelectedRosterAction("captain")}>SET CAPTAIN (C)</button><button type="button" onClick={()=>setSelectedRosterAction("vice-captain")}>SET VICE-CAPTAIN (VC)</button><button type="button" onClick={()=>setSelectedRosterAction("swap")}>SWAP PLAYER</button></div>{selectedRosterAction==="trade"&&<div className="drldp-module-state"><b>SELECT MARKETPLACE</b><div className="drldp-inline-actions">{marketTabs.map(tab=><button key={tab.id} onClick={()=>{setMarketTab(tab.id);setLeagueTab("marketplace");}}> {tab.label} </button>)}</div><p>Trade selection and confirmation remain preview-only until the roster and transaction services are connected.</p></div>}{selectedRosterAction!=="none"&&selectedRosterAction!=="trade"&&<p className="drldp-inline-note">This roster action is a preview. Player eligibility and captaincy validation require the secured Draft roster service.</p>}</section><div className="drldp-engine-pair"><DraftEnginePanel/><DraftOrderPanel/></div></>}
-    {leagueTab==="marketplace"&&<><div className="drldp-market-tabs">{marketTabs.map(tab=><button key={tab.id} className={marketTab===tab.id?"active":""} onClick={()=>setMarketTab(tab.id)} aria-pressed={marketTab===tab.id}><strong>{tab.label}</strong><small>{tab.description}</small></button>)}</div>{marketTab==="f2f"?<DraftTradePanel/>:<DraftWaiverPanel key={marketTab} initialMarket={marketTab}/>}</>}
-    {leagueTab==="fixture"&&<><section className="drldp-module"><header><span>SELECTED DRAFT LEAGUE</span><h3>ROUND {round} · {roundStage}</h3></header><div className="drldp-round-strip" aria-label="Select fixture round">{DRAFT_ROUNDS.map(item=><button key={item.round} className={round===item.round?"active":""} onClick={()=>setRound(item.round)} aria-pressed={round===item.round} aria-label={`Round ${item.round}, ${item.stage==="finals"?"finals":"regular season"}`}>{item.round}</button>)}</div><p className="drldp-round-caption">Rounds 1–23: Regular season · Rounds 24–27: Finals</p><div className="drldp-module-state"><b>FIXTURE SERVICE NOT CONNECTED</b><p>Verified league matchups, results, live status and future fixture projections will appear here when fixture data is connected.</p></div></section><div className="drldp-engine-pair"><DraftPointsPanel/><DraftLockoutPanel/></div></>}
-    {leagueTab==="standings"&&<section className="drldp-module"><header><span>SELECTED DRAFT LEAGUE</span><h3>STANDINGS</h3></header><nav className="drldp-standings-tabs" aria-label="Standings sections"><button className={standingsView==="competition"?"active":""} onClick={()=>setStandingsView("competition")}>COMPETITION STANDINGS</button><button className={standingsView==="players"?"active":""} onClick={()=>setStandingsView("players")}>PLAYER AWARDS STANDINGS</button><button className={standingsView==="coaches"?"active":""} onClick={()=>setStandingsView("coaches")}>COACH AWARDS STANDINGS</button></nav>{standingsView==="competition"&&<><DraftLadderPanel/><DraftOddsPanel/></>}{standingsView==="players"&&<><label className="drldp-position-filter">FILTER BY POSITION<select value={positionFilter} onChange={e=>setPositionFilter(e.target.value)}><option value="ALL">ALL POSITIONS</option>{["WFB","CTR","HLF","EDG","MID","HOK"].map(position=><option key={position} value={position}>{position}</option>)}</select></label><DraftAwardsPanel/><p className="drldp-inline-note">Player award standings columns: GP · TotW · MotM · MotR · TOT · Player of the Year odds. Position filtering will apply to the connected awards data.</p></>}{standingsView==="coaches"&&<><DraftAwardsPanel/><p className="drldp-inline-note">Coach award standings columns: PotM · TotW · PotR · MotM · CotR · MotR · TOT · Coach of the Year odds. Player of the Year and Coach of the Year are awarded at the end of the round before Week 1 of finals.</p></>}</section>}
-  </>;
-  return <main className="drldp-app"><header className="drldp-header"><button className="drldp-back" onClick={back}><span aria-hidden="true">←</span>{screen==="dashboard"?"DRL HQ":screen==="league"?"ACTIVE LEAGUES":"DRAFT PREMIERSHIP"}</button><div className="drldp-brand"><span>DRL</span><strong>DRAFT PREMIERSHIP</strong></div><span className="drldp-header-status">FOUNDATION PREVIEW</span></header><div className="drldp-main"><div className="drldp-content"><div className="drldp-breadcrumb">DIGITAL RUGBY LEAGUE <span>/</span> {title}</div>{content}<footer className="drldp-footer"><span>DIGITAL RUGBY LEAGUE</span><span>DRAFT PREMIERSHIP</span><button onClick={onExit}>RETURN TO DRL HQ</button></footer></div></div></main>;
+  const [screen, setScreen] = useState<Screen>("dashboard");
+  const [leagueName, setLeagueName] = useState("");
+  const [privacy, setPrivacy] = useState<"private" | "public">("private");
+  const [leagueSearch, setLeagueSearch] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const navigate = (next: Screen) => {
+    setNotice("");
+    setScreen(next);
+  };
+  const back = () => {
+    if (screen === "dashboard") {
+      onExit();
+      return;
+    }
+    navigate(screen === "league" ? "active-leagues" : "dashboard");
+  };
+
+  const title =
+    screen === "dashboard" ? "DRAFT PREMIERSHIP" :
+    screen === "active-leagues" ? "LEAGUE ARCHIVE" :
+    screen === "create-league" ? "CREATE A LEAGUE" :
+    screen === "join-league" ? "JOIN A LEAGUE" : "DML DRAFT PREMIERSHIP 2026";
+
+  let content: React.ReactNode;
+
+  if (screen === "dashboard") {
+    content = <>
+      <section className="drldp-hero">
+        <div>
+          <span className="drldp-kicker">DIGITAL RUGBY LEAGUE / DRAFT MODE</span>
+          <h1>DRAFT <em>PREMIERSHIP.</em></h1>
+          <p>The 2026 DML Draft Premiership season archive is connected, with verified franchise rosters, fixtures, results, final standings and transaction history.</p>
+          <span className="drldp-preview-tag">2026 SEASON ARCHIVE CONNECTED · READ ONLY</span>
+        </div>
+        <div className="drldp-hero-mark" aria-hidden="true">DP</div>
+      </section>
+      <div className="drldp-destination-grid">
+        <button className="drldp-destination drldp-featured" onClick={() => navigate("active-leagues")}>
+          <span>01 / COMPLETED COMPETITION</span><strong>2026 SEASON ARCHIVE</strong>
+          <small>Open the complete DML Draft Premiership historical season record</small><b>OPEN SEASON ARCHIVE ↗</b>
+        </button>
+        <button className="drldp-destination" onClick={() => navigate("join-league")}>
+          <span>02 / FIND A COMPETITION</span><strong>JOIN A LEAGUE</strong>
+          <small>Public league discovery and invitation-code joining</small><b>JOINING SERVICE PENDING ↗</b>
+        </button>
+        <button className="drldp-destination" onClick={() => navigate("create-league")}>
+          <span>03 / COMMISSIONER</span><strong>CREATE A LEAGUE</strong>
+          <small>Commissioner setup and new competition configuration</small><b>CREATION SERVICE PENDING ↗</b>
+        </button>
+      </div>
+      <div className="drldp-notice">
+        <strong>CONNECTED DATA / LIVE SERVICES STATUS</strong>
+        <p>The 2026 historical archive is available now. Live authentication, league creation and joining, roster changes, trade proposals, chat and real-time scoring still require their secured application services; those controls are not represented as operational.</p>
+      </div>
+    </>;
+  } else if (screen === "active-leagues") {
+    content = <section className="drldp-panel">
+      <div className="drldp-panel-heading"><span>COMPLETED COMPETITION / 2026</span><h2>DML DRAFT PREMIERSHIP</h2></div>
+      <div className="drldp-archive-card">
+        <div>
+          <span className="drldp-kicker">SEASON 2026 / TOP 8 FINALS</span>
+          <h3>DML DRAFT PREMIERSHIP <em>2026.</em></h3>
+          <p>14 franchises · 23 regular-season rounds · four finals rounds · 170 recorded matches.</p>
+        </div>
+        <div className="drldp-archive-champion">
+          <span>2026 GRAND FINAL CHAMPION</span>
+          <strong>Parramatta Sixties</strong>
+          <b>665 — 622</b>
+          <small>Defeated Biripi Dolphins · Round 27</small>
+        </div>
+      </div>
+      <div className="drldp-archive-stat-row">
+        <div><strong>14</strong><span>FRANCHISES</span></div>
+        <div><strong>27</strong><span>ROUNDS</span></div>
+        <div><strong>170</strong><span>MATCHES</span></div>
+        <div><strong>568</strong><span>TRANSACTIONS</span></div>
+      </div>
+      <button className="drldp-primary" onClick={() => navigate("league")}>OPEN 2026 SEASON ARCHIVE ↗</button>
+      <p className="drldp-inline-note">Historical, read-only competition data. No coach account details or private membership records are published.</p>
+    </section>;
+  } else if (screen === "create-league") {
+    content = <section className="drldp-panel">
+      <div className="drldp-panel-heading"><span>COMMISSIONER / LEAGUE SETUP</span><h2>CREATE A LEAGUE</h2></div>
+      <form className="drldp-form" onSubmit={(event) => { event.preventDefault(); setNotice("League creation is not connected. No league has been created or saved."); }}>
+        <label>LEAGUE NAME<input value={leagueName} onChange={(event) => setLeagueName(event.target.value)} placeholder="Enter a league name" maxLength={60} required /></label>
+        <label>LEAGUE VISIBILITY<select value={privacy} onChange={(event) => setPrivacy(event.target.value as "private" | "public")}><option value="private">Private league</option><option value="public">Public league</option></select></label>
+        <p className="drldp-inline-note">Preview only. Secured league creation, commissioner permissions, invitations and persistence are not connected yet.</p>
+        <button className="drldp-primary" type="submit" disabled={!leagueName.trim()}>CONTINUE TO LEAGUE SETUP</button>
+      </form>
+      {notice && <p className="drldp-feedback" role="status">{notice}</p>}
+    </section>;
+  } else if (screen === "join-league") {
+    content = <section className="drldp-panel">
+      <div className="drldp-panel-heading"><span>FIND A COMPETITION</span><h2>JOIN A LEAGUE</h2></div>
+      <form className="drldp-form" onSubmit={(event) => { event.preventDefault(); setNotice("League discovery and joining are not connected. No membership has been created."); }}>
+        <label>PUBLIC LEAGUE SEARCH<input value={leagueSearch} onChange={(event) => setLeagueSearch(event.target.value)} placeholder="Search public Draft leagues" /></label>
+        <label>PRIVATE INVITATION CODE<input value={inviteCode} onChange={(event) => setInviteCode(event.target.value)} placeholder="Enter invitation code" maxLength={32} /></label>
+        <p className="drldp-inline-note">Discovery and membership changes require the secured Draft league service.</p>
+        <button className="drldp-primary" type="submit" disabled={!leagueSearch.trim() && !inviteCode.trim()}>SEARCH / CONTINUE</button>
+      </form>
+      {notice && <p className="drldp-feedback" role="status">{notice}</p>}
+    </section>;
+  } else {
+    content = <DMLDraftPremiershipArchive onExit={() => navigate("active-leagues")} />;
+  }
+
+  return <main className="drldp-app">
+    <header className="drldp-header">
+      <button className="drldp-back" onClick={back}><span aria-hidden="true">←</span>{screen === "dashboard" ? "DRL HQ" : screen === "league" ? "LEAGUE ARCHIVE" : "DRAFT PREMIERSHIP"}</button>
+      <div className="drldp-brand"><span>DRL</span><strong>DRAFT PREMIERSHIP</strong></div>
+      <span className="drldp-header-status">{screen === "league" ? "2026 ARCHIVE CONNECTED" : "SEASON ARCHIVE / FOUNDATION"}</span>
+    </header>
+    <div className="drldp-main"><div className="drldp-content">
+      <div className="drldp-breadcrumb">DIGITAL RUGBY LEAGUE <span>/</span> {title}</div>
+      {content}
+      {screen !== "league" && <footer className="drldp-footer"><span>DIGITAL RUGBY LEAGUE</span><span>DRAFT PREMIERSHIP</span><button onClick={onExit}>RETURN TO DRL HQ</button></footer>}
+    </div></div>
+  </main>;
 }
