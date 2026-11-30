@@ -58,8 +58,8 @@ function ClubManagement({ onBack }: { onBack: () => void }) {
     <div className="dfme-club-layout"><aside className={menuOpen ? "dfme-club-nav open" : "dfme-club-nav"}><div className="dfme-club-nav-head">CLUB MANAGEMENT</div>{clubNav.map((item) => <button key={item} className={section === item ? "active" : ""} onClick={() => choose(item)}>{item}</button>)}<div className="dfme-nav-foot">FRANCHISE CLASSIFICATION<br/><strong>COMMUNITY FRANCHISE</strong></div></aside><section className="dfme-club-main"><div className="dfme-breadcrumb">DFM HQ <span>/</span> CLUB MANAGEMENT <span>/</span> {section.toUpperCase()}</div>{content}<div className="dfme-disclaimer">DESIGN FOUNDATION ONLY · NO LIVE FRANCHISE RECORDS, ASSETS OR FINANCIAL DATA CONNECTED</div></section></div><SiteFooter/>
   </main>;
 }
-export default function DFMExperience({ onEnterDigitalRugbyLeague }: { onEnterDigitalRugbyLeague: () => void }) {
-  const [page, setPage] = useState<Page>("HQ Overview");
+export default function DFMExperience({ onEnterDigitalRugbyLeague, initialPage, onExit }: { onEnterDigitalRugbyLeague: () => void; initialPage?: Page; onExit?: () => void }) {
+  const [page, setPage] = useState<Page>(initialPage ?? "HQ Overview");
   const [menuOpen, setMenuOpen] = useState(false);
   const [newsTab, setNewsTab] = useState("Platform");
   const [competitionTab, setCompetitionTab] = useState("DML Classic Cup");
@@ -68,7 +68,7 @@ export default function DFMExperience({ onEnterDigitalRugbyLeague }: { onEnterDi
   const [coachRound, setCoachRound] = useState("1");
   const [marketCategory, setMarketCategory] = useState("Franchise-to-Franchise");
   const navigate = (next: Page) => { if (next === "Digital Rugby League") { setMenuOpen(false); onEnterDigitalRugbyLeague(); return; } if (next === "Franchise HQ") { setPage("Club Management"); setMenuOpen(false); return; } setPage(next); setMenuOpen(false); if (next === "Classic Cup" || next === "Draft Premiership") setCompetitionTab("Competition Overview"); };
-  if (page === "Club Management") return <ClubManagement onBack={() => navigate("HQ Overview")}/>;
+  if (page === "Club Management") return <ClubManagement onBack={onExit ?? (() => navigate("HQ Overview"))}/>;
   const descriptions: Record<Page, string> = {
     "Competition": "Your competition hub for Digital Franchise Manager.",
     "Coach's Box": "Franchise coaching communication and discussion.",
