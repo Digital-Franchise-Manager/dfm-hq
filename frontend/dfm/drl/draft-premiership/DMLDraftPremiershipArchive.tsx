@@ -246,7 +246,7 @@ export default function DMLDraftPremiershipArchive({ onExit }: { onExit: () => v
                 <div className={match.winnerTeamId === match.teamBId ? "dml-archive-match-team winner" : "dml-archive-match-team"}>
                   <strong>{teamName(match.teamBId)}</strong><b>{match.teamBScore ?? "—"}</b>
                 </div>
-                <span className="dml-archive-match-status">{match.status === "final" ? "FINAL" : "UNAVAILABLE"}</span>
+                <span className="dml-archive-match-status">{match.status === "final" ? "FINAL" : match.status === "draw" ? "DRAW" : "UNAVAILABLE"}</span>
               </article>
             ))}
           </div>
