@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode, type TouchEvent } from "react";
 import "./DFMDash.css";
 
 type DashView =
@@ -20,7 +20,7 @@ function NotificationMark() {
   return <span className="dfmd-count" aria-label="Notification count unavailable">—</span>;
 }
 
-function DrawerGroup({ title, count, children }: { title: string; count?: boolean; children: React.ReactNode }) {
+function DrawerGroup({ title, count, children }: { title: string; count?: boolean; children: ReactNode }) {
   return <section className="dfmd-drawer-group">
     <div className="dfmd-drawer-group-title"><span>{title}</span>{count && <NotificationMark/>}</div>
     {children}
@@ -46,7 +46,7 @@ export default function DFMDash({ onEnterFranchiseHQ, onEnterDigitalRugbyLeague,
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const onTouchStart = (event: React.TouchEvent<HTMLElement>) => {
+  const onTouchStart = (event: TouchEvent<HTMLElement>) => {
     const point = event.touches[0];
     if (point) setTouchStart({ x: point.clientX, y: point.clientY });
   };
