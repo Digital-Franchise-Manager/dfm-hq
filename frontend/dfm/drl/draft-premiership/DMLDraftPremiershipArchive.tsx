@@ -89,7 +89,8 @@ export default function DMLDraftPremiershipArchive({ onExit }: { onExit: () => v
   const transactionCounts = useMemo(() => ({
     Add: data.transactions.filter((item) => item.type === "Add").length,
     Drop: data.transactions.filter((item) => item.type === "Drop").length,
-    Trade: data.transactions.filter((item) => item.type === "Trade").length
+    Trade: data.transactions.filter((item) => item.type === "Trade").length,
+    tradeDeals: new Set(data.transactions.filter((item) => item.type === "Trade").map((item) => item.externalId).filter((id): id is number => id !== null)).size
   }), []);
   const filteredTransactions = useMemo(() => {
     const query = transactionSearch.trim().toLowerCase();
@@ -302,7 +303,7 @@ export default function DMLDraftPremiershipArchive({ onExit }: { onExit: () => v
             </label>
           </div>
           <div className="dml-archive-roster-toolbar">
-            <div><button className={lineupMode === "current" ? "active" : ""} onClick={() => setLineupMode("current")}>CURRENT ROSTER</button><button className={lineupMode === "round" ? "active" : ""} onClick={() => setLineupMode("round")}>ROUND LINEUP</button></div>
+            <div><button className={lineupMode === "current" ? "active" : ""} onClick={() => setLineupMode("current")}>SEASON ROSTER</button><button className={lineupMode === "round" ? "active" : ""} onClick={() => setLineupMode("round")}>ROUND LINEUP</button></div>
             {lineupMode === "round" && <label className="dml-archive-select-label">ROUND
               <select value={lineupRound} onChange={(event) => setLineupRound(Number(event.target.value))}>{rounds.map((round) => <option key={round} value={round}>ROUND {round}</option>)}</select>
             </label>}
@@ -346,7 +347,7 @@ export default function DMLDraftPremiershipArchive({ onExit }: { onExit: () => v
             <span className="dml-archive-count">{filteredTransactions.length} MATCHING</span>
           </div>
           <div className="dml-archive-transaction-stats">
-            <div><strong>{transactionCounts.Trade}</strong><span>TRADES</span></div>
+            <div><strong>{transactionCounts.tradeDeals}</strong><span>TRADE DEALS</span></div>
             <div><strong>{transactionCounts.Add}</strong><span>ADDS</span></div>
             <div><strong>{transactionCounts.Drop}</strong><span>DROPS</span></div>
           </div>
@@ -371,7 +372,7 @@ export default function DMLDraftPremiershipArchive({ onExit }: { onExit: () => v
           </div>
           {filteredTransactions.length > visibleTransactions && <button className="dml-archive-load-more" onClick={() => setVisibleTransactions((count) => count + 100)}>LOAD MORE TRANSACTIONS</button>}
           {filteredTransactions.length === 0 && <div className="dml-archive-empty">No transactions match those filters.</div>}
-          <p className="dml-archive-note">The source capture records Trade, Add and Drop events. It does not distinguish RFA and FA market classifications, so those have not been inferred.</p>
+          <p className="dml-archive-note">The source records four distinct trade IDs across ten individual trade-event rows, plus Add and Drop events. It does not distinguish RFA and FA market classifications, so those have not been inferred.</p>
         </div>
       )}
 
