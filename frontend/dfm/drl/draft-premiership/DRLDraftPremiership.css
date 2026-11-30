@@ -90,3 +90,19 @@
 .drldp-position-filter select{min-height:44px;min-width:120px;padding:0 10px;border:1px solid rgba(255,255,255,.18);background:#080a08;color:#f5f7f2}
 .drldp-roster-actions,.drldp-inline-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 @media(max-width:760px){.drldp-standings-tabs{margin-inline:-2px}.drldp-roster-actions button{flex:1 1 calc(50% - 8px)}}
+
+/* Connected 2026 season archive card */
+.drldp-archive-card{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr);gap:18px;align-items:center;padding:clamp(16px,3vw,26px);border:1px solid rgba(199,255,0,.28);background:linear-gradient(120deg,rgba(199,255,0,.09),#10130f 68%)}
+.drldp-archive-card h3{margin:9px 0;font-family:'Barlow Condensed',Impact,sans-serif;font-size:clamp(26px,4vw,40px);line-height:1}
+.drldp-archive-card h3 em{color:#c7ff00;font-style:normal}
+.drldp-archive-card p{max-width:520px;color:#b4baad;font-size:12px;line-height:1.65}
+.drldp-archive-champion{display:grid;gap:6px;padding:15px;border-left:2px solid #c7ff00;background:rgba(8,10,8,.7)}
+.drldp-archive-champion span{color:#c7ff00;font-size:8px;font-weight:900;letter-spacing:.13em}
+.drldp-archive-champion strong{font-family:'Barlow Condensed',Impact,sans-serif;font-size:23px;line-height:1}
+.drldp-archive-champion b{font-size:24px;font-weight:950;letter-spacing:.03em}
+.drldp-archive-champion small{color:#9da496;font-size:10px}
+.drldp-archive-stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.drldp-archive-stat-row>div{display:grid;gap:5px;padding:13px;background:#10130f;border:1px solid rgba(255,255,255,.1)}
+.drldp-archive-stat-row strong{color:#c7ff00;font-family:'Barlow Condensed',Impact,sans-serif;font-size:27px;line-height:1}
+.drldp-archive-stat-row span{color:#9da496;font-size:8px;font-weight:900;letter-spacing:.12em}
+@media(max-width:760px){.drldp-archive-card{grid-template-columns:1fr}.drldp-archive-stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
