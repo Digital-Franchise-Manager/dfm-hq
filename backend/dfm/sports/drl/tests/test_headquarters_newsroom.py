@@ -55,7 +55,7 @@ class HeadquartersNewsroomTests(unittest.TestCase):
             source_attribution=("finalised DRL round totals",),
         )
         self.assertEqual(article.category, DrlNewsCategory.HIGHEST_SCORING_DRL_TEAM)
-        self.assertIn("River Valley, Coastal United", article.summary)
+        self.assertIn("Coastal United, River Valley", article.summary)
         self.assertIn("share", article.summary)
 
     def test_highest_scoring_team_waits_for_final_verified_round(self):
