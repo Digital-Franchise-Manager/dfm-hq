@@ -35,13 +35,13 @@ class HeadquartersNewsroomTests(unittest.TestCase):
             article_id="nrl-match-1", round_number=1, award_type="match",
             player_name="Player One", title="NRL Man of the Match",
             summary="Verified match award", content="Received the award.",
-            result_verified=True, source_attribution=("official match report",),
+            result_verified=True, source_attribution=("official match report",), fixture_completed=True,
         )
         round_award = self.engine.publish_nrl_award(
             article_id="nrl-round-1", round_number=1, award_type="round",
             player_name="Player Two", title="NRL Man of the Round",
             summary="Verified round award", content="Player Two received the award.",
-            result_verified=True, source_attribution=("official round report",),
+            result_verified=True, source_attribution=("official round report",), round_finalised=True,
         )
         self.assertEqual(match.category, DrlNewsCategory.NRL_MAN_OF_THE_MATCH)
         self.assertIn("Player One", match.content)
