@@ -39,8 +39,9 @@ class DrlHeadquartersNewsroomEngine:
         )
         if not player_name.strip():
             raise ValueError("NRL award winner is required")
+        award_content = content if player_name.casefold() in content.casefold() else f"{player_name}: {content}"
         return self._append(DrlNewsArticle(
-            article_id, category, title, summary, content, round_number,
+            article_id, category, title, summary, award_content, round_number,
             tuple(source_attribution),
         ))
 
