@@ -64,6 +64,16 @@ class ClassicEngineTests(unittest.TestCase):
         )
         self.assertEqual(article.category.value, "team_list")
 
+    def test_classic_match_report_can_publish_match_award_before_round_finalises(self):
+        engine = NewsroomEngine(MemoryNews())
+        article = engine.publish_match_report(
+            article_id="match-report-1", league_id="classic-league", round_number=1,
+            fixture_completed=True, stats_verified=True, title="Match report",
+            summary="Final score verified", match_analysis="Match analysis",
+            motm_name="Player One", match_award_finalised=True,
+        )
+        self.assertIn("Man of the Match: Player One", article.content)
+
     def test_classic_match_award_requires_completed_verified_fixture(self):
         engine = NewsroomEngine(MemoryNews())
         with self.assertRaises(RuntimeError):
