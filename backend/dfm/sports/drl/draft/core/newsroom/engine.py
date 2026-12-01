@@ -70,8 +70,14 @@ class NewsroomEngine:
     def publish_verified_editorial(
         self, *, article_id: str, league_id: str, round_number: int,
         category: NewsCategory, title: str, summary: str, content: str,
-        source_verified: bool,
+        source_verified: bool, fixture_completed: bool = False,
+        stats_verified: bool = False,
     ) -> NewsArticle:
+        if category == NewsCategory.ROUND_AWARDS:
+            raise RuntimeError("use the finalised Draft round-awards publication method")
+        if category in {NewsCategory.MATCH_REPORT, NewsCategory.POST_MATCH_ANALYSIS}:
+            if not fixture_completed or not stats_verified:
+                raise RuntimeError("Draft match reporting requires a completed fixture and verified statistics")
         if not source_verified:
             raise RuntimeError("Draft newsroom publication requires verified source material")
         article = NewsArticle(
