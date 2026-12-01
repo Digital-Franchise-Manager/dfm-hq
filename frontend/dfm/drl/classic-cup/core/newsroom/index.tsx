@@ -46,7 +46,7 @@ const STARTERS = [
 const INTERCHANGE = [["INT1", 14], ["INT2", 15], ["INT3", 16], ["INT4", 17]] as const;
 const EMERGENCY = [["EMG1", 18], ["EMG2", 19], ["EMG3", 20], ["EMG4", 21]] as const;
 
-function PlayerCell({ player, side }: { player?: MatchupPlayer; side: "home" | "away" }) {
+function PlayerCell({ player, side }: { player: MatchupPlayer | undefined; side: "home" | "away" }) {
   const photo = player?.photoUrl
     ? <img className="drl-newsroom-player-photo" src={player.photoUrl} alt="" loading="lazy" />
     : <span className="drl-newsroom-player-photo drl-newsroom-photo-pending" aria-label="Player photo pending" />;
