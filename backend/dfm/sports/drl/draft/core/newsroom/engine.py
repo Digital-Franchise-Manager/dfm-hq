@@ -1,5 +1,6 @@
 """Deterministic Draft newsroom publishing; no paid LLM or shared feed."""
 from typing import Protocol
+from datetime import date
 
 from .models import NewsArticle, NewsCategory
 
@@ -45,6 +46,23 @@ class NewsroomEngine:
         article = NewsArticle(
             article_id, "draft", league_id, round_number,
             NewsCategory.ROUND_AWARDS, title, summary, award_report,
+        )
+        self._append(article)
+        return article
+
+    def publish_tuesday_round_coverage(
+        self, *, article_id: str, league_id: str, round_number: int,
+        publication_date: date, drl_fixtures_verified: bool,
+        drl_rosters_verified: bool, nrl_team_list_inputs_verified: bool,
+        title: str, summary: str, matchup_and_team_list_report: str,
+    ) -> NewsArticle:
+        if publication_date.weekday() != 1:
+            raise RuntimeError("weekly DRL matchup and team-list publication is scheduled for Tuesday")
+        if not (drl_fixtures_verified and drl_rosters_verified and nrl_team_list_inputs_verified):
+            raise RuntimeError("Draft Tuesday coverage requires verified DRL fixtures, roster ownership and source team lists")
+        article = NewsArticle(
+            article_id, "draft", league_id, round_number,
+            NewsCategory.TEAM_LIST, title, summary, matchup_and_team_list_report,
         )
         self._append(article)
         return article
