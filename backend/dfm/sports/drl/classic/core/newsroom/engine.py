@@ -5,6 +5,9 @@ from datetime import date
 from .models import NewsArticle, NewsCategory
 
 
+CLASSIC_CUP_NEWSROOM_SCOPE_ID = "drl-classic-cup"
+
+
 class NewsroomRepository(Protocol):
     def append_once(self, article: NewsArticle) -> bool: ...
     def list_articles(self, league_id: str, limit: int = 25) -> tuple[NewsArticle, ...]: ...
@@ -15,6 +18,41 @@ class NewsroomEngine:
 
     def __init__(self, repository: NewsroomRepository):
         self._repository = repository
+
+    def publish_nrl_award(
+        self, *, article_id: str, round_number: int, award_type: str,
+        player_name: str, title: str, summary: str, content: str,
+        result_verified: bool, source_attribution: tuple[str, ...],
+        fixture_completed: bool = False, round_finalised: bool = False,
+    ) -> NewsArticle:
+        """Publish verified NRL MOTM/MOTR recognition in the Classic Cup newsroom."""
+        if award_type not in {"match", "round"}:
+            raise ValueError("NRL award type must be match or round")
+        if not result_verified or not source_attribution:
+            raise RuntimeError("NRL awards require verified results and source attribution")
+        if award_type == "match" and not fixture_completed:
+            raise RuntimeError("NRL Man of the Match requires a completed fixture")
+        if award_type == "round" and not round_finalised:
+            raise RuntimeError("NRL Man of the Round requires the full round to be finalised")
+        if not player_name.strip() or round_number < 1:
+            raise ValueError("NRL award winner and valid round are required")
+        award_content = content if player_name.casefold() in content.casefold() else f"{player_name}: {content}"
+        award_content += "\\n\\nSources: " + "; ".join(source_attribution)
+        article = NewsArticle(
+            article_id, "classic", CLASSIC_CUP_NEWSROOM_SCOPE_ID, round_number,
+            NewsCategory.ROUND_AWARDS, title, summary, award_content,
+        )
+        self._append(article)
+        return article
+
+    def classic_cup_feed(self, limit: int = 25) -> tuple[NewsArticle, ...]:
+        if not 1 <= limit <= 100:
+            raise ValueError("feed limit must be between 1 and 100")
+        return tuple(
+            article for article in self._repository.list_articles(CLASSIC_CUP_NEWSROOM_SCOPE_ID, limit)
+            if article.mode == "classic"
+        )
+
 
     def publish_match_report(
         self, *, article_id: str, league_id: str, round_number: int,
