@@ -28,11 +28,16 @@ class DrlHeadquartersNewsroomEngine:
         self, *, article_id: str, round_number: int, award_type: str,
         player_name: str, title: str, summary: str, content: str,
         result_verified: bool, source_attribution: Sequence[str],
+        fixture_completed: bool = False, round_finalised: bool = False,
     ) -> DrlNewsArticle:
         if award_type not in {"match", "round"}:
             raise ValueError("NRL award type must be match or round")
         if not result_verified or not source_attribution:
             raise RuntimeError("NRL awards require verified results and source attribution")
+        if award_type == "match" and not fixture_completed:
+            raise RuntimeError("NRL Man of the Match requires a completed fixture")
+        if award_type == "round" and not round_finalised:
+            raise RuntimeError("NRL Man of the Round requires the full round to be finalised")
         category = (
             DrlNewsCategory.NRL_MAN_OF_THE_MATCH
             if award_type == "match" else DrlNewsCategory.NRL_MAN_OF_THE_ROUND
