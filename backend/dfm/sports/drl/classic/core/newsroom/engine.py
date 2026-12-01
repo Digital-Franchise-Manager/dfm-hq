@@ -26,7 +26,7 @@ class NewsroomEngine:
             raise RuntimeError("match report requires a completed fixture and verified statistics")
         award_line = (
             f" Man of the Match: {motm_name}."
-            if round_awards_finalised and motm_name else ""
+            if match_award_finalised and motm_name else ""
         )
         article = NewsArticle(
             article_id, "classic", league_id, round_number,
