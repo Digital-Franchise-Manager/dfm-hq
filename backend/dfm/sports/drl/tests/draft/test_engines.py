@@ -25,8 +25,8 @@ class DraftEngineTests(unittest.TestCase):
     def test_round_gating_and_expected_motr_motm_count(self):
         positions=["WFB","WFB","WFB","CTR","CTR","HLF","HLF","EDG","EDG","MID","MID","MID","HOK","HOK"];fixtures=[]
         for i in range(7):
-            a=PlayerCandidate(f"p{i}a",f"Player {i}A",100-i,f"f{i}a",f"c{i}a",primary_position=positions[i*2])
-            b=PlayerCandidate(f"p{i}b",f"Player {i}B",80-i,f"f{i}b",f"c{i}b",primary_position=positions[i*2+1])
+            a=PlayerCandidate(f"p{i}a",f"Player {i}A",100-i,f"f{i}a",f"c{i}a",primary_position=positions[i*2],score_contributed=True)
+            b=PlayerCandidate(f"p{i}b",f"Player {i}B",80-i,f"f{i}b",f"c{i}b",primary_position=positions[i*2+1],score_contributed=True)
             fixtures.append(FixtureInput(f"fixture-{i}",True,True,(a,b),{a.franchise_id:150,b.franchise_id:130}))
         fixtures[0]=FixtureInput("fixture-0",False,True,fixtures[0].candidates,fixtures[0].franchise_totals)
         with self.assertRaises(RuntimeError):AwardsEngine().finalise_round(1,tuple(fixtures))
@@ -46,7 +46,7 @@ class DraftEngineTests(unittest.TestCase):
     def test_draft_totw_positional_xiii_excludes_non_contributing_bench(self):
         engine=AwardsEngine();candidates=[]
         for pos,count in (("WFB",3),("CTR",2),("HLF",2),("EDG",2),("MID",3),("HOK",1)):
-            for i in range(count):candidates.append(PlayerCandidate(f"{pos}{i}",f"{pos} Player {i}",90-i,f"f{pos}{i}",f"c{pos}{i}",primary_position=pos))
+            for i in range(count):candidates.append(PlayerCandidate(f"{pos}{i}",f"{pos} Player {i}",90-i,f"f{pos}{i}",f"c{pos}{i}",primary_position=pos,score_contributed=True))
         candidates.append(PlayerCandidate("bench","Bench",999,"bench-f","bench-c",primary_position="WFB",score_contributed=False))
         selected=engine.select_positional_team(candidates,{})
         self.assertEqual(sum(len(v) for v in selected.values()),13)
@@ -62,6 +62,14 @@ class DraftEngineTests(unittest.TestCase):
             motm_name="Player One", match_award_finalised=True,
         )
         self.assertIn("Man of the Match: Player One", article.content)
+
+
+    def test_draft_award_candidate_requires_explicit_team_contribution_status(self):
+        with self.assertRaisesRegex(ValueError, "score_contributed must explicitly state"):
+            PlayerCandidate(
+                "missing-status", "Missing Status", 50, "franchise", "coach",
+                primary_position="WFB",
+            )
 
     def test_draft_tuesday_coverage_requires_verified_drl_mapping(self):
         from datetime import date
