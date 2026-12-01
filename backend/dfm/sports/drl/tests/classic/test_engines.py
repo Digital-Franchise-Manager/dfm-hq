@@ -1,4 +1,5 @@
 import unittest
+from datetime import date
 from backend.dfm.sports.drl.classic.core.odds_engine.engine import OddsEngine
 from backend.dfm.sports.drl.classic.core.odds_engine.models import MarketType,MarketSource
 from backend.dfm.sports.drl.classic.core.awards_engine.engine import AwardsEngine
@@ -44,6 +45,25 @@ class ClassicEngineTests(unittest.TestCase):
         fixture=FixtureInput("one",True,True,(low,high,PlayerCandidate("other","Other",80,"other","other-coach")),{ "low":120,"high":150,"other":100})
         awards=engine.finalise_round(1,(fixture,));motr=[a for a in awards if a.category is AwardCategory.MOTR]
         self.assertEqual([a.coach_id for a in motr],["new-coach"])
+
+
+    def test_classic_tuesday_team_lists_require_official_verified_inputs(self):
+        from datetime import date
+        engine = NewsroomEngine(MemoryNews())
+        with self.assertRaises(RuntimeError):
+            engine.publish_tuesday_round_coverage(
+                article_id="tuesday-1", league_id="classic-league", round_number=1,
+                publication_date=date(2026, 4, 8), round_schedule_verified=True,
+                official_team_lists_verified=True, title="Round 1 team lists",
+                summary="Official team lists", matchup_and_team_list_report="Verified matchups and lists",
+            )
+        article = engine.publish_tuesday_round_coverage(
+            article_id="tuesday-1", league_id="classic-league", round_number=1,
+            publication_date=date(2026, 4, 7), round_schedule_verified=True,
+            official_team_lists_verified=True, title="Round 1 team lists",
+            summary="Official team lists", matchup_and_team_list_report="Verified matchups and lists",
+        )
+        self.assertEqual(article.category.value, "team_list")
 
     def test_classic_match_award_requires_completed_verified_fixture(self):
         engine = NewsroomEngine(MemoryNews())
