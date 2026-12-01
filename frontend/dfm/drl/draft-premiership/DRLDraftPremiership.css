@@ -106,3 +106,45 @@
 .drldp-archive-stat-row strong{color:#c7ff00;font-family:'Barlow Condensed',Impact,sans-serif;font-size:27px;line-height:1}
 .drldp-archive-stat-row span{color:#9da496;font-size:8px;font-weight:900;letter-spacing:.12em}
 @media(max-width:760px){.drldp-archive-card{grid-template-columns:1fr}.drldp-archive-stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Draft newsroom weekly DRL matchup presentation. */
+.drldp-newsroom-section{margin-top:22px}
+.drldp-newsroom-section>h4{margin:0 0 9px;color:#c7ff00;font-size:12px;font-weight:900;letter-spacing:.1em}
+.drldp-newsroom-schedule{margin:0 0 13px;color:#aeb2a7;font-size:10px;line-height:1.6}
+.drldp-newsroom-matchup-card{margin:14px 0;padding:14px;border:1px solid rgba(199,255,0,.25);background:#0b0d0a;min-width:0}
+.drldp-newsroom-matchup-league,.drldp-newsroom-matchup-round{text-align:center;color:#c7ff00;font-size:10px;font-weight:900;letter-spacing:.14em}
+.drldp-newsroom-matchup-round{margin-top:6px;color:#e6e9e1}
+.drldp-newsroom-matchup-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin:13px 0;padding:10px 0;border-top:1px solid rgba(255,255,255,.13);border-bottom:1px solid rgba(255,255,255,.13);text-align:center}
+.drldp-newsroom-matchup-teams strong{font-size:11px;overflow-wrap:anywhere}
+.drldp-newsroom-matchup-teams strong:last-child{text-align:right}
+.drldp-newsroom-matchup-teams small{color:#c7ff00;font-size:9px}
+.drldp-newsroom-matchup-teams>span{color:#858a7e;font-size:8px;font-weight:900}
+.drldp-newsroom-matchup-rows{display:grid;gap:4px}
+.drldp-newsroom-matchup-row{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);align-items:center;gap:5px;min-height:39px}
+.drldp-newsroom-reference-number{display:grid;place-items:center;align-self:stretch;border-left:1px solid rgba(199,255,0,.22);border-right:1px solid rgba(199,255,0,.22);color:#c7ff00;font-size:10px;font-weight:900;font-variant-numeric:tabular-nums}
+.drldp-newsroom-player{display:flex;align-items:center;gap:5px;min-width:0}
+.drldp-newsroom-player-home{justify-content:flex-start}
+.drldp-newsroom-player-away{justify-content:flex-end;text-align:right}
+.drldp-newsroom-player-copy{display:flex;flex-direction:column;min-width:0;gap:2px}
+.drldp-newsroom-player-copy strong{overflow:hidden;color:#f2f4ed;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.drldp-newsroom-player-copy small{color:#9ba193;font-size:8px}
+.drldp-newsroom-availability{flex:0 0 auto;color:#c7ff00;font-size:9px;font-weight:900}
+.drldp-newsroom-player-photo{flex:0 0 27px;width:27px;height:27px;object-fit:cover;border-radius:50%;border:1px solid rgba(199,255,0,.35)}
+.drldp-newsroom-photo-pending{display:inline-block;background:#20251b}
+.drldp-newsroom-subheading{text-align:center;margin:16px 0 7px;color:#c7ff00;font-size:9px;letter-spacing:.14em}
+.drldp-newsroom-coaches{display:grid;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);gap:6px;align-items:center;margin-top:15px;padding:10px 0;border-top:1px solid rgba(255,255,255,.13);border-bottom:1px solid rgba(255,255,255,.13);text-align:center}
+.drldp-newsroom-coaches strong{font-size:9px;overflow-wrap:anywhere}
+.drldp-newsroom-coaches span{color:#858a7e;font-size:7px;font-weight:900}
+.drldp-newsroom-ins-outs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.drldp-newsroom-ins-outs section{min-width:0}
+.drldp-newsroom-ins-outs h4{margin:8px 0 4px;color:#c7ff00;font-size:8px}
+.drldp-newsroom-ins-outs p{margin:0;color:#c4c8be;font-size:9px;line-height:1.5;overflow-wrap:anywhere}
+.drldp-newsroom-awards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.drldp-newsroom-awards article,.drldp-newsroom-article{display:flex;flex-direction:column;gap:7px;min-width:0;padding:13px;border:1px solid rgba(255,255,255,.12);background:#10120f}
+.drldp-newsroom-awards span,.drldp-newsroom-article>span{color:#c7ff00;font-size:8px;font-weight:900;letter-spacing:.1em}
+.drldp-newsroom-awards strong{font-size:10px}
+.drldp-newsroom-awards small,.drldp-newsroom-article p{margin:0;color:#aeb2a7;font-size:9px;line-height:1.55}
+.drldp-newsroom-article{margin-top:8px}
+.drldp-newsroom-article h4{margin:0;font-size:12px}
+@media(max-width:520px){.drldp-newsroom-matchup-card{padding:8px}.drldp-newsroom-matchup-row{grid-template-columns:minmax(0,1fr) 27px minmax(0,1fr);gap:3px}.drldp-newsroom-player{gap:3px}.drldp-newsroom-player-photo{flex-basis:22px;width:22px;height:22px}.drldp-newsroom-player-copy strong{font-size:8px}.drldp-newsroom-player-copy small{font-size:7px}.drldp-newsroom-availability{font-size:8px}.drldp-newsroom-awards{grid-template-columns:1fr}.drldp-newsroom-matchup-teams strong{font-size:9px}}
