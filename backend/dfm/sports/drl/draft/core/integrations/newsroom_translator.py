@@ -65,6 +65,9 @@ class DraftNewsTranslator:
         drl_fixtures: Sequence[Mapping[str, object]],
         franchise_rosters: Mapping[str, Sequence[Mapping[str, object]]],
         verified_nrl_selections: Mapping[str, Mapping[str, object]],
+        nrl_team_lists_verified: bool,
+        drl_fixtures_verified: bool,
+        ownership_verified: bool,
     ) -> tuple[dict[str, object], ...]:
         """Translate verified NRL selection status into DRL franchise lists.
 
@@ -74,14 +77,17 @@ class DraftNewsTranslator:
         """
         if not league_id.strip() or round_number < 1:
             raise ValueError("valid Draft league and round are required")
+        if not (nrl_team_lists_verified and drl_fixtures_verified and ownership_verified):
+            raise RuntimeError("Draft matchup conversion requires verified source lists, DRL fixtures and player ownership")
         translated: list[dict[str, object]] = []
         for fixture in drl_fixtures:
             home_id = str(fixture.get("home_franchise_id", "")).strip()
             away_id = str(fixture.get("away_franchise_id", "")).strip()
             home_name = str(fixture.get("home_franchise_name", "")).strip()
             away_name = str(fixture.get("away_franchise_name", "")).strip()
-            if not all((home_id, away_id, home_name, away_name)):
-                raise ValueError("DRL fixture requires verified home and away franchise identities")
+            fixture_id = str(fixture.get("fixture_id", "")).strip()
+            if not all((fixture_id, home_id, away_id, home_name, away_name)):
+                raise ValueError("DRL fixture requires a fixture ID and verified home and away franchise identities")
             if home_id not in franchise_rosters or away_id not in franchise_rosters:
                 raise ValueError("both DRL fixture franchises require verified roster records")
 
@@ -92,7 +98,10 @@ class DraftNewsTranslator:
                     player_name = str(player.get("player_name", "")).strip()
                     if not player_id or not player_name:
                         raise ValueError("franchise roster entries require player identity")
-                    selection = verified_nrl_selections.get(player_id)
+                    nrl_player_id = str(player.get("nrl_player_id", "")).strip()
+                    if not nrl_player_id:
+                        raise ValueError("DRL roster player requires a verified NRL player identity crosswalk")
+                    selection = verified_nrl_selections.get(nrl_player_id)
                     result.append({
                         "player_id": player_id,
                         "player_name": player_name,
@@ -110,13 +119,13 @@ class DraftNewsTranslator:
             translated.append({
                 "league_id": league_id,
                 "round_number": round_number,
-                "fixture_id": str(fixture.get("fixture_id", "")),
+                "fixture_id": fixture_id,
                 "home_franchise_id": home_id,
                 "home_franchise_name": home_name,
                 "home_players": mapped_players(home_id),
                 "away_franchise_id": away_id,
                 "away_franchise_name": away_name,
                 "away_players": mapped_players(away_id),
-                "source_status": "verified_nrl_team_lists_and_drl_rosters",
+                "source_status": "verified_nrl_team_lists_and_drl_rosters_and_player_identity_crosswalk",
             })
         return tuple(translated)
