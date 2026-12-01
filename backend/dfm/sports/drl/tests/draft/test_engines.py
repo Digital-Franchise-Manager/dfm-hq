@@ -129,12 +129,15 @@ class DraftEngineTests(unittest.TestCase):
                 "away_franchise_name": "Coastal United",
             },),
             franchise_rosters={
-                "home": ({"player_id": "p1", "player_name": "Player One", "primary_position": "WFB"},),
-                "away": ({"player_id": "p2", "player_name": "Player Two", "primary_position": "CTR"},),
+                "home": ({"player_id": "p1", "nrl_player_id": "nrl-p1", "player_name": "Player One", "primary_position": "WFB"},),
+                "away": ({"player_id": "p2", "nrl_player_id": "nrl-p2", "player_name": "Player Two", "primary_position": "CTR"},),
             },
             verified_nrl_selections={
-                "p1": {"availability": "named", "nrl_team_name": "Brisbane Broncos"},
+                "nrl-p1": {"availability": "named", "nrl_team_name": "Brisbane Broncos"},
             },
+            nrl_team_lists_verified=True,
+            drl_fixtures_verified=True,
+            ownership_verified=True,
         )
         self.assertEqual(result[0]["home_franchise_name"], "River Valley")
         self.assertTrue(result[0]["home_players"][0]["selected_in_real_world_team_list"])
