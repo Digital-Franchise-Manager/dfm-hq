@@ -20,7 +20,7 @@ class NewsroomEngine:
         self, *, article_id: str, league_id: str, round_number: int,
         fixture_completed: bool, stats_verified: bool, title: str,
         summary: str, match_analysis: str, motm_name: str | None,
-        round_awards_finalised: bool,
+        match_award_finalised: bool,
     ) -> NewsArticle:
         if not fixture_completed or not stats_verified:
             raise RuntimeError("match report requires a completed fixture and verified statistics")
