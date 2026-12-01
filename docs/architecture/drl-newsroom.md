@@ -1,0 +1,158 @@
+# DRL Newsroom Operating Specification
+
+## 1. Publication surfaces
+
+The newsroom is split into three independent publication surfaces.
+
+### DRL HQ newsroom
+
+This is visible from the DRL HQ before a user enters a competition. It is a platform-wide feed and is not a Classic or Draft league feed.
+
+It publishes:
+- DRL organisation updates and announcements.
+- NRL Man of the Match, using verified real-world match award information.
+- NRL Man of the Round, using verified round award information.
+- The highest-scoring DRL team of the round, using finalised DRL team totals.
+
+### Classic newsroom
+
+The Classic newsroom is attached to the selected Classic competition. It covers real-world NRL news and match reporting:
+- Injuries, injury updates and return timelines.
+- Transfers, recruitment, contract negotiations and clearly labelled contract rumours.
+- Disciplinary matters, suspensions and off-field incidents, with allegations attributed and not presented as findings.
+- Player form, standout performances, debuts, milestones and retirements.
+- NRL weekly matchups and official team lists, with the main Tuesday publication and verified late changes.
+- Pre-game previews, head-to-head analysis, team-list analysis and predictions clearly labelled as opinion.
+- Live updates only when a verified live source is available.
+- Full-time results, post-game analysis, player ratings and round reviews.
+- DRL Man of the Match, DRL Man of the Round and highest-scoring DRL team of the round.
+
+Classic does not publish the NRL Man of the Match or NRL Man of the Round awards; those belong to the DRL HQ newsroom.
+
+### Draft newsroom
+
+The Draft newsroom is attached to an individual Draft league. It covers the same real-world developments as Classic, but every public article is translated into the selected player's current DRL franchise context.
+
+Draft public copy must not identify an NRL club. This restriction applies to headlines, summaries, article bodies and public metadata. Real-world club identity may be used internally to verify source material and selection status, but it must not be copied into Draft output.
+
+Draft publishes:
+- DRL weekly matchups and DRL franchise team-list reports.
+- Pre-game analysis, verified results and post-game analysis for DRL fixtures.
+- Player injuries, availability, transfers, suspensions, retirements, form and standout performances, written around the player and their owning DRL franchise.
+- Man of the Match and Man of the Round independently for each Draft league.
+
+Draft does not publish the HQ NRL individual awards.
+
+## 2. Tuesday matchup and team-list workflow
+
+### Classic
+
+The Tuesday Classic report uses the official NRL weekly matchup schedule and official team lists. The NRL team-list topic is the primary discovery page:
+
+https://www.nrl.com/news/topic/team-lists/
+
+The Classic publication must not proceed until both the round schedule and team lists have been verified. Subsequent official late mail and team changes are published as dated updates.
+
+### Draft conversion
+
+Draft uses the verified NRL team-list input as research material, then maps players through a verified NRL-to-DRL player identity crosswalk and current DRL franchise ownership.
+
+The actual DRL fixture schedule and registered DRL franchise rosters determine the published Draft matchup. An NRL selection is an availability/selection signal only; it does not automatically make that player a selected DRL starter.
+
+The conversion contract requires:
+- Verified NRL team-list input.
+- Verified DRL fixtures.
+- Verified player identity crosswalks.
+- Verified current franchise ownership and roster membership.
+
+If any of those inputs is missing, Draft publication must be withheld or clearly marked incomplete. Draft output contains DRL franchise names and players only.
+
+## 3. Weekly matchup presentation
+
+Each matchup uses one number column in the centre, shared by both teams. There must not be separate left and right number columns.
+
+| Reference | Positional slot | Reference | Positional slot |
+|---:|---|---:|---|
+| 01 | WFB | 02 | WFB |
+| 03 | CTR | 04 | CTR |
+| 05 | WFB | 06 | HLF |
+| 07 | HLF | 08 | MID |
+| 09 | HOK | 10 | MID |
+| 11 | EDG | 12 | EDG |
+| 13 | MID | 14 | INT1 |
+| 15 | INT2 | 16 | INT3 |
+| 17 | INT4 | 18 | EMG1 |
+| 19 | EMG2 | 20 | EMG3 |
+| 21 | EMG4 |  |  |
+
+Classic displays:
+- 13 starting comparison rows (01–13).
+- Four interchange rows (14–17).
+- Four emergency rows (18–21).
+- Both coaches after the emergency section.
+- Ins and outs underneath.
+
+Draft displays:
+- 13 starting comparison rows (01–13).
+- Four interchange rows (14–17).
+- Both coaches immediately after interchange.
+- No emergency section.
+- Ins and outs underneath.
+
+Each row displays the availability symbol, player photograph and player identity in the requested left/right orientation. The single centre number is the only reference-number column. A missing player photo is represented as pending; another player's image must never be substituted.
+
+Player primary position is shown separately from DPP. DPP is blank when the player has no secondary position. The centre reference slot does not change to match a player's actual primary position.
+
+Odds are optional and must only be displayed when supplied by a verified market source. No prices are fabricated.
+
+## 4. Award scoring and eligibility
+
+### Base-score rule
+
+The award candidate score is the player's original base score before Captain or Vice-Captain multipliers. A multiplied team contribution must never be used as the player's award score.
+
+Example: a Captain with a base score of 42 contributes 84 to the franchise total when the Captain multiplier applies. Their award score remains 42.
+
+The implementation must use the stored base score and multiplier/selection metadata. It must not blindly divide an arbitrary score by two.
+
+### Draft eligibility
+
+Draft Man of the Match and Man of the Round are awarded only to players whose score actually contributed to their owning franchise's final team total.
+
+- A starting player whose score counted is eligible.
+- A Captain whose multiplied score counted is eligible, ranked on base score.
+- A Vice-Captain whose replacement multiplier was applied and whose score counted is eligible, ranked on base score.
+- An interchange player is eligible only if their score counted.
+- A bench or emergency player whose score was excluded is ineligible, even if their individual base score is higher than every eligible player.
+- Each Draft league calculates its awards independently using its own roster ownership and scoring records.
+
+### Finalisation
+
+Match awards require a completed fixture and verified statistics. Round awards require every assigned fixture to be completed and verified. Team-of-round reporting requires finalised and verified team totals. Ties must be reported transparently; the system must not invent a sole winner.
+
+## 5. Editorial verification
+
+All newsroom publication paths require verified source material. Editorial status must distinguish:
+- Confirmed / officially announced.
+- Reported by a named credible source.
+- Rumour / unconfirmed reporting.
+- Unverified / withheld from publication.
+
+Allegations must be attributed and not presented as proven facts. Match results, statistics, team lists, player availability and award winners must not be invented. Predictions must be labelled as opinion. Post-game analysis is withheld until the result and relevant statistics are verified.
+
+## 6. Implementation and integration status
+
+The current implementation provides:
+- Separate Classic and Draft newsroom article categories and publishing engines.
+- Tuesday publication gates for verified Classic and Draft team-list coverage.
+- Draft NRL-to-DRL selection mapping through a required player identity crosswalk.
+- Draft public-copy validation against known NRL club names.
+- Draft award eligibility filtering using the existing `score_contributed` flag and raw `base_score`.
+- A separate DRL HQ newsroom domain engine for organisation updates, NRL awards and highest-scoring DRL team reports.
+- Mobile-first matchup presentation components with one central reference-number column.
+
+The current NRL match-centre extractor is an offline parser for operator-saved official HTML. It does not discover or download weekly team-list pages, and it does not constitute an automated news-research service. The Tuesday publication methods are validation gates; a scheduled source-acquisition and publication worker is not yet connected.
+
+Classic and Draft currently have mode-specific newsroom persistence RPCs. The DRL HQ newsroom engine has a repository interface but no dedicated JARVIS persistence adapter. No Supabase schema, RPC, Cloudflare or production route changes are included in this branch. Those changes require their own explicit approval and implementation review.
+
+No paid LLM or paid data service is required or introduced by this specification.
