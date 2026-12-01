@@ -97,7 +97,7 @@ export function DraftNewsroomPanel({
   awards?: readonly DraftAward[];
 }) {
   return <section className="drldp-module">
-    <header><span>{leagueName}</span><h3>LEAGUE NEWSROOM</h3></header>
+    <header><span>LEAGUE PUBLICATIONS</span><h3>{leagueName} NEWSROOM</h3></header>
     <section className="drldp-newsroom-section">
       <h4>DRL WEEKLY MATCHUPS &amp; TEAM LISTS</h4>
       <p className="drldp-newsroom-schedule">Weekly DRL fixtures and franchise team lists are published on Tuesday. Updates follow when verified selections change.</p>
