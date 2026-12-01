@@ -48,7 +48,8 @@ class DraftNewsTranslator:
         public_copy = " ".join((title, summary, content))
         if real_world_team.casefold() in public_copy.casefold():
             raise ValueError("Draft translation leaked the source NRL team")
-        if contains_nrl_team_reference(public_copy):
+        allowed_franchises = (owner_text,) if franchise else ()
+        if contains_nrl_team_reference(public_copy, allowed_franchises):
             raise ValueError("Draft translation contains a prohibited NRL team reference")
         return {
             "title": title,
