@@ -5,6 +5,7 @@ The caller supplies verified facts and current league ownership. Real-world club
 identity is used only as an input for research and is never emitted in Draft copy.
 """
 from collections.abc import Mapping, Sequence
+import re
 
 from backend.dfm.sports.drl.draft.core.newsroom.models import contains_nrl_team_reference
 
@@ -46,9 +47,12 @@ class DraftNewsTranslator:
             "Draft publication."
         )
         public_copy = " ".join((title, summary, content))
-        if real_world_team.casefold() in public_copy.casefold():
-            raise ValueError("Draft translation leaked the source NRL team")
         allowed_franchises = (owner_text,) if franchise else ()
+        safe_public_copy = public_copy
+        if owner_text:
+            safe_public_copy = re.sub(re.escape(owner_text), " ", safe_public_copy, flags=re.I)
+        if real_world_team.casefold() in safe_public_copy.casefold():
+            raise ValueError("Draft translation leaked the source NRL team")
         if contains_nrl_team_reference(public_copy, allowed_franchises):
             raise ValueError("Draft translation contains a prohibited NRL team reference")
         return {
