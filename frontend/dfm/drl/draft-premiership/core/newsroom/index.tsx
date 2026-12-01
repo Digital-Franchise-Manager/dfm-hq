@@ -36,7 +36,7 @@ const STARTERS = [
 ] as const;
 const INTERCHANGE = [["INT1", 14], ["INT2", 15], ["INT3", 16], ["INT4", 17]] as const;
 
-function PlayerCell({ player, side }: { player?: DraftPlayer; side: "home" | "away" }) {
+function PlayerCell({ player, side }: { player: DraftPlayer | undefined; side: "home" | "away" }) {
   const photo = player?.photoUrl
     ? <img className="drldp-newsroom-player-photo" src={player.photoUrl} alt="" loading="lazy" />
     : <span className="drldp-newsroom-player-photo drldp-newsroom-photo-pending" aria-label="Player photo pending" />;
