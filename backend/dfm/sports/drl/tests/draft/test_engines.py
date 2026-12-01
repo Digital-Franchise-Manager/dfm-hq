@@ -160,6 +160,10 @@ class DraftEngineTests(unittest.TestCase):
         result = DraftNewsTranslator.translate_nrl_team_lists_to_drl(
             league_id="league-1",
             round_number=4,
+            nrl_matchups=({
+                "home_team_id": "nrl-team-1",
+                "away_team_id": "nrl-team-2",
+            },),
             drl_fixtures=({
                 "fixture_id": "fixture-1",
                 "home_franchise_id": "home",
@@ -168,12 +172,13 @@ class DraftEngineTests(unittest.TestCase):
                 "away_franchise_name": "Coastal United",
             },),
             franchise_rosters={
-                "home": ({"player_id": "p1", "nrl_player_id": "nrl-p1", "player_name": "Player One", "primary_position": "WFB"},),
-                "away": ({"player_id": "p2", "nrl_player_id": "nrl-p2", "player_name": "Player Two", "primary_position": "CTR"},),
+                "home": ({"player_id": "p1", "nrl_player_id": "nrl-p1", "nrl_team_id": "nrl-team-1", "player_name": "Player One", "primary_position": "WFB"},),
+                "away": ({"player_id": "p2", "nrl_player_id": "nrl-p2", "nrl_team_id": "nrl-team-2", "player_name": "Player Two", "primary_position": "CTR"},),
             },
             verified_nrl_selections={
                 "nrl-p1": {"availability": "named", "nrl_team_name": "Brisbane Broncos"},
             },
+            nrl_matchups_verified=True,
             nrl_team_lists_verified=True,
             drl_fixtures_verified=True,
             ownership_verified=True,
