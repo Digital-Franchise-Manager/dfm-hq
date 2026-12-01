@@ -1,5 +1,6 @@
 """Deterministic Classic newsroom publishing; no paid LLM or shared feed."""
 from typing import Protocol
+from datetime import date
 
 from .models import NewsArticle, NewsCategory
 
@@ -84,6 +85,23 @@ class NewsroomEngine:
         article = NewsArticle(
             article_id, "classic", league_id, round_number,
             NewsCategory.ROUND_AWARDS, title, summary, award_report,
+        )
+        self._append(article)
+        return article
+
+    def publish_tuesday_round_coverage(
+        self, *, article_id: str, league_id: str, round_number: int,
+        publication_date: date, round_schedule_verified: bool,
+        official_team_lists_verified: bool, title: str, summary: str,
+        matchup_and_team_list_report: str,
+    ) -> NewsArticle:
+        if publication_date.weekday() != 1:
+            raise RuntimeError("weekly NRL matchup and team-list publication is scheduled for Tuesday")
+        if not round_schedule_verified or not official_team_lists_verified:
+            raise RuntimeError("Tuesday Classic coverage requires verified NRL matchups and official team lists")
+        article = NewsArticle(
+            article_id, "classic", league_id, round_number,
+            NewsCategory.TEAM_LIST, title, summary, matchup_and_team_list_report,
         )
         self._append(article)
         return article
