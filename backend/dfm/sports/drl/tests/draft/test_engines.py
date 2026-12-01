@@ -53,6 +53,16 @@ class DraftEngineTests(unittest.TestCase):
         self.assertNotIn("bench",{c.player_id for group in selected.values() for c in group})
 
 
+    def test_draft_match_report_can_publish_match_award_before_round_finalises(self):
+        engine = NewsroomEngine(MemoryNews())
+        article = engine.publish_match_report(
+            article_id="draft-match-report-1", league_id="league-1", round_number=1,
+            fixture_completed=True, stats_verified=True, title="DRL match report",
+            summary="Final score verified", match_analysis="Franchise match analysis",
+            motm_name="Player One", match_award_finalised=True,
+        )
+        self.assertIn("Man of the Match: Player One", article.content)
+
     def test_draft_tuesday_coverage_requires_verified_drl_mapping(self):
         from datetime import date
         engine = NewsroomEngine(MemoryNews())
