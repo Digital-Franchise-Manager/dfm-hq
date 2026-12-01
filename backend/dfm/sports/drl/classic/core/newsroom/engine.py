@@ -109,8 +109,17 @@ class NewsroomEngine:
     def publish_verified_editorial(
         self, *, article_id: str, league_id: str, round_number: int,
         category: NewsCategory, title: str, summary: str, content: str,
-        source_verified: bool,
+        source_verified: bool, fixture_completed: bool = False,
+        stats_verified: bool = False,
     ) -> NewsArticle:
+        if category in {
+            NewsCategory.MATCH_AWARDS, NewsCategory.ROUND_AWARDS,
+            NewsCategory.TEAM_OF_ROUND,
+        }:
+            raise RuntimeError("use the dedicated finalised Classic award publication method")
+        if category in {NewsCategory.MATCH_REPORT, NewsCategory.POST_MATCH_ANALYSIS}:
+            if not fixture_completed or not stats_verified:
+                raise RuntimeError("match reporting requires a completed fixture and verified statistics")
         if not source_verified:
             raise RuntimeError("Classic newsroom publication requires verified source material")
         article = NewsArticle(
