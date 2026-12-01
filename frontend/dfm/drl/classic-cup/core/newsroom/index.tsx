@@ -104,15 +104,46 @@ export function ClassicWeeklyMatchupCard({ matchup }: { matchup: ClassicWeeklyMa
   </article>;
 }
 
-export function LeagueNewsPanel({
-  matchups = [], articles = [], awards = [],
+export type ClassicCupNrlAward = {
+  label: "NRL MAN OF THE MATCH" | "NRL MAN OF THE ROUND";
+  winner?: string;
+  detail?: string;
+};
+
+export function ClassicCupNewsroomPanel({
+  awards = [],
 }: {
+  awards?: readonly ClassicCupNrlAward[];
+}) {
+  return <section className="drlcc-panel">
+    <div className="drlcc-panel-heading"><span>DRL CLASSIC CUP</span><h2>DRL CLASSIC NEWSROOM</h2></div>
+    <section className="drl-newsroom-section">
+      <h3>NRL PLAYER AWARDS</h3>
+      <p className="drl-newsroom-schedule">Verified NRL Man of the Match and Man of the Round recognition. Match awards are scheduled for 7:00 am the following day; the round award is scheduled for 7:00 am the day after the final game of the round.</p>
+      <div className="drl-newsroom-award-grid">
+        {(["NRL MAN OF THE MATCH", "NRL MAN OF THE ROUND"] as const).map(label => {
+          const award = awards.find(item => item.label === label);
+          return <article key={label}><span>{label}</span><strong>{award?.winner || "AWAITING VERIFIED RESULTS"}</strong><small>{award?.detail || "Published at the scheduled time after the result is verified."}</small></article>;
+        })}
+      </div>
+    </section>
+    <section className="drl-newsroom-section">
+      <h3>NRL NEWS &amp; ANNOUNCEMENTS</h3>
+      <div className="drlcc-empty"><strong>EDITORIAL FEED NOT CONNECTED</strong><p>Verified NRL news, injuries, transfers, team announcements, disciplinary matters, player form and match analysis will appear here.</p></div>
+    </section>
+  </section>;
+}
+
+export function LeagueNewsPanel({
+  leagueName = "LEAGUE NAME", matchups = [], articles = [], awards = [],
+}: {
+  leagueName?: string;
   matchups?: readonly ClassicWeeklyMatchup[];
   articles?: readonly ClassicNewsItem[];
   awards?: readonly ClassicAwardSummary[];
 }) {
   return <section className="drlcc-panel">
-    <div className="drlcc-panel-heading"><span>SELECTED LEAGUE</span><h2>CLASSIC NEWSROOM</h2></div>
+    <div className="drlcc-panel-heading"><span>SELECTED LEAGUE</span><h2>{leagueName} NEWSROOM</h2></div>
     <section className="drl-newsroom-section">
       <h3>NRL WEEKLY MATCHUPS &amp; TEAM LISTS</h3>
       <p className="drl-newsroom-schedule">Official weekly matchups and team lists are scheduled for Tuesday, with verified late changes published as updates.</p>
