@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import html
 import json
 import re
 import sys
@@ -174,6 +173,7 @@ class NrlPublicCollector:
         errors: list[dict[str, str]] = []
         seen_matches: dict[str, str] = {}
         pages_with_match_payload = 0
+        duplicate_match_ids = 0
 
         while queue and len(visited) < self.max_pages_per_season:
             url = queue.pop(0)
@@ -220,6 +220,7 @@ class NrlPublicCollector:
                 normalized = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
                 digest = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
                 if match_id in seen_matches:
+                    duplicate_match_ids += 1
                     if seen_matches[match_id] != digest:
                         errors.append({"season": season, "url": final_url, "error": f"conflicting payload for match ID {match_id}"})
                     continue
@@ -272,7 +273,7 @@ class NrlPublicCollector:
             "pages_visited": len(visited),
             "pages_with_match_payload": pages_with_match_payload,
             "matches_saved": len(matches),
-            "duplicate_match_ids": pages_with_match_payload - len(matches),
+            "duplicate_match_ids": duplicate_match_ids,
             "matches": matches,
             "errors": errors,
         }
