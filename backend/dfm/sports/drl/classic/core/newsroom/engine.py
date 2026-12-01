@@ -37,7 +37,7 @@ class NewsroomEngine:
         if not player_name.strip() or round_number < 1:
             raise ValueError("NRL award winner and valid round are required")
         award_content = content if player_name.casefold() in content.casefold() else f"{player_name}: {content}"
-        award_content += "\\n\\nSources: " + "; ".join(source_attribution)
+        award_content += "\n\nSources: " + "; ".join(source_attribution)
         article = NewsArticle(
             article_id, "classic", CLASSIC_CUP_NEWSROOM_SCOPE_ID, round_number,
             NewsCategory.ROUND_AWARDS, title, summary, award_content,
