@@ -30,6 +30,20 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(report["missing_expected_fixtures"][0]["match_id"], "m2")
         self.assertEqual(report["seasons"][0]["coverage_percent"], 50.0)
 
+    def test_extra_extracted_matches_do_not_inflate_expected_coverage(self):
+        actual = [
+            {"match_id": "m1", "start_time": "1998-03-01", "round_number": "1"},
+            {"match_id": "unlisted", "start_time": "1998-03-02", "round_number": "1"},
+        ]
+        expected = [
+            {"match_id": "m1", "season": "1998", "round_number": "1"},
+            {"match_id": "m2", "season": "1998", "round_number": "1"},
+        ]
+        report = build_coverage(actual, expected)
+        self.assertEqual(report["seasons"][0]["matches_extracted"], 2)
+        self.assertEqual(report["seasons"][0]["matched_expected_fixtures"], 1)
+        self.assertEqual(report["seasons"][0]["coverage_percent"], 50.0)
+
     def test_writes_report_files(self):
         report = build_coverage([{"match_id": "m1", "start_time": "2026-03-01", "round_number": 1}])
         with tempfile.TemporaryDirectory() as temp:
