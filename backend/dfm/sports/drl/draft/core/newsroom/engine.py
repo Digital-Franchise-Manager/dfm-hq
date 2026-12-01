@@ -20,7 +20,7 @@ class NewsroomEngine:
         self, *, article_id: str, league_id: str, round_number: int,
         fixture_completed: bool, stats_verified: bool, title: str,
         summary: str, match_analysis: str, motm_name: str | None,
-        match_award_finalised: bool,
+        match_award_finalised: bool, allowed_drl_franchise_names: tuple[str, ...] = (),
     ) -> NewsArticle:
         if not fixture_completed or not stats_verified:
             raise RuntimeError("match report requires a completed fixture and verified statistics")
@@ -31,6 +31,7 @@ class NewsroomEngine:
         article = NewsArticle(
             article_id, "draft", league_id, round_number,
             NewsCategory.MATCH_REPORT, title, summary, match_analysis + award_line,
+            allowed_drl_franchise_names=allowed_drl_franchise_names,
         )
         self._append(article)
         return article
@@ -38,6 +39,7 @@ class NewsroomEngine:
     def publish_round_awards(
         self, *, article_id: str, league_id: str, round_number: int,
         awards_finalised: bool, title: str, summary: str, award_report: str,
+        allowed_drl_franchise_names: tuple[str, ...] = (),
     ) -> NewsArticle:
         if not awards_finalised:
             raise RuntimeError(
@@ -46,6 +48,7 @@ class NewsroomEngine:
         article = NewsArticle(
             article_id, "draft", league_id, round_number,
             NewsCategory.ROUND_AWARDS, title, summary, award_report,
+            allowed_drl_franchise_names=allowed_drl_franchise_names,
         )
         self._append(article)
         return article
@@ -56,6 +59,7 @@ class NewsroomEngine:
         drl_rosters_verified: bool, nrl_matchups_verified: bool,
         nrl_team_list_inputs_verified: bool, title: str, summary: str,
         matchup_and_team_list_report: str,
+        allowed_drl_franchise_names: tuple[str, ...] = (),
     ) -> NewsArticle:
         if publication_date.weekday() != 1:
             raise RuntimeError("weekly DRL matchup and team-list publication is scheduled for Tuesday")
@@ -64,6 +68,7 @@ class NewsroomEngine:
         article = NewsArticle(
             article_id, "draft", league_id, round_number,
             NewsCategory.TEAM_LIST, title, summary, matchup_and_team_list_report,
+            allowed_drl_franchise_names=allowed_drl_franchise_names,
         )
         self._append(article)
         return article
@@ -73,6 +78,7 @@ class NewsroomEngine:
         category: NewsCategory, title: str, summary: str, content: str,
         source_verified: bool, fixture_completed: bool = False,
         stats_verified: bool = False,
+        allowed_drl_franchise_names: tuple[str, ...] = (),
     ) -> NewsArticle:
         if category == NewsCategory.ROUND_AWARDS:
             raise RuntimeError("use the finalised Draft round-awards publication method")
@@ -84,6 +90,7 @@ class NewsroomEngine:
         article = NewsArticle(
             article_id, "draft", league_id, round_number,
             category, title, summary, content,
+            allowed_drl_franchise_names=allowed_drl_franchise_names,
         )
         self._append(article)
         return article
