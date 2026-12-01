@@ -16,14 +16,10 @@ The files in this directory are design drafts and must not be applied directly.
 5. Review the exact diff and run repository CI.
 6. Obtain separate approval before applying any migration to hosted JARVIS.
 
-Do not manually re-apply `20261117024400_create_franchises_and_public_profiles`;
-it is already applied in the live project and is restored only to repair Git
-migration history.
+## Live JARVIS migration-history reconciliation — 2026-12-02
 
-## Live migration-history reconciliation — 2026-11-30
-
-A read-only inspection of the connected JARVIS project confirmed these nine
-migration versions are recorded as applied remotely:
+A read-only inspection of the live JARVIS migration ledger confirmed these
+eleven migration versions are recorded as applied:
 
 - `20261117024400_create_franchises_and_public_profiles`
 - `20261117194130_security_baseline_lockdown`
@@ -34,21 +30,41 @@ migration versions are recorded as applied remotely:
 - `20261119185251_isolate_conflicting_player_identity_source_records`
 - `20261125121936_remove_photo_usage_rights_enforcement`
 - `20261129015834_create_drl_archive_season_datasets`
+- `20261201154949_create_1998_nrl_player_season_archive`
+- `20261201163100_create_historical_player_season_and_fantasy_positions`
 
-Only the first three migration source files are currently present in the
-repository's `supabase/migrations/` directory. The six later versions are
-recorded as applied in JARVIS but their corresponding source files are absent
-from the repository.
+Eight of those applied migrations had no corresponding SQL source file in the
+repository. Their exact SQL statements were recovered read-only from
+`supabase_migrations.schema_migrations.statements` in JARVIS and restored
+under their original versioned filenames in `supabase/migrations/`. The
+recovered files are:
 
-**Do not invent placeholder migrations, replay these versions, repair the
-remote migration ledger, or apply new hosted migrations until the exact SQL
-definitions and resulting schema have been recovered and reviewed.** This
-source-history gap must be resolved first so a future clean database rebuild
-and the live project cannot silently diverge.
+- `20261119171617_create_private_drl_nrl_players_archive.sql`
+- `20261119184757_split_drl_player_archive_by_season_and_add_master.sql`
+- `20261119185151_verify_cross_season_drl_player_identities.sql`
+- `20261119185251_isolate_conflicting_player_identity_source_records.sql`
+- `20261125121936_remove_photo_usage_rights_enforcement.sql`
+- `20261129015834_create_drl_archive_season_datasets.sql`
+- `20261201154949_create_1998_nrl_player_season_archive.sql`
+- `20261201163100_create_historical_player_season_and_fantasy_positions.sql`
 
-This is a source-control reconciliation issue, not evidence that the live
-database should be reset. Do not run `db reset --linked` or otherwise reset
-the hosted project.
+The following four migration files are present in GitHub but are not recorded
+as applied in the live JARVIS migration ledger at the time of this inspection:
+
+- `20261123090000_add_private_drl_nrl_player_profiles.sql`
+- `20261123100000_add_drl_player_profiles_read_rpc.sql`
+- `20261123120000_add_drl_player_media_workflow.sql`
+- `20261123130000_add_drl_player_card_milestones.sql`
+
+Treat those four files as pending/unreconciled. Do not apply them or mark them
+as applied as part of this recovery task. Their intended status and ordering
+must be reviewed separately before any future migration operation.
+
+**Do not replay any of the eleven already-applied versions, invent placeholder
+migrations, rewrite the remote migration ledger, reset the hosted project, or
+apply new hosted migrations as part of source-history recovery.** This work
+restores the repository's record of what has already happened; it does not
+change the live database.
 
 ## Design boundary
 
