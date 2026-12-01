@@ -78,14 +78,16 @@ class DraftEngineTests(unittest.TestCase):
             engine.publish_tuesday_round_coverage(
                 article_id="draft-tuesday-1", league_id="league-1", round_number=1,
                 publication_date=date(2026, 4, 7), drl_fixtures_verified=True,
-                drl_rosters_verified=True, nrl_team_list_inputs_verified=False,
+                drl_rosters_verified=True, nrl_matchups_verified=True,
+                nrl_team_list_inputs_verified=False,
                 title="DRL Round 1", summary="Team lists",
                 matchup_and_team_list_report="Verified DRL matchup data",
             )
         article = engine.publish_tuesday_round_coverage(
             article_id="draft-tuesday-1", league_id="league-1", round_number=1,
             publication_date=date(2026, 4, 7), drl_fixtures_verified=True,
-            drl_rosters_verified=True, nrl_team_list_inputs_verified=True,
+            drl_rosters_verified=True, nrl_matchups_verified=True,
+            nrl_team_list_inputs_verified=True,
             title="DRL Round 1", summary="Team lists",
             matchup_and_team_list_report="Verified DRL matchup data",
         )
