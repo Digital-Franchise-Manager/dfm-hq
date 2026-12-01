@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from "react";
 import archiveData from "./data/dml-draft-premiership-2026.json";
+import { DraftNewsroomPanel } from "./core/newsroom";
 import "./DMLDraftPremiershipArchive.css";
 
-type Tab = "overview" | "ladder" | "fixtures" | "finals" | "rosters" | "transactions";
+type Tab = "overview" | "newsroom" | "ladder" | "fixtures" | "finals" | "rosters" | "transactions";
 type Player = { id: number; name: string; positions: number[]; clubId: number };
 type Franchise = { teamId: number; name: string; totalFantasyPoints: number };
 type LadderRow = {
@@ -126,7 +127,7 @@ export default function DMLDraftPremiershipArchive({ onExit }: { onExit: () => v
   );
 
   const tabs: { id: Tab; label: string }[] = [
-    { id: "overview", label: "Overview" }, { id: "ladder", label: "Final ladder" },
+    { id: "overview", label: "Overview" }, { id: "newsroom", label: "Newsroom" }, { id: "ladder", label: "Final ladder" },
     { id: "fixtures", label: "Fixtures & results" }, { id: "finals", label: "Finals series" },
     { id: "rosters", label: "Franchise rosters" }, { id: "transactions", label: "Transactions" }
   ];
@@ -198,6 +199,8 @@ export default function DMLDraftPremiershipArchive({ onExit }: { onExit: () => v
           </div>
         </div>
       )}
+
+      {tab === "newsroom" && <div className="dml-archive-view"><DraftNewsroomPanel leagueName={data.competition.name} /></div>}
 
       {tab === "ladder" && (
         <div className="dml-archive-view">
