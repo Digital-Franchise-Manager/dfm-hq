@@ -72,7 +72,7 @@ function MatchupRows({
   references: readonly (readonly [string, number])[];
 }) {
   return <div className="drl-newsroom-matchup-rows">
-    {references.map(([position, number]) => (
+    {references.map(([, number]) => (
       <div className="drl-newsroom-matchup-row" key={number}>
         <PlayerCell player={home.players.find(player => player.referenceNumber === number)} side="home" />
         <span className="drl-newsroom-reference-number">{String(number).padStart(2, "0")}</span>
