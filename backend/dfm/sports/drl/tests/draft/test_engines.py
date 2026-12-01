@@ -4,6 +4,9 @@ from backend.dfm.sports.drl.draft.core.odds_engine.models import MarketType,Mark
 from backend.dfm.sports.drl.draft.core.awards_engine.engine import AwardsEngine
 from backend.dfm.sports.drl.draft.core.awards_engine.models import PlayerCandidate,FixtureInput,AwardCategory
 from backend.dfm.sports.drl.draft.core.newsroom.engine import NewsroomEngine
+from backend.dfm.sports.drl.draft.core.newsroom.models import NewsArticle, NewsCategory
+from backend.dfm.sports.drl.draft.core.integrations.newsroom_translator import DraftNewsTranslator
+import asyncio
 from backend.dfm.sports.drl.draft.core.ladder_engine.engine import LadderEngine
 from backend.dfm.sports.drl.draft.core.ladder_engine.models import MatchResult
 class MemoryNews:
@@ -48,4 +51,89 @@ class DraftEngineTests(unittest.TestCase):
         selected=engine.select_positional_team(candidates,{})
         self.assertEqual(sum(len(v) for v in selected.values()),13)
         self.assertNotIn("bench",{c.player_id for group in selected.values() for c in group})
+
+    def test_draft_motm_and_motr_only_consider_scores_contributed_to_team_total(self):
+        fixtures = []
+        for i in range(7):
+            base = PlayerCandidate(
+                f"starter-{i}", f"Starter {i}", 42 - i, f"franchise-{i}",
+                f"coach-{i}", primary_position="WFB", score_contributed=True,
+            )
+            candidates = [base]
+            if i == 0:
+                candidates.append(PlayerCandidate(
+                    "bench-102", "Bench 102", 102, "franchise-0", "coach-0",
+                    primary_position="WFB", score_contributed=False,
+                ))
+            fixtures.append(FixtureInput(
+                f"fixture-{i}", True, True, tuple(candidates),
+                {f"franchise-{i}": 84 if i == 0 else 100},
+            ))
+        awards = AwardsEngine().finalise_round(1, tuple(fixtures))
+        self.assertNotIn("bench-102", {award.player_id for award in awards})
+        motr = [award for award in awards if award.category is AwardCategory.MOTR]
+        self.assertEqual([award.player_id for award in motr], ["starter-0"])
+        self.assertEqual(motr[0].base_score, 42)
+
+    def test_draft_fixture_without_any_contributing_player_cannot_receive_motm(self):
+        fixtures = []
+        for i in range(7):
+            contributed = i != 2
+            candidate = PlayerCandidate(
+                f"player-{i}", f"Player {i}", 60 - i, f"franchise-{i}",
+                f"coach-{i}", primary_position="WFB", score_contributed=contributed,
+            )
+            fixtures.append(FixtureInput(
+                f"fixture-{i}", True, True, (candidate,),
+                {f"franchise-{i}": 100},
+            ))
+        with self.assertRaisesRegex(ValueError, "no eligible MOTM candidate"):
+            AwardsEngine().finalise_round(1, tuple(fixtures))
+
+    def test_draft_publication_rejects_nrl_team_names(self):
+        with self.assertRaisesRegex(ValueError, "must not mention an NRL team"):
+            NewsArticle(
+                "draft-article-1", "draft", "league-1", 1,
+                NewsCategory.INJURY, "Player injury", "Update",
+                "The player was selected by the Brisbane Broncos.",
+            )
+
+    def test_injury_translation_omits_source_nrl_team(self):
+        result = asyncio.run(DraftNewsTranslator.translate_real_world_injury_to_draft(
+            league_id="league-1", player_name="Test Player", player_id="player-1",
+            injury_details="hamstring injury", real_world_team="Brisbane Broncos",
+            franchise={
+                "abbreviated_name": "RV",
+                "primary_name": "River",
+                "secondary_name": "Valley",
+            },
+        ))
+        public_copy = " ".join((result["title"], result["summary"], result["content"]))
+        self.assertNotIn("Brisbane Broncos", public_copy)
+        self.assertIn("Test Player", public_copy)
+
+    def test_nrl_team_lists_are_mapped_to_drl_fixture_and_roster_without_club_names(self):
+        result = DraftNewsTranslator.translate_nrl_team_lists_to_drl(
+            league_id="league-1",
+            round_number=4,
+            drl_fixtures=({
+                "fixture_id": "fixture-1",
+                "home_franchise_id": "home",
+                "home_franchise_name": "River Valley",
+                "away_franchise_id": "away",
+                "away_franchise_name": "Coastal United",
+            },),
+            franchise_rosters={
+                "home": ({"player_id": "p1", "player_name": "Player One", "primary_position": "WFB"},),
+                "away": ({"player_id": "p2", "player_name": "Player Two", "primary_position": "CTR"},),
+            },
+            verified_nrl_selections={
+                "p1": {"availability": "named", "nrl_team_name": "Brisbane Broncos"},
+            },
+        )
+        self.assertEqual(result[0]["home_franchise_name"], "River Valley")
+        self.assertTrue(result[0]["home_players"][0]["selected_in_real_world_team_list"])
+        self.assertFalse(result[0]["away_players"][0]["selected_in_real_world_team_list"])
+        self.assertNotIn("Brisbane Broncos", str(result))
+
 if __name__=="__main__":unittest.main()
