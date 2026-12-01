@@ -80,7 +80,7 @@ class NrlPublicCollectorTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "HTTPS NRL draw page"):
                 collector.collect(["https://example.com/draw/nrl-premiership/1998/"])
             with self.assertRaisesRegex(ValueError, "HTTPS NRL draw page"):
-                collector.collect(["https://www.nrl.com/draw/nrl-premiership/2020/"])
+                collector.collect(["https://www.nrl.com/match-centre/1998/"])
 
     def test_does_not_follow_external_links(self):
         season_url = "https://www.nrl.com/draw/nrl-premiership/1998/"
