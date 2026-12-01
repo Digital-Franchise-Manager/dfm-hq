@@ -1,27 +1,122 @@
-"""Translate verified NRL injury facts into Draft league context.
+"""Translate verified real-world rugby league facts into Draft franchise context.
 
-This adapter is deliberately pure: it does not query guessed Supabase tables.
-The caller must supply roster ownership resolved by an authorised Draft service.
+This adapter is deliberately pure: it does not fetch news or infer roster ownership.
+The caller supplies verified facts and current league ownership. Real-world club
+identity is used only as an input for research and is never emitted in Draft copy.
 """
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+
+from backend.dfm.sports.drl.draft.core.newsroom.models import contains_nrl_team_reference
+
+
 class DraftNewsTranslator:
     @staticmethod
-    async def translate_real_world_injury_to_draft(*,league_id:str,player_name:str,player_id:str,injury_details:str,real_world_team:str,franchise:Mapping[str,str]|None=None)->dict[str,str]:
-        if not all(v.strip() for v in (league_id,player_name,player_id,injury_details,real_world_team)):
-            raise ValueError("league, player, injury and real-world team details are required")
+    async def translate_real_world_injury_to_draft(
+        *, league_id: str, player_name: str, player_id: str,
+        injury_details: str, real_world_team: str,
+        franchise: Mapping[str, str] | None = None,
+    ) -> dict[str, str]:
+        if not all(value.strip() for value in (
+            league_id, player_name, player_id, injury_details, real_world_team
+        )):
+            raise ValueError("league, player, injury and source-team details are required")
         if franchise:
-            abbrev=franchise.get("abbreviated_name","").strip()
-            primary=franchise.get("primary_name","").strip()
-            secondary=franchise.get("secondary_name","").strip()
-            owner_text=f"The {primary} {secondary} ({abbrev})".strip()
-            headline=f"SQUAD BLOW FOR {abbrev}:"
-            ownership_status="rostered"
+            abbrev = franchise.get("abbreviated_name", "").strip()
+            primary = franchise.get("primary_name", "").strip()
+            secondary = franchise.get("secondary_name", "").strip()
+            owner_text = " ".join(value for value in (primary, secondary) if value).strip()
+            if not owner_text:
+                owner_text = abbrev or "the owning franchise"
+            headline = f"SQUAD UPDATE: {abbrev or owner_text}"
+            ownership_status = "rostered"
         else:
-            owner_text="Unrestricted Free Agent market"
-            headline="WAIVER WIRE ALERT:"
-            ownership_status="free_agent"
-        title=f"{headline} {player_name} ({injury_details})"
-        summary=f"{owner_text} face a setback as {player_name} of {real_world_team} is sidelined."
-        content=(f"Verified injury information confirms that {player_name} ({real_world_team}) has suffered {injury_details}. "
-                 f"This affects the {league_id} Draft competition and {owner_text}.")
-        return {"title":title,"summary":summary,"content":content,"ownership_status":ownership_status}
+            owner_text = "Unrestricted Free Agent market"
+            headline = "WAIVER WIRE ALERT"
+            ownership_status = "free_agent"
+
+        title = f"{headline} — {player_name} ({injury_details})"
+        summary = (
+            f"{player_name}'s confirmed injury status affects {owner_text} "
+            f"in the {league_id} Draft competition."
+        )
+        content = (
+            f"Verified injury information confirms that {player_name} has suffered "
+            f"{injury_details}. This affects the {league_id} Draft competition and "
+            f"{owner_text}. The source-club identity is intentionally omitted from "
+            "Draft publication."
+        )
+        public_copy = " ".join((title, summary, content))
+        if real_world_team.casefold() in public_copy.casefold():
+            raise ValueError("Draft translation leaked the source NRL team")
+        if contains_nrl_team_reference(public_copy):
+            raise ValueError("Draft translation contains a prohibited NRL team reference")
+        return {
+            "title": title,
+            "summary": summary,
+            "content": content,
+            "ownership_status": ownership_status,
+        }
+
+    @staticmethod
+    def translate_nrl_team_lists_to_drl(
+        *,
+        league_id: str,
+        round_number: int,
+        drl_fixtures: Sequence[Mapping[str, object]],
+        franchise_rosters: Mapping[str, Sequence[Mapping[str, object]]],
+        verified_nrl_selections: Mapping[str, Mapping[str, object]],
+    ) -> tuple[dict[str, object], ...]:
+        """Translate verified NRL selection status into DRL franchise lists.
+
+        DRL fixture pairings and franchise ownership are authoritative. The NRL
+        team-list input is used only to determine a player's real-world selection
+        status; no NRL club name is copied into the returned public records.
+        """
+        if not league_id.strip() or round_number < 1:
+            raise ValueError("valid Draft league and round are required")
+        translated: list[dict[str, object]] = []
+        for fixture in drl_fixtures:
+            home_id = str(fixture.get("home_franchise_id", "")).strip()
+            away_id = str(fixture.get("away_franchise_id", "")).strip()
+            home_name = str(fixture.get("home_franchise_name", "")).strip()
+            away_name = str(fixture.get("away_franchise_name", "")).strip()
+            if not all((home_id, away_id, home_name, away_name)):
+                raise ValueError("DRL fixture requires verified home and away franchise identities")
+            if home_id not in franchise_rosters or away_id not in franchise_rosters:
+                raise ValueError("both DRL fixture franchises require verified roster records")
+
+            def mapped_players(franchise_id: str) -> tuple[dict[str, object], ...]:
+                result = []
+                for player in franchise_rosters[franchise_id]:
+                    player_id = str(player.get("player_id", "")).strip()
+                    player_name = str(player.get("player_name", "")).strip()
+                    if not player_id or not player_name:
+                        raise ValueError("franchise roster entries require player identity")
+                    selection = verified_nrl_selections.get(player_id)
+                    result.append({
+                        "player_id": player_id,
+                        "player_name": player_name,
+                        "primary_position": str(player.get("primary_position", "")),
+                        "secondary_position": str(player.get("secondary_position", "")),
+                        "availability": (
+                            str(selection.get("availability", "not_named"))
+                            if selection else "not_named"
+                        ),
+                        "selected_in_real_world_team_list": bool(selection),
+                        "player_photo_url": str(player.get("verified_photo_url", "")),
+                    })
+                return tuple(result)
+
+            translated.append({
+                "league_id": league_id,
+                "round_number": round_number,
+                "fixture_id": str(fixture.get("fixture_id", "")),
+                "home_franchise_id": home_id,
+                "home_franchise_name": home_name,
+                "home_players": mapped_players(home_id),
+                "away_franchise_id": away_id,
+                "away_franchise_name": away_name,
+                "away_players": mapped_players(away_id),
+                "source_status": "verified_nrl_team_lists_and_drl_rosters",
+            })
+        return tuple(translated)
