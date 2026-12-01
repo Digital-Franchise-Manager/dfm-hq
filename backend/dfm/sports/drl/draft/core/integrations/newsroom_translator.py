@@ -62,23 +62,34 @@ class DraftNewsTranslator:
         *,
         league_id: str,
         round_number: int,
+        nrl_matchups: Sequence[Mapping[str, object]],
         drl_fixtures: Sequence[Mapping[str, object]],
         franchise_rosters: Mapping[str, Sequence[Mapping[str, object]]],
         verified_nrl_selections: Mapping[str, Mapping[str, object]],
+        nrl_matchups_verified: bool,
         nrl_team_lists_verified: bool,
         drl_fixtures_verified: bool,
         ownership_verified: bool,
     ) -> tuple[dict[str, object], ...]:
         """Translate verified NRL selection status into DRL franchise lists.
 
-        DRL fixture pairings and franchise ownership are authoritative. The NRL
-        team-list input is used only to determine a player's real-world selection
-        status; no NRL club name is copied into the returned public records.
+        Weekly NRL matchups and team lists are used only to determine whether a
+        player's real-world team is playing and whether the player was named.
+        DRL fixture pairings and franchise ownership remain authoritative. No NRL
+        club name is copied into the returned public records.
         """
         if not league_id.strip() or round_number < 1:
             raise ValueError("valid Draft league and round are required")
-        if not (nrl_team_lists_verified and drl_fixtures_verified and ownership_verified):
-            raise RuntimeError("Draft matchup conversion requires verified source lists, DRL fixtures and player ownership")
+        if not (nrl_matchups_verified and nrl_team_lists_verified and drl_fixtures_verified and ownership_verified):
+            raise RuntimeError("Draft matchup conversion requires verified NRL matchups, team lists, DRL fixtures and player ownership")
+        playing_nrl_team_ids = {
+            str(team_id).strip()
+            for matchup in nrl_matchups
+            for team_id in (matchup.get("home_team_id"), matchup.get("away_team_id"))
+            if team_id is not None and str(team_id).strip()
+        }
+        if not playing_nrl_team_ids:
+            raise ValueError("verified weekly NRL matchup team IDs are required")
         translated: list[dict[str, object]] = []
         for fixture in drl_fixtures:
             home_id = str(fixture.get("home_franchise_id", "")).strip()
@@ -101,6 +112,10 @@ class DraftNewsTranslator:
                     nrl_player_id = str(player.get("nrl_player_id", "")).strip()
                     if not nrl_player_id:
                         raise ValueError("DRL roster player requires a verified NRL player identity crosswalk")
+                    nrl_team_id = str(player.get("nrl_team_id", "")).strip()
+                    if not nrl_team_id:
+                        raise ValueError("DRL roster player requires a verified NRL team identity crosswalk")
+                    team_is_playing = nrl_team_id in playing_nrl_team_ids
                     selection = verified_nrl_selections.get(nrl_player_id)
                     result.append({
                         "player_id": player_id,
@@ -108,9 +123,10 @@ class DraftNewsTranslator:
                         "primary_position": str(player.get("primary_position", "")),
                         "secondary_position": str(player.get("secondary_position", "")),
                         "availability": (
-                            str(selection.get("availability", "not_named"))
-                            if selection else "not_named"
+                            str(selection.get("availability") or "named")
+                            if selection else ("not_named" if team_is_playing else "bye")
                         ),
+                        "nrl_team_is_playing_this_round": team_is_playing,
                         "selected_in_real_world_team_list": bool(selection),
                         "player_photo_url": str(player.get("verified_photo_url", "")),
                     })
@@ -126,6 +142,6 @@ class DraftNewsTranslator:
                 "away_franchise_id": away_id,
                 "away_franchise_name": away_name,
                 "away_players": mapped_players(away_id),
-                "source_status": "verified_nrl_team_lists_and_drl_rosters_and_player_identity_crosswalk",
+                "source_status": "verified_nrl_matchups_team_lists_drl_fixtures_rosters_and_player_identity_crosswalk",
             })
         return tuple(translated)
