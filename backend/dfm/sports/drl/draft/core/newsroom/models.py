@@ -27,7 +27,7 @@ class NewsCategory(str, Enum):
 _NRL_CLUB_REFERENCES = (
     "Brisbane Broncos", "Canberra Raiders", "Canterbury-Bankstown Bulldogs",
     "Canterbury Bulldogs", "Cronulla-Sutherland Sharks", "Cronulla Sharks",
-    "Dolphins", "Gold Coast Titans", "Manly Warringah Sea Eagles",
+    "The Dolphins", "Gold Coast Titans", "Manly Warringah Sea Eagles",
     "Manly Sea Eagles", "Melbourne Storm", "Newcastle Knights",
     "Parramatta Eels", "Penrith Panthers", "South Sydney Rabbitohs",
     "St George Illawarra Dragons", "St George Dragons", "Sydney Roosters",
