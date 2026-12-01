@@ -34,6 +34,45 @@ class NewsroomEngine:
         self._append(article)
         return article
 
+    def publish_match_awards(
+        self, *, article_id: str, league_id: str, round_number: int,
+        fixture_completed: bool, stats_verified: bool,
+        title: str, summary: str, award_report: str,
+    ) -> NewsArticle:
+        if not fixture_completed or not stats_verified:
+            raise RuntimeError("Classic Man of the Match requires a completed fixture and verified statistics")
+        article = NewsArticle(
+            article_id, "classic", league_id, round_number,
+            NewsCategory.MATCH_AWARDS, title, summary, award_report,
+        )
+        self._append(article)
+        return article
+
+    def publish_highest_scoring_drl_team(
+        self, *, article_id: str, league_id: str, round_number: int,
+        team_scores: dict[str, float], round_finalised: bool,
+        scores_verified: bool, title: str, summary: str,
+    ) -> NewsArticle:
+        if not round_finalised or not scores_verified:
+            raise RuntimeError("highest-scoring DRL team requires finalised and verified round scores")
+        if not team_scores or any(not name.strip() for name in team_scores):
+            raise ValueError("verified DRL team scores are required")
+        if any(score < 0 for score in team_scores.values()):
+            raise ValueError("DRL team scores must be non-negative")
+        highest = max(team_scores.values())
+        winners = sorted(name for name, score in team_scores.items() if score == highest)
+        winner_text = ", ".join(winners)
+        report = (
+            f"{winner_text} recorded the highest verified DRL team score for Round "
+            f"{round_number}: {highest:g} points."
+        )
+        article = NewsArticle(
+            article_id, "classic", league_id, round_number,
+            NewsCategory.TEAM_OF_ROUND, title, summary, report,
+        )
+        self._append(article)
+        return article
+
     def publish_round_awards(
         self, *, article_id: str, league_id: str, round_number: int,
         awards_finalised: bool, title: str, summary: str, award_report: str,
