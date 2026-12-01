@@ -1,5 +1,4 @@
 import unittest
-from datetime import date
 from backend.dfm.sports.drl.draft.core.odds_engine.engine import OddsEngine
 from backend.dfm.sports.drl.draft.core.odds_engine.models import MarketType,MarketSource
 from backend.dfm.sports.drl.draft.core.awards_engine.engine import AwardsEngine
