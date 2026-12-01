@@ -53,13 +53,18 @@ class DraftEngineTests(unittest.TestCase):
         self.assertNotIn("bench",{c.player_id for group in selected.values() for c in group})
 
     def test_draft_motm_and_motr_only_consider_scores_contributed_to_team_total(self):
+        positions = ["WFB", "WFB", "WFB", "CTR", "CTR", "HLF", "HLF",
+                     "EDG", "EDG", "MID", "MID", "MID", "HOK", "HOK"]
         fixtures = []
         for i in range(7):
-            base = PlayerCandidate(
-                f"starter-{i}", f"Starter {i}", 42 - i, f"franchise-{i}",
-                f"coach-{i}", primary_position="WFB", score_contributed=True,
-            )
-            candidates = [base]
+            candidates = []
+            for slot in range(2):
+                index = i * 2 + slot
+                candidates.append(PlayerCandidate(
+                    f"starter-{index}", f"Starter {index}", 42 - index,
+                    f"franchise-{i}", f"coach-{i}",
+                    primary_position=positions[index], score_contributed=True,
+                ))
             if i == 0:
                 candidates.append(PlayerCandidate(
                     "bench-102", "Bench 102", 102, "franchise-0", "coach-0",
