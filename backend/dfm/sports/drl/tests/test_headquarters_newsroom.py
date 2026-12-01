@@ -34,7 +34,7 @@ class HeadquartersNewsroomTests(unittest.TestCase):
         match = self.engine.publish_nrl_award(
             article_id="nrl-match-1", round_number=1, award_type="match",
             player_name="Player One", title="NRL Man of the Match",
-            summary="Verified match award", content="Player One received the award.",
+            summary="Verified match award", content="Received the award.",
             result_verified=True, source_attribution=("official match report",),
         )
         round_award = self.engine.publish_nrl_award(
@@ -44,6 +44,7 @@ class HeadquartersNewsroomTests(unittest.TestCase):
             result_verified=True, source_attribution=("official round report",),
         )
         self.assertEqual(match.category, DrlNewsCategory.NRL_MAN_OF_THE_MATCH)
+        self.assertIn("Player One", match.content)
         self.assertEqual(round_award.category, DrlNewsCategory.NRL_MAN_OF_THE_ROUND)
 
     def test_highest_scoring_team_reports_ties_without_inventing_a_single_winner(self):
