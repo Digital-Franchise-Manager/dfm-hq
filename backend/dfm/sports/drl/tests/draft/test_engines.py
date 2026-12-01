@@ -149,6 +149,15 @@ class DraftEngineTests(unittest.TestCase):
                 "The player was selected by the Brisbane Broncos.",
             )
 
+    def test_draft_guard_allows_exact_drl_franchise_name_that_matches_an_nrl_alias(self):
+        article = NewsArticle(
+            "draft-franchise-name-1", "draft", "league-1", 1,
+            NewsCategory.PLAYER_FORM, "Biripi Dolphins player update", "Verified",
+            "The player is owned by Biripi Dolphins.",
+            allowed_drl_franchise_names=("Biripi Dolphins",),
+        )
+        self.assertEqual(article.mode, "draft")
+
     def test_injury_translation_omits_source_nrl_team(self):
         result = asyncio.run(DraftNewsTranslator.translate_real_world_injury_to_draft(
             league_id="league-1", player_name="Test Player", player_id="player-1",
