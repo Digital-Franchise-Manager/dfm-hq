@@ -111,12 +111,17 @@ class DraftEngineTests(unittest.TestCase):
                     "bench-102", "Bench 102", 102, "franchise-0", "coach-0",
                     primary_position="WFB", score_contributed=False,
                 ))
+                candidates.append(PlayerCandidate(
+                    "emergency-103", "Emergency 103", 103, "franchise-0", "coach-0",
+                    primary_position="WFB", score_contributed=False,
+                ))
             fixtures.append(FixtureInput(
                 f"fixture-{i}", True, True, tuple(candidates),
                 {f"franchise-{i}": 84 if i == 0 else 100},
             ))
         awards = AwardsEngine().finalise_round(1, tuple(fixtures))
         self.assertNotIn("bench-102", {award.player_id for award in awards})
+        self.assertNotIn("emergency-103", {award.player_id for award in awards})
         motr = [award for award in awards if award.category is AwardCategory.MOTR]
         self.assertEqual([award.player_id for award in motr], ["starter-0"])
         self.assertEqual(motr[0].base_score, 42)
