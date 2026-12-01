@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.error import HTTPError, URLError
 from urllib.parse import urldefrag, urljoin, urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from backend.dfm.sports.drl.nrl.extractor.match_centre import extract_q_data, parse_match_payload
 
@@ -66,6 +66,14 @@ def _safe_page_url(base_url: str, href: str, season: str) -> str | None:
     return f"https://{parsed.hostname.lower()}{parsed.path}"
 
 
+class _OfficialRedirectHandler(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        parsed = urlparse(newurl)
+        if parsed.scheme != "https" or (parsed.hostname or "").lower() not in OFFICIAL_HOSTS:
+            raise HTTPError(req.full_url, code, "refusing redirect outside official NRL HTTPS hosts", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def _fetch_public_page(url: str, timeout: float) -> tuple[bytes, str, str]:
     request = Request(
         url,
@@ -75,7 +83,8 @@ def _fetch_public_page(url: str, timeout: float) -> tuple[bytes, str, str]:
         },
         method="GET",
     )
-    with urlopen(request, timeout=timeout) as response:
+    opener = build_opener(_OfficialRedirectHandler())
+    with opener.open(request, timeout=timeout) as response:
         final_url = response.geturl()
         parsed = urlparse(final_url)
         if parsed.scheme != "https" or (parsed.hostname or "").lower() not in OFFICIAL_HOSTS:
@@ -171,6 +180,7 @@ class NrlPublicCollector:
         visited: set[str] = set()
         matches: list[dict[str, Any]] = []
         errors: list[dict[str, str]] = []
+        visited_urls: list[str] = []
         seen_matches: dict[str, str] = {}
         pages_with_match_payload = 0
         duplicate_match_ids = 0
@@ -182,6 +192,7 @@ class NrlPublicCollector:
             if visited and self.delay_seconds:
                 self.sleeper(self.delay_seconds)
             visited.add(url)
+            visited_urls.append(url)
             try:
                 body, final_url, charset = self.fetcher(url, self.timeout_seconds)
                 safe_final = _safe_page_url(url, final_url, season)
@@ -271,6 +282,7 @@ class NrlPublicCollector:
             "season": season,
             "start_url": seed,
             "pages_visited": len(visited),
+            "visited_urls": visited_urls,
             "pages_with_match_payload": pages_with_match_payload,
             "matches_saved": len(matches),
             "duplicate_match_ids": duplicate_match_ids,
