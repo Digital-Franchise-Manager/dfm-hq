@@ -1,4 +1,5 @@
 import unittest
+from datetime import date
 from backend.dfm.sports.drl.draft.core.odds_engine.engine import OddsEngine
 from backend.dfm.sports.drl.draft.core.odds_engine.models import MarketType,MarketSource
 from backend.dfm.sports.drl.draft.core.awards_engine.engine import AwardsEngine
@@ -51,6 +52,27 @@ class DraftEngineTests(unittest.TestCase):
         selected=engine.select_positional_team(candidates,{})
         self.assertEqual(sum(len(v) for v in selected.values()),13)
         self.assertNotIn("bench",{c.player_id for group in selected.values() for c in group})
+
+
+    def test_draft_tuesday_coverage_requires_verified_drl_mapping(self):
+        from datetime import date
+        engine = NewsroomEngine(MemoryNews())
+        with self.assertRaises(RuntimeError):
+            engine.publish_tuesday_round_coverage(
+                article_id="draft-tuesday-1", league_id="league-1", round_number=1,
+                publication_date=date(2026, 4, 7), drl_fixtures_verified=True,
+                drl_rosters_verified=True, nrl_team_list_inputs_verified=False,
+                title="DRL Round 1", summary="Team lists",
+                matchup_and_team_list_report="Verified DRL matchup data",
+            )
+        article = engine.publish_tuesday_round_coverage(
+            article_id="draft-tuesday-1", league_id="league-1", round_number=1,
+            publication_date=date(2026, 4, 7), drl_fixtures_verified=True,
+            drl_rosters_verified=True, nrl_team_list_inputs_verified=True,
+            title="DRL Round 1", summary="Team lists",
+            matchup_and_team_list_report="Verified DRL matchup data",
+        )
+        self.assertEqual(article.category, NewsCategory.TEAM_LIST)
 
     def test_draft_motm_and_motr_only_consider_scores_contributed_to_team_total(self):
         positions = ["WFB", "WFB", "WFB", "CTR", "CTR", "HLF", "HLF",
