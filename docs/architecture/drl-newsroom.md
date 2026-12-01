@@ -4,19 +4,20 @@
 
 The newsroom is split into three independent publication surfaces.
 
-### DRL HQ newsroom
+### DRL Classic Newsroom
 
-This is visible from the DRL HQ before a user enters a competition. It is a platform-wide feed and is not a Classic or Draft league feed.
+This is the competition-wide newsroom inside the DRL Classic Cup dashboard. It is not a separate DRL HQ destination and is not a per-league H2H feed.
 
 It publishes:
-- DRL organisation updates and announcements.
-- NRL Man of the Match, using verified real-world match award information.
-- NRL Man of the Round, using verified round award information.
-- The highest-scoring DRL team of the round, using finalised DRL team totals.
+- NRL Man of the Match and NRL Man of the Round recognition after verified results.
+- NRL news, injuries, transfers, team announcements, disciplinary matters, player form and match analysis.
+- NRL Player Awards recognition, with the award publication schedule kept independent of Classic and Draft H2H award finalisation.
 
-### Classic newsroom
+NRL Man of the Match is scheduled for 7:00 am on the day after the individual game ends. NRL Man of the Round is scheduled for 7:00 am on the day after the final game of the round ends. The NRL Player Awards ladder is a separate overall-ranking feature and is not implemented by this newsroom change.
 
-The Classic newsroom is attached to the selected Classic competition. It covers real-world NRL news and match reporting:
+### DRL Classic H2H Newsroom
+
+This newsroom is attached to an individual Classic Head-to-Head league and is displayed using the selected league name followed by “Newsroom”. It covers league-specific Classic matchup publications, real-world NRL news and match reporting:
 - Injuries, injury updates and return timelines.
 - Transfers, recruitment, contract negotiations and clearly labelled contract rumours.
 - Disciplinary matters, suspensions and off-field incidents, with allegations attributed and not presented as findings.
@@ -27,11 +28,11 @@ The Classic newsroom is attached to the selected Classic competition. It covers 
 - Full-time results, post-game analysis, player ratings and round reviews.
 - DRL Man of the Match, DRL Man of the Round and highest-scoring DRL team of the round.
 
-Classic does not publish the NRL Man of the Match or NRL Man of the Round awards; those belong to the DRL HQ newsroom.
+NRL Man of the Match and NRL Man of the Round recognition belongs to the competition-wide DRL Classic Newsroom, not an individual H2H league feed.
 
-### Draft newsroom
+### DRL Draft H2H Newsroom
 
-The Draft newsroom is attached to an individual Draft league. It covers the same real-world developments as Classic, but every public article is translated into the selected player's current DRL franchise context.
+The Draft newsroom is attached to an individual Draft Head-to-Head league and is displayed using the selected league name followed by “Newsroom”. It covers the same real-world developments as Classic, but every public article is translated into the selected player's current DRL franchise context.
 
 Draft public copy must not identify an NRL club. This restriction applies to headlines, summaries, article bodies and public metadata. Real-world club identity may be used internally to verify source material and selection status, but it must not be copied into Draft output.
 
@@ -148,11 +149,11 @@ The current implementation provides:
 - Draft NRL-to-DRL selection mapping through a required player identity crosswalk.
 - Draft public-copy validation against known NRL club names.
 - Draft award eligibility filtering using the existing `score_contributed` flag and raw `base_score`.
-- A separate DRL HQ newsroom domain engine for organisation updates, NRL awards and highest-scoring DRL team reports.
+- NRL Man of the Match and Man of the Round publication methods within the Classic newsroom boundary, using a dedicated Classic Cup-wide feed scope.
 - Mobile-first matchup presentation components with one central reference-number column.
 
 The current NRL match-centre extractor is an offline parser for operator-saved official HTML. It does not discover or download weekly team-list pages, and it does not constitute an automated news-research service. The Tuesday publication methods are validation gates; a scheduled source-acquisition and publication worker is not yet connected.
 
-Classic and Draft currently have mode-specific newsroom persistence RPCs. The DRL HQ newsroom engine has a repository interface but no dedicated JARVIS persistence adapter. No Supabase schema, RPC, Cloudflare or production route changes are included in this branch. Those changes require their own explicit approval and implementation review.
+Classic and Draft retain separate newsroom persistence boundaries. The Classic Cup-wide NRL award feed uses the existing Classic newsroom persistence boundary with its dedicated competition scope; individual Classic and Draft H2H feeds remain league-scoped. No Supabase schema, RPC, Cloudflare or production route changes are included in this branch. Those changes require their own explicit approval and implementation review.
 
 No paid LLM or paid data service is required or introduced by this specification.
