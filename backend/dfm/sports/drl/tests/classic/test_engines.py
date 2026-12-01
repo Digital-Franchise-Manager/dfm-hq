@@ -44,4 +44,36 @@ class ClassicEngineTests(unittest.TestCase):
         fixture=FixtureInput("one",True,True,(low,high,PlayerCandidate("other","Other",80,"other","other-coach")),{ "low":120,"high":150,"other":100})
         awards=engine.finalise_round(1,(fixture,));motr=[a for a in awards if a.category is AwardCategory.MOTR]
         self.assertEqual([a.coach_id for a in motr],["new-coach"])
+
+    def test_classic_match_award_requires_completed_verified_fixture(self):
+        engine = NewsroomEngine(MemoryNews())
+        with self.assertRaises(RuntimeError):
+            engine.publish_match_awards(
+                article_id="match-award-1", league_id="classic-league", round_number=1,
+                fixture_completed=False, stats_verified=True, title="DRL Man of the Match",
+                summary="Pending", award_report="Pending",
+            )
+        article = engine.publish_match_awards(
+            article_id="match-award-1", league_id="classic-league", round_number=1,
+            fixture_completed=True, stats_verified=True, title="DRL Man of the Match",
+            summary="Verified", award_report="Verified winner",
+        )
+        self.assertEqual(article.category.value, "match_awards")
+
+    def test_classic_highest_scoring_team_waits_for_final_round_and_handles_ties(self):
+        engine = NewsroomEngine(MemoryNews())
+        with self.assertRaises(RuntimeError):
+            engine.publish_highest_scoring_drl_team(
+                article_id="team-round-1", league_id="classic-league", round_number=1,
+                team_scores={"River Valley": 800}, round_finalised=False,
+                scores_verified=True, title="Highest-scoring team", summary="Pending",
+            )
+        article = engine.publish_highest_scoring_drl_team(
+            article_id="team-round-1", league_id="classic-league", round_number=1,
+            team_scores={"River Valley": 800, "Coastal United": 800, "West City": 750},
+            round_finalised=True, scores_verified=True,
+            title="Highest-scoring DRL team", summary="Joint leaders",
+        )
+        self.assertIn("River Valley, Coastal United", article.content)
+
 if __name__=="__main__":unittest.main()
