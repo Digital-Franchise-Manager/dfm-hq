@@ -13,7 +13,7 @@ It publishes:
 - NRL news, injuries, transfers, team announcements, disciplinary matters, player form and match analysis.
 - NRL Player Awards recognition, with the award publication schedule kept independent of Classic and Draft H2H award finalisation.
 
-NRL Man of the Match is scheduled for 7:00 am on the day after the individual game ends. NRL Man of the Round is scheduled for 7:00 am on the day after the final game of the round ends. The NRL Player Awards ladder is a separate overall-ranking feature and is not implemented by this newsroom change.
+NRL Man of the Match is scheduled for 7:00 am on the day after the individual game ends. NRL Man of the Round is scheduled for 7:00 am on the day after the final game of the round ends. The NRL Player Awards ladder is a separate overall-ranking feature and is not implemented by this newsroom change. NRL MOTM and MOTR articles currently use the existing Classic `round_awards` persistence category, with the specific award type retained in the article title and content; this avoids a database schema change in this PR.
 
 ### DRL Classic H2H Newsroom
 
