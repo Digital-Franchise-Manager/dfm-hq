@@ -77,7 +77,6 @@ function MatchupRows({
         <PlayerCell player={home.players.find(player => player.referenceNumber === number)} side="home" />
         <span className="drl-newsroom-reference-number">{String(number).padStart(2, "0")}</span>
         <PlayerCell player={away.players.find(player => player.referenceNumber === number)} side="away" />
-        <span className="drl-newsroom-position-hint">{position}</span>
       </div>
     ))}
   </div>;
