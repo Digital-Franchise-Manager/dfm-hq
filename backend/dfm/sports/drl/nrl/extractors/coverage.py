@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Build auditable season/round coverage reports from NRL match exports."""
+"""Build auditable season/round coverage reports from NRL match exports.
+
+Coverage is measured only against supplied source records. The tool does not
+assume a season's match count or infer missing games from a guessed format.
+An optional expected-fixtures CSV enables explicit missing-match reporting.
+"""
 from __future__ import annotations
 
 import argparse
@@ -51,37 +56,42 @@ def build_coverage(summary_rows: list[dict[str, Any]], expected_rows: list[dict[
         round_matches[(season, round_name)] += 1
 
     missing_expected: list[dict[str, str]] = []
+    expected_by_season: Counter[str] = Counter()
+    matched_expected_by_season: Counter[str] = Counter()
     expected_total = 0
     if expected_rows is not None:
+        expected_seen: set[str] = set()
         for row in expected_rows:
             key = _match_key(row)
-            if not key:
+            if not key or key in expected_seen:
                 continue
+            expected_seen.add(key)
+            season = _season(row)
             expected_total += 1
-            if key not in seen:
+            expected_by_season[season] += 1
+            if key in seen:
+                matched_expected_by_season[season] += 1
+            else:
                 missing_expected.append({
-                    "match_id": key, "season": _season(row),
+                    "match_id": key, "season": season,
                     "round": str(row.get("round_number") or row.get("round_title") or "unknown"),
                     "home_team": str(row.get("home_team") or ""),
                     "away_team": str(row.get("away_team") or ""),
                     "reason": "expected_fixture_not_extracted",
                 })
 
-    expected_by_season: Counter[str] = Counter()
-    if expected_rows is not None:
-        for row in expected_rows:
-            if _match_key(row):
-                expected_by_season[_season(row)] += 1
     seasons = []
     for season in sorted(set(season_matches) | set(expected_by_season)):
         actual = season_matches.get(season, 0)
         expected = expected_by_season.get(season, 0) if expected_rows is not None else None
+        matched = matched_expected_by_season.get(season, 0) if expected_rows is not None else None
         seasons.append({
             "season": season, "matches_extracted": actual,
             "rounds_represented": len(season_rounds.get(season, set())),
             "expected_fixtures": expected,
-            "missing_expected_fixtures": max(expected - actual, 0) if expected is not None else None,
-            "coverage_percent": round(actual / expected * 100, 2) if expected else None,
+            "matched_expected_fixtures": matched,
+            "missing_expected_fixtures": expected - matched if expected is not None else None,
+            "coverage_percent": round(matched / expected * 100, 2) if expected else None,
         })
     rounds = [{"season": season, "round": rnd, "matches_extracted": count}
               for (season, rnd), count in sorted(round_matches.items())]
