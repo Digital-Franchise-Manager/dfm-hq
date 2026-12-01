@@ -3,7 +3,7 @@ from backend.dfm.sports.drl.classic.core.odds_engine.engine import OddsEngine
 from backend.dfm.sports.drl.classic.core.odds_engine.models import MarketType,MarketSource
 from backend.dfm.sports.drl.classic.core.awards_engine.engine import AwardsEngine
 from backend.dfm.sports.drl.classic.core.awards_engine.models import PlayerCandidate,FixtureInput,AwardCategory
-from backend.dfm.sports.drl.classic.core.newsroom.engine import NewsroomEngine
+from backend.dfm.sports.drl.classic.core.newsroom.engine import NewsroomEngine, CLASSIC_CUP_NEWSROOM_SCOPE_ID
 from backend.dfm.sports.drl.classic.core.ladder_engine.engine import LadderEngine
 from backend.dfm.sports.drl.classic.core.ladder_engine.models import MatchResult
 class MemoryNews:
@@ -45,6 +45,20 @@ class ClassicEngineTests(unittest.TestCase):
         awards=engine.finalise_round(1,(fixture,));motr=[a for a in awards if a.category is AwardCategory.MOTR]
         self.assertEqual([a.coach_id for a in motr],["new-coach"])
 
+
+    def test_nrl_player_awards_publish_to_classic_cup_newsroom_scope(self):
+        engine = NewsroomEngine(MemoryNews())
+        article = engine.publish_nrl_award(
+            article_id="nrl-motm-1", round_number=1, award_type="match",
+            player_name="Player One", title="NRL Man of the Match",
+            summary="Verified NRL match award", content="Award recognition.",
+            result_verified=True, source_attribution=("official NRL result",),
+            fixture_completed=True,
+        )
+        self.assertEqual(article.league_id, CLASSIC_CUP_NEWSROOM_SCOPE_ID)
+        self.assertEqual(article.mode, "classic")
+        self.assertIn("Player One", article.content)
+        self.assertIn("official NRL result", article.content)
 
     def test_classic_tuesday_team_lists_require_official_verified_inputs(self):
         from datetime import date
