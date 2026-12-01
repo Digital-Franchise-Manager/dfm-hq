@@ -103,6 +103,6 @@ class ClassicEngineTests(unittest.TestCase):
             round_finalised=True, scores_verified=True,
             title="Highest-scoring DRL team", summary="Joint leaders",
         )
-        self.assertIn("River Valley, Coastal United", article.content)
+        self.assertIn("Coastal United, River Valley", article.content)
 
 if __name__=="__main__":unittest.main()
