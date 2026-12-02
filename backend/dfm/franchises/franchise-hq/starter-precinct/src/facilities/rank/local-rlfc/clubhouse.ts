@@ -23,7 +23,7 @@ export function createClubhouse(scene: THREE.Scene) {
     castShadow = true
   ) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
-    mesh.position.set(x, y + h / 2, 82 - (z + siteOffsetZ));
+    mesh.position.set(x - 18, y + h / 2, 82 - (z + siteOffsetZ));
     mesh.castShadow = castShadow;
     mesh.receiveShadow = true;
     scene.add(mesh);
@@ -62,7 +62,7 @@ export function createClubhouse(scene: THREE.Scene) {
   addBox(-67, 3.65, -21.95, 6.5, 0.28, 3.2, roof);
   for (const x of [-69.8, -64.2]) {
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.55, 0.18), trim);
-    post.position.set(x, 1.78, 82 - (-20.65 + siteOffsetZ));
+    post.position.set(x - 18, 1.78, 82 - (-20.65 + siteOffsetZ));
     post.castShadow = true;
     scene.add(post);
   }
