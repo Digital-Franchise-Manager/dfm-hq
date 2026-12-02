@@ -1,0 +1,37 @@
+name: Starter Precinct CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/dfm/franchises/franchise-hq/starter-precinct/**"
+      - ".github/workflows/starter-precinct-ci.yml"
+  pull_request:
+    paths:
+      - "backend/dfm/franchises/franchise-hq/starter-precinct/**"
+      - ".github/workflows/starter-precinct-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Typecheck and production build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/dfm/franchises/franchise-hq/starter-precinct
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript typecheck
+        run: npm run typecheck
+      - name: Build production application
+        run: npm run build
