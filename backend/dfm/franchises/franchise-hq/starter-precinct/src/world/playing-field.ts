@@ -15,7 +15,7 @@ const { playingLength, width, inGoalDepth } = RUGBY_LEAGUE_FIELD;
 const totalLength = playingLength + inGoalDepth * 2;
 
 export function createPlayingField(scene: THREE.Scene) {
-  const grass = new THREE.MeshStandardMaterial({ color: 0x477b3c, roughness: 1 });
+  const fieldGroup = new THREE.Group();\n  const grass = new THREE.MeshStandardMaterial({ color: 0x477b3c, roughness: 1 });
   const inGoalGrass = new THREE.MeshStandardMaterial({ color: 0x3e7137, roughness: 1 });
   const apronGrass = new THREE.MeshStandardMaterial({ color: 0x315a32, roughness: 1 });
   const mownGrass = new THREE.MeshStandardMaterial({ color: 0x4d8242, roughness: 1 });
@@ -34,7 +34,7 @@ export function createPlayingField(scene: THREE.Scene) {
   );
   apron.position.y = 0.06;
   apron.receiveShadow = true;
-  scene.add(apron);
+  fieldGroup.add(apron);
 
   const fieldSurface = new THREE.Mesh(
     new THREE.PlaneGeometry(totalLength, width),
@@ -43,7 +43,7 @@ export function createPlayingField(scene: THREE.Scene) {
   fieldSurface.rotation.x = -Math.PI / 2;
   fieldSurface.position.y = 0.13;
   fieldSurface.receiveShadow = true;
-  scene.add(fieldSurface);
+  fieldGroup.add(fieldSurface);
 
   // Subtle alternating mowing bands add scale and visual definition without
   // changing the field dimensions or the painted line layout.
@@ -57,7 +57,7 @@ export function createPlayingField(scene: THREE.Scene) {
     stripe.rotation.x = -Math.PI / 2;
     stripe.position.set(-halfPlaying + stripeWidth * (index + 0.5), 0.142, 0);
     stripe.receiveShadow = true;
-    scene.add(stripe);
+    fieldGroup.add(stripe);
   }
 
   // Slightly differentiated in-goal panels make the try areas legible.
@@ -69,7 +69,7 @@ export function createPlayingField(scene: THREE.Scene) {
     zone.rotation.x = -Math.PI / 2;
     zone.position.set(end * (halfPlaying + inGoalDepth / 2), 0.145, 0);
     zone.receiveShadow = true;
-    scene.add(zone);
+    fieldGroup.add(zone);
   }
 
   const addLine = (
@@ -84,7 +84,7 @@ export function createPlayingField(scene: THREE.Scene) {
       material
     );
     mesh.position.set(x, 0.18, z);
-    scene.add(mesh);
+    fieldGroup.add(mesh);
   };
 
   // Perimeter: two touchlines and two dead-ball lines.
@@ -115,7 +115,7 @@ export function createPlayingField(scene: THREE.Scene) {
         white
       );
       hash.position.set(x, 0.18, side * (halfWidth - 10));
-      scene.add(hash);
+      fieldGroup.add(hash);
     }
   }
 
@@ -151,7 +151,7 @@ export function createPlayingField(scene: THREE.Scene) {
       const label = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.5), material);
       label.rotation.x = -Math.PI / 2;
       label.position.set(x, 0.205, side * (halfWidth - 4.5));
-      scene.add(label);
+      fieldGroup.add(label);
     }
   }
 
@@ -180,7 +180,7 @@ export function createPlayingField(scene: THREE.Scene) {
         arrow.rotation.x = -Math.PI / 2;
         if (direction > 0) arrow.rotation.z = Math.PI;
         arrow.position.set(x + direction * 2.0, 0.215, side * (halfWidth - 4.5));
-        scene.add(arrow);
+        fieldGroup.add(arrow);
       }
     }
   }
@@ -194,7 +194,7 @@ export function createPlayingField(scene: THREE.Scene) {
       );
       upright.position.set(x, 4.65, z);
       upright.castShadow = true;
-      scene.add(upright);
+      fieldGroup.add(upright);
     }
 
     const crossbar = new THREE.Mesh(
@@ -202,10 +202,10 @@ export function createPlayingField(scene: THREE.Scene) {
       white
     );
     crossbar.position.set(x, 3.0, 0);
-    scene.add(crossbar);
+    fieldGroup.add(crossbar);
   }
 
-  // Expose dimensions on the scene for later facility/terrain alignment.
+  // Rotate the complete field so its 112m length runs vertically in the bird’s-eye site plan.\n  fieldGroup.rotation.y = -Math.PI / 2;\n  scene.add(fieldGroup);\n\n  // Expose dimensions on the scene for later facility/terrain alignment.
   scene.userData.rugbyLeagueField = {
     playingLength,
     width,
