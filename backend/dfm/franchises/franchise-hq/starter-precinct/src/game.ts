@@ -1,24 +1,16 @@
 import * as THREE from "three";
-import { createTerrain } from "./world/terrain";
-import { createPlayingField } from "./world/playing-field";
-import { createLighting } from "./world/lighting";
-import { createClubhouse } from "./facilities/rank/local-rlfc/clubhouse";
-import { createChangeRooms } from "./facilities/rank/local-rlfc/changerooms";
-import { createStorageShed } from "./facilities/rank/local-rlfc/storage-shed";
-import { createCarpark } from "./facilities/rank/local-rlfc/carpark";
-import { attachCameraControls } from "./controls/camera";
-
+import {createTerrain} from "./world/terrain";import {createPlayingField} from "./world/playing-field";import {createLighting} from "./world/lighting";
+import {createClubhouse} from "./facilities/rank/local-rlfc/clubhouse";import {createChangeRooms} from "./facilities/rank/local-rlfc/changerooms";import {createStorageShed} from "./facilities/rank/local-rlfc/storage-shed";import {createCarpark} from "./facilities/rank/local-rlfc/carpark";
+import {attachCameraControls} from "./controls/camera";import {attachPrecinctEditor,type Editable} from "./controls/precinct-editor";
 export function startGame(host:HTMLElement){
- const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa79a);
- const camera=new THREE.PerspectiveCamera(38,1,.1,500);
- const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
- host.append(renderer.domElement);
- createTerrain(scene);createPlayingField(scene);createClubhouse(scene);createChangeRooms(scene);createStorageShed(scene);createCarpark(scene);
- const setNight=createLighting(scene);
- const detachCamera=attachCameraControls(renderer,camera);
- const resize=()=>{if(!host.clientWidth||!host.clientHeight)return;camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight);};
- const observer=new ResizeObserver(resize);observer.observe(host);resize();
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa79a);const camera=new THREE.PerspectiveCamera(38,1,.1,500);const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.append(renderer.domElement);
+ createTerrain(scene);createPlayingField(scene);const facilities:Editable[]=[];
+ const add=(id:string,label:string,build:(g:THREE.Group)=>void)=>{const group=new THREE.Group();group.name=id;build(group);scene.add(group);facilities.push({id,label,object:group});};
+ add("clubhouse","Clubhouse & canteen",createClubhouse);add("changerooms","Home & away change rooms",createChangeRooms);add("shed","Storage shed",createStorageShed);add("carpark","30-space gravel car park",createCarpark);
+ const setNight=createLighting(scene);let editing=false;const detachCamera=attachCameraControls(renderer,camera,()=>editing);
+ const editor=attachPrecinctEditor(renderer,camera,facilities,s=>{const e=document.querySelector<HTMLElement>("#editor-status");if(e)e.textContent=s;});
+ const resize=()=>{if(!host.clientWidth||!host.clientHeight)return;camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight);};const observer=new ResizeObserver(resize);observer.observe(host);resize();
  let frame=0;const render=()=>{frame=requestAnimationFrame(render);renderer.render(scene,camera);};render();
- return {setNight,dispose(){cancelAnimationFrame(frame);observer.disconnect();detachCamera();scene.traverse(object=>{const mesh=object as THREE.Mesh;if(mesh.geometry)mesh.geometry.dispose();if(mesh.material){const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material];materials.forEach(material=>material.dispose());}});renderer.dispose();renderer.domElement.remove();}};
+ return {setNight,editor:{setEnabled(v:boolean){editing=v;editor.setEnabled(v);},rotateLeft:editor.rotateLeft,rotateRight:editor.rotateRight,save:editor.save,load:editor.load,reset:editor.reset},dispose(){cancelAnimationFrame(frame);observer.disconnect();editor.dispose();detachCamera();scene.traverse(o=>{const m=o as THREE.Mesh;if(m.geometry)m.geometry.dispose();if(m.material)(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>x.dispose());});renderer.dispose();renderer.domElement.remove();}};
 }
