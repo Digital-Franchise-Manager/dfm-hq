@@ -22,7 +22,7 @@ export function startGame(host:HTMLElement){
  };
  add("clubhouse","Clubhouse & canteen",createClubhouse);add("changerooms","Home & away change rooms",createChangeRooms);add("shed","Storage shed",createStorageShed);add("carpark","30-space gravel car park",createCarpark);
  const setNight=createLighting(scene);let editing=false;const detachCamera=attachCameraControls(renderer,camera,()=>editing);
- const placementGrid=new THREE.GridHelper(240,120,0x9bd52a,0x9bd52a);placementGrid.position.y=0.025;placementGrid.visible=false;const gridMaterials=Array.isArray(placementGrid.material)?placementGrid.material:[placementGrid.material];gridMaterials.forEach(m=>{m.transparent=true;m.opacity=0.22;});scene.add(placementGrid);
+ const placementGrid=new THREE.GridHelper(240,480,0x9bd52a,0x9bd52a);placementGrid.position.y=0.025;placementGrid.visible=false;const gridMaterials=Array.isArray(placementGrid.material)?placementGrid.material:[placementGrid.material];gridMaterials.forEach(m=>{m.transparent=true;m.opacity=0.22;});scene.add(placementGrid);
  const editor=attachPrecinctEditor(renderer,camera,facilities,s=>{const e=document.querySelector<HTMLElement>("#editor-status");if(e)e.textContent=s;},placementGrid);
  const resize=()=>{if(!host.clientWidth||!host.clientHeight)return;camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight);};const observer=new ResizeObserver(resize);observer.observe(host);resize();
  let frame=0;const render=()=>{frame=requestAnimationFrame(render);renderer.render(scene,camera);};render();
