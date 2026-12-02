@@ -4,6 +4,7 @@ export function createCarpark(scene: THREE.Scene) {
   const concrete = new THREE.MeshStandardMaterial({ color: 0x777b78, roughness: 0.92 });
   const marking = new THREE.MeshStandardMaterial({ color: 0xf4f2e8, roughness: 0.8 });
   const drive = new THREE.MeshStandardMaterial({ color: 0x252a27, roughness: 0.96 });
+  const wheelStopMaterial = new THREE.MeshStandardMaterial({ color: 0xbbbdb5, roughness: 0.9 });
 
   const centreX = -60;
   const centreZ = 27;
@@ -15,7 +16,7 @@ export function createCarpark(scene: THREE.Scene) {
   slab.receiveShadow = true;
   scene.add(slab);
 
-  // Two clearly separated parking banks: 15 spaces on each side of one access aisle.
+  // Two parking banks: 15 marked spaces each, separated by one access aisle.
   for (const rowZ of [centreZ - 8.5, centreZ + 8.5]) {
     const firstBayX = centreX - (bayCountPerRow * bayWidth) / 2;
     for (let divider = 0; divider <= bayCountPerRow; divider++) {
@@ -26,12 +27,25 @@ export function createCarpark(scene: THREE.Scene) {
       line.position.set(firstBayX + divider * bayWidth, 0.18, rowZ);
       scene.add(line);
     }
+
     const endLine = new THREE.Mesh(
       new THREE.BoxGeometry(bayCountPerRow * bayWidth, 0.035, 0.12),
       marking
     );
     endLine.position.set(centreX, 0.18, rowZ - bayDepth / 2);
     scene.add(endLine);
+
+    // Low wheel stops sit at the aisle-facing end of each bay.
+    const stopZ = rowZ < centreZ ? rowZ + bayDepth / 2 - 0.35 : rowZ - bayDepth / 2 + 0.35;
+    for (let bay = 0; bay < bayCountPerRow; bay += 1) {
+      const stop = new THREE.Mesh(
+        new THREE.BoxGeometry(1.65, 0.18, 0.28),
+        wheelStopMaterial
+      );
+      stop.position.set(firstBayX + bayWidth * bay + bayWidth / 2, 0.27, stopZ);
+      stop.castShadow = true;
+      scene.add(stop);
+    }
   }
 
   const aisle = new THREE.Mesh(new THREE.BoxGeometry(45, 0.035, 6), drive);
