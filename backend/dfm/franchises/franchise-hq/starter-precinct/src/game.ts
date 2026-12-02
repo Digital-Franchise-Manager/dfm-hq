@@ -6,7 +6,20 @@ export function startGame(host:HTMLElement){
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa79a);const camera=new THREE.PerspectiveCamera(38,1,.1,500);const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.append(renderer.domElement);
  createTerrain(scene);createPlayingField(scene);const facilities:Editable[]=[];
- const add=(id:string,label:string,build:(g:THREE.Group)=>void)=>{const group=new THREE.Group();group.name=id;build(group);scene.add(group);facilities.push({id,label,object:group});};
+ const add=(id:string,label:string,build:(g:THREE.Group)=>void)=>{
+  const group=new THREE.Group();group.name=id;build(group);scene.add(group);
+  // Invisible, generous hit volume makes small/mobile touch targets reliable.
+  group.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(group);
+  if(!bounds.isEmpty()){
+   const size=bounds.getSize(new THREE.Vector3());
+   size.x=Math.max(size.x,8);size.y=Math.max(size.y,5);size.z=Math.max(size.z,8);
+   const centre=bounds.getCenter(new THREE.Vector3());
+   const hit=new THREE.Mesh(new THREE.BoxGeometry(size.x,size.y,size.z),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false,side:THREE.DoubleSide}));
+   hit.name="editor-hit-area";hit.position.copy(centre);hit.userData.editorHitArea=true;group.add(hit);
+  }
+  facilities.push({id,label,object:group});
+ };
  add("clubhouse","Clubhouse & canteen",createClubhouse);add("changerooms","Home & away change rooms",createChangeRooms);add("shed","Storage shed",createStorageShed);add("carpark","30-space gravel car park",createCarpark);
  const setNight=createLighting(scene);let editing=false;const detachCamera=attachCameraControls(renderer,camera,()=>editing);
  const editor=attachPrecinctEditor(renderer,camera,facilities,s=>{const e=document.querySelector<HTMLElement>("#editor-status");if(e)e.textContent=s;});
