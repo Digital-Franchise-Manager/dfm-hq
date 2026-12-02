@@ -139,6 +139,36 @@ export function createPlayingField(scene: THREE.Scene) {
     }
   }
 
+  // Directional triangular arrows beside every distance number on both
+  // touchlines. Arrows point outwards towards the corresponding in-goal:
+  // left half points left, right half points right. The halfway 50m marker
+  // carries arrows in both directions.
+  const arrowShape = new THREE.Shape();
+  arrowShape.moveTo(0, 0);
+  arrowShape.lineTo(1.15, 0.62);
+  arrowShape.lineTo(1.15, -0.62);
+  arrowShape.closePath();
+  const arrowGeometry = new THREE.ShapeGeometry(arrowShape);
+  const arrowMaterial = new THREE.MeshBasicMaterial({
+    color: 0xf3f4e9,
+    side: THREE.DoubleSide,
+    transparent: true,
+    depthWrite: false
+  });
+
+  for (const x of linePositions) {
+    const directions = x === 0 ? [-1, 1] : [Math.sign(x)];
+    for (const direction of directions) {
+      for (const side of [-1, 1]) {
+        const arrow = new THREE.Mesh(arrowGeometry, arrowMaterial);
+        arrow.rotation.x = -Math.PI / 2;
+        if (direction < 0) arrow.rotation.z = Math.PI;
+        arrow.position.set(x + direction * 2.0, 0.215, side * (halfWidth - 4.5));
+        scene.add(arrow);
+      }
+    }
+  }
+
   // Rugby league goalposts at each try line: two uprights and crossbar.
   for (const x of tryLinePositions) {
     for (const z of [-3.0, 3.0]) {
