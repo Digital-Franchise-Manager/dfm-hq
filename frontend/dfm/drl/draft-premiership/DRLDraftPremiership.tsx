@@ -78,11 +78,11 @@ export default function DRLDraftPremiership({ onExit }: Props) {
           <small>Open your authenticated Draft Premiership memberships</small><b>VIEW ACTIVE LEAGUES ↗</b>
         </button>
         <button className="drldp-destination" onClick={() => navigate("join-league")}>
-          <span>02 / FIND A COMPETITION</span><strong>JOIN A LEAGUE</strong>
+          <span>03 / FIND A COMPETITION</span><strong>JOIN A LEAGUE</strong>
           <small>Public league discovery and invitation-code joining</small><b>JOINING SERVICE PENDING ↗</b>
         </button>
         <button className="drldp-destination" onClick={() => navigate("create-league")}>
-          <span>03 / COMMISSIONER</span><strong>CREATE A LEAGUE</strong>
+          <span>04 / COMMISSIONER</span><strong>CREATE A LEAGUE</strong>
           <small>Commissioner setup and new competition configuration</small><b>CREATION SERVICE PENDING ↗</b>
         </button>
       </div>
