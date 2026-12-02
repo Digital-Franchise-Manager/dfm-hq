@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-export function createStorageShed(scene: THREE.Scene) {
+export function createStorageShed(scene: THREE.Group) {
   const wall = new THREE.MeshStandardMaterial({ color: 0x252a27, roughness: 0.86 });
   const roof = new THREE.MeshStandardMaterial({ color: 0x333a35, roughness: 0.82 });
   const trim = new THREE.MeshStandardMaterial({ color: 0x151b18, roughness: 0.75 });
