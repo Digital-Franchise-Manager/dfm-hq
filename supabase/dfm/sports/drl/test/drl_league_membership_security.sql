@@ -2,6 +2,7 @@
 DO $drl_league_security$
 DECLARE
   table_name text;
+  role_name text;
   expected_tables text[] := ARRAY[
     'drl_classic_leagues','drl_classic_league_memberships',
     'drl_draft_leagues','drl_draft_league_memberships'
@@ -16,6 +17,12 @@ DECLARE
   q text;
   oid_value oid;
 BEGIN
+  IF has_schema_privilege('anon','dfm_private','USAGE')
+     OR has_schema_privilege('authenticated','dfm_private','USAGE')
+     OR has_schema_privilege('service_role','dfm_private','USAGE') THEN
+    RAISE EXCEPTION 'API roles must not have dfm_private schema USAGE';
+  END IF;
+
   FOREACH table_name IN ARRAY expected_tables LOOP
     q := format('dfm_private.%I',table_name);
     oid_value := to_regclass(q);
@@ -23,11 +30,18 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_class WHERE oid=oid_value AND relrowsecurity) THEN
       RAISE EXCEPTION 'RLS disabled: %',q;
     END IF;
-    IF has_table_privilege('anon',q,'SELECT')
-       OR has_table_privilege('authenticated',q,'SELECT')
-       OR has_table_privilege('service_role',q,'SELECT') THEN
-      RAISE EXCEPTION 'Direct table read privilege exposed: %',q;
-    END IF;
+
+    FOREACH role_name IN ARRAY ARRAY['anon','authenticated','service_role'] LOOP
+      IF has_table_privilege(role_name,q,'SELECT')
+         OR has_table_privilege(role_name,q,'INSERT')
+         OR has_table_privilege(role_name,q,'UPDATE')
+         OR has_table_privilege(role_name,q,'DELETE')
+         OR has_table_privilege(role_name,q,'TRUNCATE')
+         OR has_table_privilege(role_name,q,'REFERENCES')
+         OR has_table_privilege(role_name,q,'TRIGGER') THEN
+        RAISE EXCEPTION 'Direct table privilege exposed to %: %',role_name,q;
+      END IF;
+    END LOOP;
   END LOOP;
 
   FOREACH rpc_name IN ARRAY expected_rpcs LOOP
