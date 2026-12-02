@@ -6,8 +6,8 @@ export function startGame(host:HTMLElement){
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa79a);const camera=new THREE.PerspectiveCamera(38,1,.1,500);const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.append(renderer.domElement);
  createTerrain(scene);createPlayingField(scene);const facilities:Editable[]=[];
- const add=(id:string,label:string,build:(g:THREE.Group)=>void)=>{
-  const group=new THREE.Group();group.name=id;build(group);scene.add(group);
+ const add=(id:string,label:string,build:(g:THREE.Group)=>void,offsetX=0,offsetZ=0)=>{
+  const group=new THREE.Group();group.name=id;build(group);group.position.set(offsetX,0,offsetZ);scene.add(group);
   // Invisible, generous hit volume makes small/mobile touch targets reliable.
   group.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(group);
