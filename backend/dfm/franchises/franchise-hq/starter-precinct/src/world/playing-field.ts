@@ -18,6 +18,7 @@ export function createPlayingField(scene: THREE.Scene) {
   const grass = new THREE.MeshStandardMaterial({ color: 0x477b3c, roughness: 1 });
   const inGoalGrass = new THREE.MeshStandardMaterial({ color: 0x3e7137, roughness: 1 });
   const apronGrass = new THREE.MeshStandardMaterial({ color: 0x315a32, roughness: 1 });
+  const mownGrass = new THREE.MeshStandardMaterial({ color: 0x4d8242, roughness: 1 });
   const white = new THREE.MeshStandardMaterial({ color: 0xe9eee2, roughness: 0.85 });
   const red = new THREE.MeshStandardMaterial({ color: 0xb83b32, roughness: 0.85 });
 
@@ -43,6 +44,21 @@ export function createPlayingField(scene: THREE.Scene) {
   fieldSurface.position.y = 0.13;
   fieldSurface.receiveShadow = true;
   scene.add(fieldSurface);
+
+  // Subtle alternating mowing bands add scale and visual definition without
+  // changing the field dimensions or the painted line layout.
+  const stripeWidth = 10;
+  for (let index = 0; index < playingLength / stripeWidth; index++) {
+    if (index % 2 === 0) continue;
+    const stripe = new THREE.Mesh(
+      new THREE.PlaneGeometry(stripeWidth, width),
+      mownGrass
+    );
+    stripe.rotation.x = -Math.PI / 2;
+    stripe.position.set(-halfPlaying + stripeWidth * (index + 0.5), 0.142, 0);
+    stripe.receiveShadow = true;
+    scene.add(stripe);
+  }
 
   // Slightly differentiated in-goal panels make the try areas legible.
   for (const end of [-1, 1]) {
