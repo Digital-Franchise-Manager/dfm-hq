@@ -3,11 +3,11 @@
 This module defines configuration only. It does not create database records,
 charge a franchise account, or change existing franchise identity behaviour.
 """
-from enum import StrEnum
+from enum import Enum
 from typing import Final
 
 
-class DistrictClassification(StrEnum):
+class DistrictClassification(str, Enum):
     CITY_CBD = "city_cbd"
     INNER_URBAN_SUBURBS = "inner_urban_suburbs"
     SUBURBAN = "suburban"
