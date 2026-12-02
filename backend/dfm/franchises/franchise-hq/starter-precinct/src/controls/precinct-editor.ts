@@ -11,7 +11,8 @@ export function attachPrecinctEditor(scene:THREE.Scene,renderer:THREE.WebGLRende
  const getBounds=(item:Editable)=>{item.object.updateMatrixWorld(true);return new THREE.Box3().setFromObject(item.object);};
  const overlapsPlayingField=(item:Editable)=>{const b=getBounds(item);return b.min.x<57&&b.max.x>-57&&b.min.z<35&&b.max.z>-35;};
  const overlapsAnotherBuilding=(item:Editable)=>{const candidate=getBounds(item).expandByScalar(.25);return items.some(other=>other!==item&&candidate.intersectsBox(getBounds(other)));};
- const isValidPlacement=(item:Editable)=>!overlapsPlayingField(item)&&!overlapsAnotherBuilding(item);\n const isValidFacilityPlacement=(item:Editable)=>!overlapsPlayingField(item);
+ const isValidPlacement=(item:Editable)=>!overlapsPlayingField(item)&&!overlapsAnotherBuilding(item);
+ const isValidFacilityPlacement=(item:Editable)=>!overlapsPlayingField(item);
  const addSurface=(kind:"footpath"|"concrete",a:THREE.Vector3,b:THREE.Vector3)=>{
   const dx=b.x-a.x,dz=b.z-a.z,length=Math.hypot(dx,dz);if(length<1.5){status("SURFACE TOO SHORT · TAP A FURTHER POINT");return;}
   const group=new THREE.Group();group.name=kind+"-"+Date.now();group.position.set((a.x+b.x)/2,0,(a.z+b.z)/2);group.rotation.y=Math.atan2(dx,dz);
@@ -28,7 +29,7 @@ export function attachPrecinctEditor(scene:THREE.Scene,renderer:THREE.WebGLRende
   const hits=ray.intersectObjects(items.map(i=>i.object),true),f=hits.length?owner(hits[0].object):null;choose(f);
   if(f&&ray.ray.intersectPlane(plane,hit)){offset.set(f.object.position.x-hit.x,0,f.object.position.z-hit.z);dragLastValid.copy(f.object.position);dragging=true;el.setPointerCapture(e.pointerId);e.preventDefault();}
  };
- const move=(e:PointerEvent)=>{if(!enabled||!dragging||!selected)return;cast(e);if(ray.ray.intersectPlane(plane,hit)){const step=.25,px=selected.object.position.x,pz=selected.object.position.z;
+ const move=(e:PointerEvent)=>{if(!enabled||!dragging||!selected)return;cast(e);if(ray.ray.intersectPlane(plane,hit)){const step=.25;
   selected.object.position.x=THREE.MathUtils.clamp(Math.round((hit.x+offset.x)/step)*step,-130,130);selected.object.position.z=THREE.MathUtils.clamp(Math.round((hit.z+offset.z)/step)*step,-110,110);
   if(!isValidFacilityPlacement(selected)){status("MOVING ACROSS FIELD · RELEASE OUTSIDE THE PLAYING AREA");}else{dragLastValid.copy(selected.object.position);status("PLACEMENT VALID · 0.25M SNAP");}
  }};
