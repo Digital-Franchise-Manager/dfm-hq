@@ -1,100 +1,64 @@
 import * as THREE from "three";
 
-export function attachCameraControls(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, isEditing:()=>boolean=()=>false) {
-  const target = new THREE.Vector3(-5, 0, 20);
-  let radius = 128;
-  let azimuth = 0;
-  let elevation = 0.88;
+export type CameraView = "3d" | "top" | "front" | "side";
+export type CameraControls = { setView:(view:CameraView)=>void; recenter:()=>void; dispose:()=>void };
 
-  const update = () => {
-    camera.position.set(
-      radius * Math.sin(azimuth) * Math.cos(elevation),
-      radius * Math.sin(elevation),
-      radius * Math.cos(azimuth) * Math.cos(elevation)
-    );
+export function attachCameraControls(renderer:THREE.WebGLRenderer,camera:THREE.PerspectiveCamera,isEditing:()=>boolean=()=>false):CameraControls {
+  const defaultTarget=new THREE.Vector3(-5,0,20);
+  const target=defaultTarget.clone();
+  let radius=128,azimuth=0,elevation=0.88;
+  const clamp=(value:number,min:number,max:number)=>Math.max(min,Math.min(max,value));
+  const update=()=>{
+    camera.position.set(target.x+radius*Math.sin(azimuth)*Math.cos(elevation),target.y+radius*Math.sin(elevation),target.z+radius*Math.cos(azimuth)*Math.cos(elevation));
     camera.lookAt(target);
   };
+  const setView=(view:CameraView)=>{
+    if(view==="top"){azimuth=0;elevation=1.48;}
+    else if(view==="front"){azimuth=0;elevation=0.28;}
+    else if(view==="side"){azimuth=Math.PI/2;elevation=0.32;}
+    else{azimuth=0;elevation=0.88;}
+    update();
+  };
+  const recenter=()=>{target.copy(defaultTarget);radius=128;setView("3d");};
   update();
-
-  const element = renderer.domElement;
-  // Keep browser page gestures from stealing two-finger gestures on the 3D canvas.
-  element.style.touchAction = "none";
-  const pointers = new Map<number, { x: number; y: number }>();
-  let lastX = 0;
-  let lastY = 0;
-  let pinchStartDistance = 0;
-  let pinchStartRadius = radius;
-
-  const distanceBetweenPointers = () => {
-    const points = [...pointers.values()];
-    if (points.length < 2) return 0;
-    return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
-  };
-
-  const down = (event: PointerEvent) => {
+  const element=renderer.domElement;element.style.touchAction="none";
+  const pointers=new Map<number,{x:number;y:number}>();
+  let lastX=0,lastY=0,pinchDistance=0,pinchRadius=radius,lastMidX=0,lastMidY=0;
+  const pair=()=>[...pointers.values()].slice(0,2);
+  const distance=()=>{const p=pair();return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);};
+  const midpoint=()=>{const p=pair();return{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};};
+  const down=(e:PointerEvent)=>{
     if(isEditing())return;
-    event.preventDefault();
-    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    element.setPointerCapture(event.pointerId);
-
-    if (pointers.size === 1) {
-      lastX = event.clientX;
-      lastY = event.clientY;
-    } else if (pointers.size === 2) {
-      pinchStartDistance = distanceBetweenPointers();
-      pinchStartRadius = radius;
+    e.preventDefault();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    try{element.setPointerCapture(e.pointerId);}catch{}
+    if(pointers.size===1){lastX=e.clientX;lastY=e.clientY;}
+    else if(pointers.size===2){pinchDistance=distance();pinchRadius=radius;const m=midpoint();lastMidX=m.x;lastMidY=m.y;}
+  };
+  const move=(e:PointerEvent)=>{
+    if(isEditing()||!pointers.has(e.pointerId))return;
+    e.preventDefault();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size>=2){
+      const d=distance(),m=midpoint();
+      if(pinchDistance>0&&d>0)radius=clamp(pinchRadius*pinchDistance/d,62,235);
+      const dx=m.x-lastMidX,dy=m.y-lastMidY;
+      const panScale=radius*0.0018;
+      const right=new THREE.Vector3(Math.cos(azimuth),0,-Math.sin(azimuth));
+      const forward=new THREE.Vector3(Math.sin(azimuth),0,Math.cos(azimuth));
+      target.addScaledVector(right,-dx*panScale);
+      target.addScaledVector(forward,dy*panScale);
+      lastMidX=m.x;lastMidY=m.y;update();return;
     }
+    azimuth-=(e.clientX-lastX)*0.005;
+    elevation=clamp(elevation+(e.clientY-lastY)*0.0035,0.12,1.5);
+    lastX=e.clientX;lastY=e.clientY;update();
   };
-
-  const move = (event: PointerEvent) => {
-    if (isEditing() || !pointers.has(event.pointerId)) return;
-    event.preventDefault();
-    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-
-    if (pointers.size >= 2) {
-      const currentDistance = distanceBetweenPointers();
-      if (pinchStartDistance > 0 && currentDistance > 0) {
-        radius = Math.max(78, Math.min(210, pinchStartRadius * pinchStartDistance / currentDistance));
-        update();
-      }
-      return;
-    }
-
-    azimuth -= (event.clientX - lastX) * 0.006;
-    elevation = Math.max(0.18, Math.min(1.35, elevation + (event.clientY - lastY) * 0.004));
-    lastX = event.clientX;
-    lastY = event.clientY;
-    update();
+  const up=(e:PointerEvent)=>{
+    pointers.delete(e.pointerId);
+    if(pointers.size===1){const p=[...pointers.values()][0];lastX=p.x;lastY=p.y;}
+    if(pointers.size===2){pinchDistance=distance();pinchRadius=radius;const m=midpoint();lastMidX=m.x;lastMidY=m.y;}
+    else pinchDistance=0;
   };
-
-  const up = (event: PointerEvent) => {
-    pointers.delete(event.pointerId);
-    if (pointers.size === 1) {
-      const remaining = [...pointers.values()][0];
-      lastX = remaining.x;
-      lastY = remaining.y;
-    }
-    pinchStartDistance = 0;
-  };
-
-  const wheel = (event: WheelEvent) => {
-    event.preventDefault();
-    radius = Math.max(78, Math.min(210, radius + event.deltaY * 0.08));
-    update();
-  };
-
-  element.addEventListener("pointerdown", down);
-  element.addEventListener("pointermove", move);
-  element.addEventListener("pointerup", up);
-  element.addEventListener("pointercancel", up);
-  element.addEventListener("wheel", wheel, { passive: false });
-
-  return () => {
-    element.removeEventListener("pointerdown", down);
-    element.removeEventListener("pointermove", move);
-    element.removeEventListener("pointerup", up);
-    element.removeEventListener("pointercancel", up);
-    element.removeEventListener("wheel", wheel);
-    element.style.touchAction = "";
-  };
+  const wheel=(e:WheelEvent)=>{if(isEditing())return;e.preventDefault();radius=clamp(radius+e.deltaY*0.09,62,235);update();};
+  element.addEventListener("pointerdown",down);element.addEventListener("pointermove",move);element.addEventListener("pointerup",up);element.addEventListener("pointercancel",up);element.addEventListener("wheel",wheel,{passive:false});
+  return {setView,recenter,dispose(){element.removeEventListener("pointerdown",down);element.removeEventListener("pointermove",move);element.removeEventListener("pointerup",up);element.removeEventListener("pointercancel",up);element.removeEventListener("wheel",wheel);element.style.touchAction="";}};
 }
