@@ -55,13 +55,13 @@ jobs:
           psql -v ON_ERROR_STOP=1 -c "CREATE SCHEMA auth"
           psql -v ON_ERROR_STOP=1 -c "CREATE TABLE auth.users (id uuid PRIMARY KEY)"
       - name: Apply private DRL schema draft
-        run: psql -v ON_ERROR_STOP=1 -f supabase/drafts/drl_mode_persistence.sql
+        run: psql -v ON_ERROR_STOP=1 -f supabase/dfm/sports/drl/core/drl_mode_persistence.sql
       - name: Apply server-only DRL RPC draft
-        run: psql -v ON_ERROR_STOP=1 -f supabase/drafts/drl_mode_persistence_rpc.sql
+        run: psql -v ON_ERROR_STOP=1 -f supabase/dfm/sports/drl/core/drl_mode_persistence_rpc.sql
       - name: Run DRL persistence security assertions
-        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/database/drl_mode_persistence.sql
+        run: psql -v ON_ERROR_STOP=1 -f supabase/dfm/sports/drl/test/drl_mode_persistence_security.sql
       - name: Run DRL persistence integration tests
-        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/database/drl_mode_persistence_integration.sql
+        run: psql -v ON_ERROR_STOP=1 -f supabase/dfm/sports/drl/test/drl_mode_persistence_integration.sql
 
   drl-mode-engines:
     name: DRL Classic and Draft engine unit tests
