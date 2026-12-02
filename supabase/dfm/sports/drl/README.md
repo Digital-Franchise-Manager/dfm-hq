@@ -15,8 +15,8 @@ supabase/dfm/sports/drl/
 
 - `core/drl_mode_persistence.sql` — private, mode-separated odds, award, newsroom and ladder tables.
 - `core/drl_mode_persistence_rpc.sql` — server-only persistence RPCs and immutable-history triggers.
-- `classic/` — Classic-only league membership schema and authenticated newsroom read RPCs.
-- `draft/` — Draft-only league membership schema and authenticated newsroom read RPCs.
+- `classic/league_membership.sql` — Classic-only league membership schema and authenticated newsroom read RPCs.
+- `draft/league_membership.sql` — Draft-only league membership schema and authenticated newsroom read RPCs.
 - `core/functions/league-newsroom/index.ts` — authenticated Edge Function entrypoint. It derives the user identity from the verified Supabase access token and never accepts a caller-supplied user ID.
 - `test/` — database security and integration assertions. CI runs these against disposable PostgreSQL, not hosted JARVIS.
 
