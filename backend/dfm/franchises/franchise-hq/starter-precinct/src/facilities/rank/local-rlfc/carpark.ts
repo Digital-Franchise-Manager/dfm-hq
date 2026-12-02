@@ -2,13 +2,22 @@ import * as THREE from "three";
 
 export function createCarpark(scene: THREE.Scene) {
   const layout = new THREE.Group();
-  const concrete = new THREE.MeshStandardMaterial({ color: 0x777b78, roughness: 0.92 });
+  const gravelCanvas = document.createElement("canvas");
+  gravelCanvas.width = 256; gravelCanvas.height = 256;
+  const gravelContext = gravelCanvas.getContext("2d");
+  if (!gravelContext) throw new Error("Unable to create gravel surface");
+  gravelContext.fillStyle = "#aaa69a"; gravelContext.fillRect(0, 0, 256, 256);
+  let seed = 9173; const random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const stones = ["#858277", "#c5c0b1", "#999587", "#d1ccbd", "#77766e", "#b2ad9e"];
+  for (let i = 0; i < 9500; i++) { gravelContext.fillStyle = stones[Math.floor(random() * stones.length)]; const x = random()*256, y = random()*256, r = 0.35+random()*1.25; gravelContext.beginPath(); gravelContext.ellipse(x,y,r*1.35,r,random()*Math.PI,0,Math.PI*2); gravelContext.fill(); }
+  const gravelTexture = new THREE.CanvasTexture(gravelCanvas); gravelTexture.wrapS = THREE.RepeatWrapping; gravelTexture.wrapT = THREE.RepeatWrapping; gravelTexture.repeat.set(5,3); gravelTexture.colorSpace = THREE.SRGBColorSpace;
+  const concrete = new THREE.MeshStandardMaterial({ map: gravelTexture, color: 0xffffff, roughness: 1 });
   const marking = new THREE.MeshStandardMaterial({ color: 0xf4f2e8, roughness: 0.8 });
   const drive = new THREE.MeshStandardMaterial({ color: 0x252a27, roughness: 0.96 });
   const wheelStopMaterial = new THREE.MeshStandardMaterial({ color: 0xbbbdb5, roughness: 0.9 });
 
-  const centreX = -76;
-  const centreZ = -54;
+  const centreX = 0;
+  const centreZ = 87;
   const bayWidth = 3;
   const bayDepth = 8;
   const bayCountPerRow = 15;
@@ -53,7 +62,7 @@ export function createCarpark(scene: THREE.Scene) {
   aisle.position.set(0, 0.18, 0);
   layout.add(aisle);
 
-  layout.rotation.y = Math.PI / 2;
+  layout.rotation.y = 0;
   layout.position.set(centreX, 0, centreZ);
   scene.add(layout);
 
