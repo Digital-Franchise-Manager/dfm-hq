@@ -63,11 +63,12 @@ class NrlPublicCollectorTests(unittest.TestCase):
             result = collector.collect([season_url])
             saved = Path(temp) / "1998" / "round-1" / "NRL-1998-001.html"
             manifest = json.loads((Path(temp) / "nrl_public_collection_manifest.json").read_text())
+            # Assert while the TemporaryDirectory still exists; it is removed on exit.
+            self.assertTrue(saved.exists())
 
         self.assertEqual(calls, [season_url, round_url, match_url])
         self.assertEqual(result["pages_visited"], 3)
         self.assertEqual(result["matches_saved"], 1)
-        self.assertTrue(saved.exists())
         self.assertEqual(manifest["matches"][0]["home_team"], "Steelers")
         self.assertEqual(manifest["matches"][0]["away_team"], "Storm")
         self.assertTrue(manifest["network_requests_performed"])
