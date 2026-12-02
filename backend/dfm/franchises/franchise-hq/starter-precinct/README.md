@@ -32,3 +32,12 @@ The production output is written to `dist/`.
 - `public/assets/` — static assets
 
 The field geometry is a visual prototype and is not an official dimensions specification. The car park validates that it creates exactly 30 marked bays. The game is independent of the existing React frontend and franchise API modules.
+
+
+## Hosted preview
+
+A public static preview is configured at:
+
+- https://dfm-starter-precinct.pages.dev/
+
+The preview is built from this directory on pushes to the repository's `main` branch. It is a visual prototype only; it does not connect to franchise accounts, JARVIS/Supabase, or production APIs.
