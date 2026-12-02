@@ -69,14 +69,14 @@ and separate RPC entry points; the caller cannot choose the mode dynamically.
 
 ## Corrected implementation files
 
-- \`supabase/drafts/drl_mode_persistence.sql\` — private schema tables and
+- \`supabase/dfm/sports/drl/core/drl_mode_persistence.sql\` — private schema tables and
   immutable history triggers.
-- \`supabase/drafts/drl_mode_persistence_rpc.sql\` — trusted transactional RPCs.
+- \`supabase/dfm/sports/drl/core/drl_mode_persistence_rpc.sql\` — trusted transactional RPCs.
 - \`apps/api/src/drl-persistence.ts\` — server-side adapter with no embedded
   credentials or browser dependency.
 - \`apps/api/src/drl-persistence.test.ts\` — adapter contract and mode-routing tests.
-- \`supabase/tests/database/drl_mode_persistence.sql\` — read-only security checks.
-- \`supabase/tests/database/drl_mode_persistence_integration.sql\` — disposable
+- \`supabase/dfm/sports/drl/test/drl_mode_persistence_security.sql\` — read-only security checks.
+- \`supabase/dfm/sports/drl/test/drl_mode_persistence_integration.sql\` — disposable
   database integration tests, transaction rollback included.
 
 ## Validation status and limitations
@@ -91,3 +91,8 @@ and separate RPC entry points; the caller cannot choose the mode dynamically.
   after SQL validation.
 - No hosted migration, Edge Function deployment, Cloudflare change, PR merge or
   production data mutation was performed.
+
+
+## Supabase source organisation
+
+New DRL-specific Supabase source assets are grouped under `supabase/dfm/sports/drl/{classic,draft,core,test}/`. Registered timestamped migration files remain in the root `supabase/migrations/` directory because that is the Supabase CLI migration source of truth; do not relocate or duplicate them.
