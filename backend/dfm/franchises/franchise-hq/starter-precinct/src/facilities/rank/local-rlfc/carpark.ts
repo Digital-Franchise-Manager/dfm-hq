@@ -6,8 +6,8 @@ export function createCarpark(scene: THREE.Scene) {
   const drive = new THREE.MeshStandardMaterial({ color: 0x252a27, roughness: 0.96 });
   const wheelStopMaterial = new THREE.MeshStandardMaterial({ color: 0xbbbdb5, roughness: 0.9 });
 
-  const centreX = -60;
-  const centreZ = 27;
+  const centreX = -28;
+  const centreZ = 55;
   const bayWidth = 3;
   const bayDepth = 8;
   const bayCountPerRow = 15;
