@@ -14,6 +14,8 @@ export function createClubhouse(scene: THREE.Scene) {
   const sign = new THREE.MeshStandardMaterial({ color: 0x83bd36, emissive: 0x18270a, roughness: 0.58 });
   const doorMaterial = new THREE.MeshStandardMaterial({ color: 0x303b36, roughness: 0.65 });
 
+  const siteOffsetZ = -24;
+
   const addBox = (
     x: number, y: number, z: number,
     w: number, h: number, d: number,
@@ -21,7 +23,7 @@ export function createClubhouse(scene: THREE.Scene) {
     castShadow = true
   ) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
-    mesh.position.set(x, y + h / 2, z);
+    mesh.position.set(x, y + h / 2, z + siteOffsetZ);
     mesh.castShadow = castShadow;
     mesh.receiveShadow = true;
     scene.add(mesh);
@@ -60,7 +62,7 @@ export function createClubhouse(scene: THREE.Scene) {
   addBox(-67, 3.65, -21.95, 6.5, 0.28, 3.2, roof);
   for (const x of [-69.8, -64.2]) {
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.55, 0.18), trim);
-    post.position.set(x, 1.78, -20.65);
+    post.position.set(x, 1.78, -20.65 + siteOffsetZ);
     post.castShadow = true;
     scene.add(post);
   }
