@@ -1,104 +1,90 @@
 import * as THREE from "three";
 
+// Rugby league field geometry follows the supplied measurement diagrams.
+// The marked playing area is 100m x 68m. In-goal depth is configurable
+// within the 6m–11m range shown in the supplied reference.
+const PLAYING_LENGTH = 100;
+const FIELD_WIDTH = 68;
+const IN_GOAL_DEPTH = 6;
+const TOTAL_LENGTH = PLAYING_LENGTH + IN_GOAL_DEPTH * 2;
+
 export function createPlayingField(scene: THREE.Scene) {
-  const base = new THREE.Mesh(
-    new THREE.BoxGeometry(112, 0.12, 68),
-    new THREE.MeshStandardMaterial({ color: 0x315a32 })
+  const grass = new THREE.MeshStandardMaterial({ color: 0x477b3c, roughness: 1 });
+  const apronGrass = new THREE.MeshStandardMaterial({ color: 0x315a32, roughness: 1 });
+  const white = new THREE.MeshStandardMaterial({ color: 0xe9eee2, roughness: 0.85 });
+  const red = new THREE.MeshStandardMaterial({ color: 0xb83b32, roughness: 0.85 });
+
+  // Playing surface including both in-goal areas.
+  const turf = new THREE.Mesh(
+    new THREE.BoxGeometry(TOTAL_LENGTH + 4, 0.12, FIELD_WIDTH + 4),
+    apronGrass
   );
-  base.position.y = 0.06;
-  scene.add(base);
+  turf.position.y = 0.06;
+  turf.receiveShadow = true;
+  scene.add(turf);
 
-  const field = new THREE.Mesh(
-    new THREE.PlaneGeometry(100, 58),
-    new THREE.MeshStandardMaterial({ color: 0x477b3c })
+  const surface = new THREE.Mesh(
+    new THREE.PlaneGeometry(TOTAL_LENGTH, FIELD_WIDTH),
+    grass
   );
-  field.rotation.x = -Math.PI / 2;
-  field.position.y = 0.13;
-  field.receiveShadow = true;
-  scene.add(field);
+  surface.rotation.x = -Math.PI / 2;
+  surface.position.y = 0.13;
+  surface.receiveShadow = true;
+  scene.add(surface);
 
-  const marking = new THREE.MeshStandardMaterial({
-    color: 0xe9eee2,
-    roughness: 0.85
-  });
+  const half = PLAYING_LENGTH / 2;
+  const deadBallHalf = TOTAL_LENGTH / 2;
+  const touchHalf = FIELD_WIDTH / 2;
 
-  const addLine = (x: number, z: number, w: number, d: number) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, d), marking);
+  const line = (x: number, z: number, width: number, depth: number, material = white) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, 0.045, depth), material);
     mesh.position.set(x, 0.17, z);
     scene.add(mesh);
   };
 
-  // Touchlines, try lines and halfway line.
-  addLine(0, -29, 100, 0.25);
-  addLine(0, 29, 100, 0.25);
-  addLine(-50, 0, 0.25, 58);
-  addLine(50, 0, 0.25, 58);
-  addLine(0, 0, 0.22, 58);
+  // Touchlines and dead-ball lines.
+  line(0, -touchHalf, TOTAL_LENGTH, 0.16);
+  line(0, touchHalf, TOTAL_LENGTH, 0.16);
+  line(-deadBallHalf, 0, 0.16, FIELD_WIDTH);
+  line(deadBallHalf, 0, 0.16, FIELD_WIDTH);
 
-  // Ten-metre intervals: 10, 20, 30, 40, 50, 40, 30, 20, 10.
-  // These cross-field lines create the standard visual rhythm shown
-  // in the supplied NRL field references.
-  const metreMarks = [-40, -30, -20, -10, 0, 10, 20, 30, 40];
-  for (const x of metreMarks) {
-    if (x !== 0) addLine(x, 0, 0.16, 58);
+  // Try lines at each end of the 100m playing area.
+  line(-half, 0, 0.18, FIELD_WIDTH);
+  line(half, 0, 0.18, FIELD_WIDTH);
+
+  // Ten-metre transverse lines, including 20m, 40m and halfway.
+  for (const distance of [-40, -30, -20, -10, 0, 10, 20, 30, 40]) {
+    const material = distance === 0 ? red : white;
+    line(distance, 0, 0.14, FIELD_WIDTH, material);
   }
 
-  // Goal-area / in-goal reference lines retained as field markings.
-  for (const z of [-19, 19]) addLine(0, z, 100, 0.14);
-
-  // Number labels are placed inside both touchlines and face upward.
-  const numberAt = (x: number) => String(50 - Math.abs(x) / 1);
-  const makeNumberTexture = (value: string) => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 128;
-    canvas.height = 128;
-    const context = canvas.getContext("2d");
-    if (context) {
-      context.clearRect(0, 0, 128, 128);
-      context.fillStyle = "#f3f4e9";
-      context.font = "bold 78px Arial";
-      context.textAlign = "center";
-      context.textBaseline = "middle";
-      context.fillText(value, 64, 66);
-    }
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    return texture;
-  };
-
-  for (const x of metreMarks) {
-    const value = numberAt(x);
+  // Short 10m reference dashes adjacent to each 10m line, as in the diagrams.
+  for (const distance of [-40, -30, -20, -10, 10, 20, 30, 40]) {
     for (const side of [-1, 1]) {
-      const texture = makeNumberTexture(value);
-      const material = new THREE.MeshBasicMaterial({
-        map: texture,
-        transparent: true,
-        depthWrite: false,
-        side: THREE.DoubleSide
-      });
-      const label = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.3), material);
-      label.rotation.x = -Math.PI / 2;
-      label.position.set(x, 0.205, side * 25.8);
-      scene.add(label);
+      line(distance, side * 24, 0.14, 3.2);
     }
   }
 
-  // Rugby league goal uprights at both ends.
-  for (const x of [-51.5, 51.5]) {
-    const upright = new THREE.Mesh(
-      new THREE.BoxGeometry(0.42, 9, 0.42),
-      marking
+  // In-goal area boundary markings and centre dots.
+  for (const x of [-half, half]) {
+    const dot = new THREE.Mesh(
+      new THREE.CircleGeometry(0.32, 16),
+      white
     );
-    upright.position.set(x, 4.6, 0);
-    scene.add(upright);
+    dot.rotation.x = -Math.PI / 2;
+    dot.position.set(x, 0.205, 0);
+    scene.add(dot);
+  }
 
-    for (const z of [-4.1, 4.1]) {
-      const cross = new THREE.Mesh(
-        new THREE.BoxGeometry(0.3, 0.3, 8.2),
-        marking
-      );
-      cross.position.set(x, 9, z);
-      scene.add(cross);
-    }
+  // Goal uprights sit on each try line.
+  for (const x of [-half, half]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 9, 0.22), white);
+    post.position.set(x, 4.65, 0);
+    post.castShadow = true;
+    scene.add(post);
+
+    const crossbar = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 5.5), white);
+    crossbar.position.set(x, 3.0, 0);
+    scene.add(crossbar);
   }
 }
