@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import "./starter-precinct.css";
 
 type ThreeModule = any;
 type FacilityKey = "field" | "clubhouse" | "changerooms" | "shed" | "carpark" | "lights";
