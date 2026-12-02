@@ -1,8 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./DRLDraftPremiership.css";
 import DMLDraftPremiershipArchive from "./DMLDraftPremiershipArchive";
+import { DraftNewsroomPanel } from "./core/newsroom";
+import { listDrlLeagues, type DrlLeagueSummary } from "../../../src/utils/drlNewsroomClient";
 
-type Screen = "dashboard" | "active-leagues" | "create-league" | "join-league" | "league";
+type Screen = "dashboard" | "active-leagues" | "create-league" | "join-league" | "league" | "archive" | "archive-detail";
 type Props = { onExit: () => void };
 
 export default function DRLDraftPremiership({ onExit }: Props) {
@@ -12,6 +14,10 @@ export default function DRLDraftPremiership({ onExit }: Props) {
   const [leagueSearch, setLeagueSearch] = useState("");
   const [inviteCode, setInviteCode] = useState("");
   const [notice, setNotice] = useState("");
+  const [activeLeagues, setActiveLeagues] = useState<DrlLeagueSummary[]>([]);
+  const [selectedLeague, setSelectedLeague] = useState<DrlLeagueSummary | null>(null);
+  const [loadingLeagues, setLoadingLeagues] = useState(false);
+  const [leagueLoadError, setLeagueLoadError] = useState("");
 
   const navigate = (next: Screen) => {
     setNotice("");
@@ -22,14 +28,32 @@ export default function DRLDraftPremiership({ onExit }: Props) {
       onExit();
       return;
     }
-    navigate(screen === "league" ? "active-leagues" : "dashboard");
+    navigate(screen === "league" ? "active-leagues" : screen === "archive-detail" ? "archive" : "dashboard");
   };
 
   const title =
     screen === "dashboard" ? "DRAFT PREMIERSHIP" :
-    screen === "active-leagues" ? "LEAGUE ARCHIVE" :
+    screen === "active-leagues" ? "ACTIVE LEAGUES" :
     screen === "create-league" ? "CREATE A LEAGUE" :
-    screen === "join-league" ? "JOIN A LEAGUE" : "DML DRAFT PREMIERSHIP 2026";
+    screen === "join-league" ? "JOIN A LEAGUE" :
+    screen === "archive" ? "2026 SEASON ARCHIVE" :
+    screen === "archive-detail" ? "DML DRAFT PREMIERSHIP 2026" :
+    selectedLeague?.name ?? "DRAFT LEAGUE WORKSPACE";
+
+  useEffect(() => {
+    if (screen !== "active-leagues") return;
+    let cancelled = false;
+    setLoadingLeagues(true);
+    setLeagueLoadError("");
+    listDrlLeagues("draft").then((leagues) => {
+      if (!cancelled) setActiveLeagues(leagues);
+    }).catch((error: unknown) => {
+      if (!cancelled) setLeagueLoadError(error instanceof Error ? error.message : "Unable to load Draft leagues.");
+    }).finally(() => {
+      if (!cancelled) setLoadingLeagues(false);
+    });
+    return () => { cancelled = true; };
+  }, [screen]);
 
   let content: React.ReactNode;
 
@@ -45,9 +69,13 @@ export default function DRLDraftPremiership({ onExit }: Props) {
         <div className="drldp-hero-mark" aria-hidden="true">DP</div>
       </section>
       <div className="drldp-destination-grid">
-        <button className="drldp-destination drldp-featured" onClick={() => navigate("active-leagues")}>
+        <button className="drldp-destination drldp-featured" onClick={() => navigate("archive")}>
           <span>01 / COMPLETED COMPETITION</span><strong>2026 SEASON ARCHIVE</strong>
           <small>Open the complete DML Draft Premiership historical season record</small><b>OPEN SEASON ARCHIVE ↗</b>
+        </button>
+        <button className="drldp-destination" onClick={() => navigate("active-leagues")}>
+          <span>02 / YOUR COMPETITIONS</span><strong>ACTIVE LEAGUES</strong>
+          <small>Open your authenticated Draft Premiership memberships</small><b>VIEW ACTIVE LEAGUES ↗</b>
         </button>
         <button className="drldp-destination" onClick={() => navigate("join-league")}>
           <span>02 / FIND A COMPETITION</span><strong>JOIN A LEAGUE</strong>
@@ -65,7 +93,18 @@ export default function DRLDraftPremiership({ onExit }: Props) {
     </>;
   } else if (screen === "active-leagues") {
     content = <section className="drldp-panel">
-      <div className="drldp-panel-heading"><span>COMPLETED COMPETITION / 2026</span><h2>DML DRAFT PREMIERSHIP</h2></div>
+      <div className="drldp-panel-heading"><span>DRAFT PREMIERSHIP / AUTHENTICATED MEMBERSHIPS</span><h2>ACTIVE LEAGUES</h2></div>
+      {loadingLeagues && <div className="drldp-module-state"><b>LOADING DRAFT LEAGUES</b><p>Checking your authenticated league memberships.</p></div>}
+      {leagueLoadError && <div className="drldp-module-state" role="alert"><b>LEAGUES COULD NOT BE LOADED</b><p>{leagueLoadError}</p></div>}
+      {!loadingLeagues && !leagueLoadError && activeLeagues.length === 0 && <div className="drldp-module-state"><b>NO ACTIVE DRAFT LEAGUES</b><p>No active Draft Premiership league memberships were found for this account.</p></div>}
+      <div className="drldp-destination-grid">{activeLeagues.map((league) => <button key={league.id} className="drldp-destination" onClick={() => { setSelectedLeague(league); navigate("league"); }}>
+        <span>DRAFT PREMIERSHIP / {league.memberRole.toUpperCase()}</span><strong>{league.name}</strong>
+        <small>{league.visibility.toUpperCase()} LEAGUE</small><b>OPEN LEAGUE NEWS ↗</b>
+      </button>)}</div>
+    </section>;
+  } else if (screen === "archive") {
+    content = <section className="drldp-panel">
+      <div className="drldp-panel-heading"><span>COMPLETED COMPETITION / HISTORICAL 2026</span><h2>DML DRAFT PREMIERSHIP</h2></div>
       <div className="drldp-archive-card">
         <div>
           <span className="drldp-kicker">SEASON 2026 / TOP 8 FINALS</span>
@@ -85,7 +124,7 @@ export default function DRLDraftPremiership({ onExit }: Props) {
         <div><strong>170</strong><span>MATCHES</span></div>
         <div><strong>568</strong><span>TRANSACTIONS</span></div>
       </div>
-      <button className="drldp-primary" onClick={() => navigate("league")}>OPEN 2026 SEASON ARCHIVE ↗</button>
+      <button className="drldp-primary" onClick={() => navigate("archive-detail")}>OPEN 2026 SEASON ARCHIVE ↗</button>
       <p className="drldp-inline-note">Historical, read-only competition data. No coach account details or private membership records are published.</p>
     </section>;
   } else if (screen === "create-league") {
@@ -110,20 +149,25 @@ export default function DRLDraftPremiership({ onExit }: Props) {
       </form>
       {notice && <p className="drldp-feedback" role="status">{notice}</p>}
     </section>;
+  } else if (screen === "archive-detail") {
+    content = <DMLDraftPremiershipArchive onExit={() => navigate("archive")} />;
   } else {
-    content = <DMLDraftPremiershipArchive onExit={() => navigate("active-leagues")} />;
+    content = <section className="drldp-panel">
+      <div className="drldp-panel-heading"><span>DRAFT PREMIERSHIP / SELECTED LEAGUE</span><h2>{selectedLeague?.name ?? "LEAGUE NEWSROOM"}</h2></div>
+      <DraftNewsroomPanel leagueId={selectedLeague?.id ?? null} leagueName={selectedLeague?.name ?? "Selected Draft league"} />
+    </section>;
   }
 
   return <main className="drldp-app">
     <header className="drldp-header">
       <button className="drldp-back" onClick={back}><span aria-hidden="true">←</span>{screen === "dashboard" ? "DRL HQ" : screen === "league" ? "LEAGUE ARCHIVE" : "DRAFT PREMIERSHIP"}</button>
       <div className="drldp-brand"><span>DRL</span><strong>DRAFT PREMIERSHIP</strong></div>
-      <span className="drldp-header-status">{screen === "league" ? "2026 ARCHIVE CONNECTED" : "SEASON ARCHIVE / FOUNDATION"}</span>
+      <span className="drldp-header-status">{screen === "league" ? "LEAGUE NEWSROOM" : screen === "archive" || screen === "archive-detail" ? "2026 ARCHIVE / READ ONLY" : "SEASON ARCHIVE / FOUNDATION"}</span>
     </header>
     <div className="drldp-main"><div className="drldp-content">
       <div className="drldp-breadcrumb">DIGITAL RUGBY LEAGUE <span>/</span> {title}</div>
       {content}
-      {screen !== "league" && <footer className="drldp-footer"><span>DIGITAL RUGBY LEAGUE</span><span>DRAFT PREMIERSHIP</span><button onClick={onExit}>RETURN TO DRL HQ</button></footer>}
+      {screen !== "archive-detail" && <footer className="drldp-footer"><span>DIGITAL RUGBY LEAGUE</span><span>DRAFT PREMIERSHIP</span><button onClick={onExit}>RETURN TO DRL HQ</button></footer>}
     </div></div>
   </main>;
 }
