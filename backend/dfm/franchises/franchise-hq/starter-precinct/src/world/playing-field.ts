@@ -84,10 +84,10 @@ export function createPlayingField(scene: THREE.Scene) {
   // 10, 20, 30, 40, halfway, 40, 30, 20, 10.
   const linePositions = [-40, -30, -20, -10, 0, 10, 20, 30, 40];
   for (const x of linePositions) {
-    const isHalfway = x === 0;
     const isFortyMetre = Math.abs(x) === 10;
-    addLine(x, 0, isHalfway || isFortyMetre ? 0.19 : 0.14, width,
-      isHalfway || isFortyMetre ? red : white);
+    // The 50m halfway line is white; only the 40m lines are red.
+    addLine(x, 0, isFortyMetre ? 0.19 : 0.14, width,
+      isFortyMetre ? red : white);
   }
 
   // Short hash marks on both sides of each 10m line, 10m in from
