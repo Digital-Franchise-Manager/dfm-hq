@@ -162,7 +162,7 @@ export function createPlayingField(scene: THREE.Scene) {
       for (const side of [-1, 1]) {
         const arrow = new THREE.Mesh(arrowGeometry, arrowMaterial);
         arrow.rotation.x = -Math.PI / 2;
-        if (direction < 0) arrow.rotation.z = Math.PI;
+        if (direction > 0) arrow.rotation.z = Math.PI;
         arrow.position.set(x + direction * 2.0, 0.215, side * (halfWidth - 4.5));
         scene.add(arrow);
       }
