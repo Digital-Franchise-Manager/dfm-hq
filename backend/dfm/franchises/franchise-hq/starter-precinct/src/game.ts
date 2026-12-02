@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import {createTerrain} from "./world/terrain";import {createPlayingField} from "./world/playing-field";import {createLighting} from "./world/lighting";
-import {createClubhouse} from "./facilities/rank/local-rlfc/clubhouse";import {createChangeRooms} from "./facilities/rank/local-rlfc/changerooms";import {createStorageShed} from "./facilities/rank/local-rlfc/storage-shed";import {createCarpark} from "./facilities/rank/local-rlfc/carpark";
+import {createClubhouseComplex} from "./facilities/rank/local-rlfc/clubhouse-complex";import {createCarpark} from "./facilities/rank/local-rlfc/carpark";
 import {attachCameraControls} from "./controls/camera";import {attachPrecinctEditor,type Editable} from "./controls/precinct-editor";
 export function startGame(host:HTMLElement){
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa79a);const camera=new THREE.PerspectiveCamera(38,1,.1,500);const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
@@ -20,7 +20,7 @@ export function startGame(host:HTMLElement){
   }
   facilities.push({id,label,object:group});
  };
- add("clubhouse","Clubhouse & canteen",createClubhouse,30,-15);add("changerooms","Home & away change rooms",createChangeRooms,0,-32);add("shed","Storage shed",createStorageShed,-100,95);add("carpark","30-space gravel car park",createCarpark);
+ add("clubhouse-complex","Clubhouse · Canteen · Offices · Team Rooms · Storage",createClubhouseComplex,-78,27);add("carpark","30-space gravel car park",createCarpark);
  const setNight=createLighting(scene);let editing=false;const cameraControls=attachCameraControls(renderer,camera,()=>editing);
  const placementGrid=new THREE.GridHelper(240,480,0x9bd52a,0x9bd52a);placementGrid.position.y=0.025;placementGrid.visible=false;const gridMaterials=Array.isArray(placementGrid.material)?placementGrid.material:[placementGrid.material];gridMaterials.forEach(m=>{m.transparent=true;m.opacity=0.22;});scene.add(placementGrid);
  const editor=attachPrecinctEditor(scene,renderer,camera,facilities,s=>{const e=document.querySelector<HTMLElement>("#editor-status");if(e)e.textContent=s;},placementGrid);
