@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { listDrlLeagueNews, type DrlNewsArticle } from "../../../../src/utils/drlNewsroomClient";
+import { listDrlLeagueNews, type DrlNewsArticle } from "../../../../../src/utils/drlNewsroomClient";
 
 type Props = { leagueId: string | null; leagueName: string };
 
