@@ -1,10 +1,10 @@
 import * as THREE from "three";
 
 export function attachCameraControls(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) {
-  const target = new THREE.Vector3(0, 0, 0);
-  let radius = 145;
-  let azimuth = Math.PI / 4;
-  let elevation = 0.78;
+  const target = new THREE.Vector3(-5, 0, 20);
+  let radius = 128;
+  let azimuth = 0;
+  let elevation = 0.88;
 
   const update = () => {
     camera.position.set(
