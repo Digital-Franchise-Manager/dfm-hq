@@ -154,6 +154,12 @@ The current implementation provides:
 
 The current NRL match-centre extractor is an offline parser for operator-saved official HTML. It does not discover or download weekly team-list pages, and it does not constitute an automated news-research service. The Tuesday publication methods are validation gates; a scheduled source-acquisition and publication worker is not yet connected.
 
-Classic and Draft retain separate newsroom persistence boundaries. The Classic Cup-wide NRL award feed uses the existing Classic newsroom persistence boundary with its dedicated competition scope; individual Classic and Draft H2H feeds remain league-scoped. No Supabase schema, RPC, Cloudflare or production route changes are included in this branch. Those changes require their own explicit approval and implementation review.
+Classic and Draft retain separate newsroom persistence boundaries. The Classic Cup-wide NRL award feed uses the existing Classic newsroom persistence boundary with its dedicated competition scope; individual Classic and Draft H2H feeds are scoped to the selected league and authenticated membership.
+
+The league-to-newsroom source implementation now includes separate Classic and Draft membership tables, mode-specific server-only read RPCs, and one JWT-verified Supabase Edge Function. The function validates the access token, derives the user ID server-side, and checks membership again inside the mode-specific newsroom RPC before returning articles. Browser code never receives a service-role credential and cannot submit a trusted user ID.
+
+The frontend active-league screens call the function for the signed-in user's memberships. Selecting a league opens its own newsroom feed. The Draft 2026 historical archive remains a separate read-only destination and is not treated as an active H2H league.
+
+The SQL and Edge Function are repository drafts only. The hosted JARVIS schema has not been changed and the Edge Function has not been deployed. No active leagues will appear until the membership SQL is separately approved and applied and valid membership records exist. League creation and joining remain outside this newsroom connection and are still marked as pending. No Cloudflare changes or paid services are required.
 
 No paid LLM or paid data service is required or introduced by this specification.
