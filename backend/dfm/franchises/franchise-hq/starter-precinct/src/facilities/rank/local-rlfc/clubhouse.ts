@@ -14,7 +14,7 @@ export function createClubhouse(scene: THREE.Scene) {
   const sign = new THREE.MeshStandardMaterial({ color: 0x83bd36, emissive: 0x18270a, roughness: 0.58 });
   const doorMaterial = new THREE.MeshStandardMaterial({ color: 0x303b36, roughness: 0.65 });
 
-  const siteOffsetZ = -24;
+  const siteOffsetZ = 72;
 
   const addBox = (
     x: number, y: number, z: number,
