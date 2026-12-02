@@ -42,8 +42,8 @@ export function createChangeRooms(scene: THREE.Scene) {
   const roomWidth = 15;
   const roomDepth = 10;
   const roomHeight = 4.1;
-  const sharedZ = 41;
-  const roomCentres = [-55, -40];
+  const sharedZ = 71;
+  const roomCentres = [-73, -58];
 
   for (let index = 0; index < roomCentres.length; index += 1) {
     const x = roomCentres[index];
