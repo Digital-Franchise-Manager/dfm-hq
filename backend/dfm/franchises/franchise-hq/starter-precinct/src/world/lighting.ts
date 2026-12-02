@@ -8,7 +8,7 @@ export function createLighting(scene: THREE.Scene) {
   const lamps: THREE.Object3D[]=[];
   const mastMaterial=new THREE.MeshStandardMaterial({color:0x252a27});
   const lampMaterial=new THREE.MeshStandardMaterial({color:0xe9e4c7,emissive:0x000000});
-  for(const [x,z] of [[-57,-34],[57,-34],[-57,34],[57,34]]){
+  for(const [x,z] of [[-78,-58],[78,-58],[-78,58],[78,58]]){
     const mast=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,15,8),mastMaterial);mast.position.set(x,7.5,z);scene.add(mast);
     const head=new THREE.Mesh(new THREE.BoxGeometry(2.2,.6,1.1),lampMaterial);head.position.set(x,15,z);scene.add(head);lamps.push(head);
     const light=new THREE.PointLight(0xffedc2,0,32,2);light.position.set(x,14.4,z);scene.add(light);lamps.push(light);
