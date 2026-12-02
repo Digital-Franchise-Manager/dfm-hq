@@ -15,7 +15,8 @@ const { playingLength, width, inGoalDepth } = RUGBY_LEAGUE_FIELD;
 const totalLength = playingLength + inGoalDepth * 2;
 
 export function createPlayingField(scene: THREE.Scene) {
-  const fieldGroup = new THREE.Group();\n  const grass = new THREE.MeshStandardMaterial({ color: 0x477b3c, roughness: 1 });
+  const fieldGroup = new THREE.Group();
+  const grass = new THREE.MeshStandardMaterial({ color: 0x477b3c, roughness: 1 });
   const inGoalGrass = new THREE.MeshStandardMaterial({ color: 0x3e7137, roughness: 1 });
   const apronGrass = new THREE.MeshStandardMaterial({ color: 0x315a32, roughness: 1 });
   const mownGrass = new THREE.MeshStandardMaterial({ color: 0x4d8242, roughness: 1 });
@@ -205,7 +206,11 @@ export function createPlayingField(scene: THREE.Scene) {
     fieldGroup.add(crossbar);
   }
 
-  // Rotate the complete field so its 112m length runs vertically in the bird’s-eye site plan.\n  fieldGroup.rotation.y = -Math.PI / 2;\n  scene.add(fieldGroup);\n\n  // Expose dimensions on the scene for later facility/terrain alignment.
+  // Rotate the complete field so its 112m length runs vertically in the bird’s-eye site plan.
+  fieldGroup.rotation.y = -Math.PI / 2;
+  scene.add(fieldGroup);
+
+  // Expose dimensions on the scene for later facility/terrain alignment.
   scene.userData.rugbyLeagueField = {
     playingLength,
     width,
