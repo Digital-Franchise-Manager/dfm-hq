@@ -26,7 +26,7 @@ function makeRoomSign(label: string, background: number) {
   });
 }
 
-export function createChangeRooms(scene: THREE.Scene) {
+export function createChangeRooms(scene: THREE.Group) {
   const wall = new THREE.MeshStandardMaterial({ color: 0xc4c3b5, roughness: 0.88 });
   const roof = new THREE.MeshStandardMaterial({ color: 0x333a35, roughness: 0.82 });
   const trim = new THREE.MeshStandardMaterial({ color: 0x252c28, roughness: 0.72 });
