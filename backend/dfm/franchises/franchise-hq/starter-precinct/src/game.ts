@@ -9,7 +9,7 @@ import { createCarpark } from "./facilities/rank/local-rlfc/carpark";
 import { attachCameraControls } from "./controls/camera";
 
 export function startGame(host:HTMLElement){
- const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa79a);scene.fog=new THREE.Fog(0x9aa79a,115,245);
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa79a);
  const camera=new THREE.PerspectiveCamera(38,1,.1,500);
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
