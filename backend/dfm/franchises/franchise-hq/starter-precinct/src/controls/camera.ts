@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-export function attachCameraControls(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) {
+export function attachCameraControls(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, isEditing:()=>boolean=()=>false) {
   const target = new THREE.Vector3(-5, 0, 20);
   let radius = 128;
   let azimuth = 0;
@@ -32,6 +32,7 @@ export function attachCameraControls(renderer: THREE.WebGLRenderer, camera: THRE
   };
 
   const down = (event: PointerEvent) => {
+    if(isEditing())return;
     event.preventDefault();
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     element.setPointerCapture(event.pointerId);
@@ -46,7 +47,7 @@ export function attachCameraControls(renderer: THREE.WebGLRenderer, camera: THRE
   };
 
   const move = (event: PointerEvent) => {
-    if (!pointers.has(event.pointerId)) return;
+    if (isEditing() || !pointers.has(event.pointerId)) return;
     event.preventDefault();
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 
