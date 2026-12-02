@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-export function createClubhouse(scene: THREE.Scene) {
+export function createClubhouse(scene: THREE.Group) {
   const wall = new THREE.MeshStandardMaterial({ color: 0xc4c3b5, roughness: 0.88 });
   const roof = new THREE.MeshStandardMaterial({ color: 0x333a35, roughness: 0.82 });
   const glass = new THREE.MeshStandardMaterial({
