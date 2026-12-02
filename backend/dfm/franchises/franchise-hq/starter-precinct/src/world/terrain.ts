@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 export function createTerrain(scene: THREE.Scene) {
   const grass = new THREE.MeshStandardMaterial({ color: 0x526b43, roughness: 0.95 });
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 220), grass);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(300, 260), grass);
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.35;
   ground.receiveShadow = true;
@@ -18,11 +18,11 @@ export function createTerrain(scene: THREE.Scene) {
   const treeCanopy = new THREE.MeshStandardMaterial({ color: 0x416b3c, roughness: 1 });
 
   // Perimeter fencing. The southern boundary has an eight-metre vehicle opening.
-  const gateCentreX = -60;
+  const gateCentreX = -120;
   const gateHalfWidth = 4;
-  for (let x = -100; x <= 100; x += 10) {
+  for (let x = -140; x <= 140; x += 10) {
     if (Math.abs(x - gateCentreX) < gateHalfWidth + 0.1) continue;
-    for (const z of [-75, 75]) {
+    for (const z of [-90, 90]) {
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.25, 0.22), fence);
       post.position.set(x, 0.625, z);
       post.castShadow = true;
@@ -31,28 +31,28 @@ export function createTerrain(scene: THREE.Scene) {
   }
 
   // Side boundary rails.
-  for (const x of [-100, 100]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 150), fence);
+  for (const x of [-140, 140]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 180), fence);
     rail.position.set(x, 1.1, 0);
     scene.add(rail);
   }
 
   // Rear boundary rail.
-  const rearRail = new THREE.Mesh(new THREE.BoxGeometry(200, 0.12, 0.12), fence);
-  rearRail.position.set(0, 1.1, -75);
+  const rearRail = new THREE.Mesh(new THREE.BoxGeometry(280, 0.12, 0.12), fence);
+  rearRail.position.set(0, 1.1, -90);
   scene.add(rearRail);
 
   // Front boundary rail is split to leave the vehicle entrance clear.
-  for (const [start, end] of [[-100, gateCentreX - gateHalfWidth], [gateCentreX + gateHalfWidth, 100]]) {
+  for (const [start, end] of [[-140, gateCentreX - gateHalfWidth], [gateCentreX + gateHalfWidth, 140]]) {
     const rail = new THREE.Mesh(new THREE.BoxGeometry(end - start, 0.12, 0.12), fence);
-    rail.position.set((start + end) / 2, 1.1, 75);
+    rail.position.set((start + end) / 2, 1.1, 90);
     scene.add(rail);
   }
 
   // Vehicle gate piers and two framed swing leaves.
   for (const x of [gateCentreX - gateHalfWidth, gateCentreX + gateHalfWidth]) {
     const pier = new THREE.Mesh(new THREE.BoxGeometry(0.65, 2.2, 0.65), fence);
-    pier.position.set(x, 1.1, 75);
+    pier.position.set(x, 1.1, 90);
     pier.castShadow = true;
     scene.add(pier);
   }
@@ -66,31 +66,31 @@ export function createTerrain(scene: THREE.Scene) {
     diagonal.position.set(side * width / 2, 0.95, 0.09);
     diagonal.rotation.z = side * -0.42;
     leaf.add(diagonal);
-    leaf.position.set(gateCentreX - side * gateHalfWidth, 0, 75);
+    leaf.position.set(gateCentreX - side * gateHalfWidth, 0, 90);
     scene.add(leaf);
   }
 
   // A paved vehicle approach connects the gate to the starter car park.
   const driveway = new THREE.Mesh(new THREE.BoxGeometry(8, 0.12, 38), concrete);
-  driveway.position.set(gateCentreX, -0.05, 55);
+  driveway.position.set(gateCentreX, -0.05, 70);
   driveway.receiveShadow = true;
   scene.add(driveway);
 
   // Narrow pedestrian verge alongside the driveway.
   const footpath = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.1, 38), pathMaterial);
-  footpath.position.set(gateCentreX + 5.2, -0.04, 55);
+  footpath.position.set(gateCentreX + 5.2, -0.04, 70);
   footpath.receiveShadow = true;
   scene.add(footpath);
 
   // Pedestrian spine from the car park towards the clubhouse entrance.
   const clubhouseWalk = new THREE.Mesh(new THREE.BoxGeometry(3, 0.1, 11), pathMaterial);
-  clubhouseWalk.position.set(-60, -0.035, -41.5);
+  clubhouseWalk.position.set(-72, -0.035, 25);
   clubhouseWalk.receiveShadow = true;
   scene.add(clubhouseWalk);
 
   // Short connector from the driveway to the car park access aisle.
   const carparkLink = new THREE.Mesh(new THREE.BoxGeometry(8, 0.1, 8), concrete);
-  carparkLink.position.set(-54, -0.035, 55);
+  carparkLink.position.set(-112, -0.035, 70);
   carparkLink.receiveShadow = true;
   scene.add(carparkLink);
 
@@ -106,12 +106,12 @@ export function createTerrain(scene: THREE.Scene) {
     shrub.castShadow = true;
     scene.add(shrub);
   };
-  addBed(-91, -42, 5, 12);
-  addBed(-91, -69, 5, 10);
-  addBed(-30, -42, 5, 12);
-  addBed(-30, -68, 5, 10);
-  addBed(-71, 43, 12, 3);
-  addBed(-47, 43, 12, 3);
+  addBed(-111, 25, 5, 12);
+  addBed(-111, 55, 5, 10);
+  addBed(-42, 25, 5, 12);
+  addBed(-42, 55, 5, 10);
+  addBed(-91, 70, 12, 3);
+  addBed(-67, 70, 12, 3);
 
   // Small ornamental trees along the outer precinct edges, clear of the field,
   // buildings, car park and vehicle approach.
@@ -126,15 +126,15 @@ export function createTerrain(scene: THREE.Scene) {
     crown.castShadow = true;
     scene.add(crown);
   };
-  for (const x of [-90, -12, 12, 52, 72, 90]) {
-    addTree(x, -70, x % 2 === 0 ? 0.9 : 1);
+  for (const x of [-125, -90, -12, 12, 52, 72, 90, 125]) {
+    addTree(x, -82, x % 2 === 0 ? 0.9 : 1);
   }
-  for (const x of [-90, -18, 18, 38, 58, 78, 92]) {
+  for (const x of [-125, -90, -18, 18, 38, 58, 78, 92, 125]) {
     if (Math.abs(x + 60) < 15) continue;
-    addTree(x, 66, 0.85);
+    addTree(x, 82, 0.85);
   }
-  addTree(-94, -8, 0.8);
-  addTree(94, 8, 0.8);
+  addTree(-134, -8, 0.8);
+  addTree(134, 8, 0.8);
 
   return ground;
 }
