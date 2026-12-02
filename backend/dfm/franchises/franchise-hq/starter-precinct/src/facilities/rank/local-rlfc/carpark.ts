@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-export function createCarpark(scene: THREE.Scene) {
+export function createCarpark(scene: THREE.Group) {
   const layout = new THREE.Group();
   const gravelCanvas = document.createElement("canvas");
   gravelCanvas.width = 256; gravelCanvas.height = 256;
