@@ -1,90 +1,171 @@
 import * as THREE from "three";
 
-// Rugby league field geometry follows the supplied measurement diagrams.
-// The marked playing area is 100m x 68m. In-goal depth is configurable
-// within the 6m–11m range shown in the supplied reference.
-const PLAYING_LENGTH = 100;
-const FIELD_WIDTH = 68;
-const IN_GOAL_DEPTH = 6;
-const TOTAL_LENGTH = PLAYING_LENGTH + IN_GOAL_DEPTH * 2;
+// Dimensions taken from the supplied field diagrams.
+// Playing area: 100m x 68m. In-goal: 6m per end by default,
+// configurable up to 11m per end.
+export const RUGBY_LEAGUE_FIELD = Object.freeze({
+  playingLength: 100,
+  width: 68,
+  inGoalDepth: 6,
+  minInGoalDepth: 6,
+  maxInGoalDepth: 11
+});
+
+const { playingLength, width, inGoalDepth } = RUGBY_LEAGUE_FIELD;
+const totalLength = playingLength + inGoalDepth * 2;
 
 export function createPlayingField(scene: THREE.Scene) {
   const grass = new THREE.MeshStandardMaterial({ color: 0x477b3c, roughness: 1 });
+  const inGoalGrass = new THREE.MeshStandardMaterial({ color: 0x3e7137, roughness: 1 });
   const apronGrass = new THREE.MeshStandardMaterial({ color: 0x315a32, roughness: 1 });
   const white = new THREE.MeshStandardMaterial({ color: 0xe9eee2, roughness: 0.85 });
   const red = new THREE.MeshStandardMaterial({ color: 0xb83b32, roughness: 0.85 });
 
-  // Playing surface including both in-goal areas.
-  const turf = new THREE.Mesh(
-    new THREE.BoxGeometry(TOTAL_LENGTH + 4, 0.12, FIELD_WIDTH + 4),
+  const halfPlaying = playingLength / 2;
+  const halfTotal = totalLength / 2;
+  const halfWidth = width / 2;
+  const tryLinePositions = [-halfPlaying, halfPlaying];
+
+  // Surrounding grass apron and the full playing surface, including in-goals.
+  const apron = new THREE.Mesh(
+    new THREE.BoxGeometry(totalLength + 4, 0.12, width + 4),
     apronGrass
   );
-  turf.position.y = 0.06;
-  turf.receiveShadow = true;
-  scene.add(turf);
+  apron.position.y = 0.06;
+  apron.receiveShadow = true;
+  scene.add(apron);
 
-  const surface = new THREE.Mesh(
-    new THREE.PlaneGeometry(TOTAL_LENGTH, FIELD_WIDTH),
+  const fieldSurface = new THREE.Mesh(
+    new THREE.PlaneGeometry(totalLength, width),
     grass
   );
-  surface.rotation.x = -Math.PI / 2;
-  surface.position.y = 0.13;
-  surface.receiveShadow = true;
-  scene.add(surface);
+  fieldSurface.rotation.x = -Math.PI / 2;
+  fieldSurface.position.y = 0.13;
+  fieldSurface.receiveShadow = true;
+  scene.add(fieldSurface);
 
-  const half = PLAYING_LENGTH / 2;
-  const deadBallHalf = TOTAL_LENGTH / 2;
-  const touchHalf = FIELD_WIDTH / 2;
+  // Slightly differentiated in-goal panels make the try areas legible.
+  for (const end of [-1, 1]) {
+    const zone = new THREE.Mesh(
+      new THREE.PlaneGeometry(inGoalDepth, width),
+      inGoalGrass
+    );
+    zone.rotation.x = -Math.PI / 2;
+    zone.position.set(end * (halfPlaying + inGoalDepth / 2), 0.145, 0);
+    zone.receiveShadow = true;
+    scene.add(zone);
+  }
 
-  const line = (x: number, z: number, width: number, depth: number, material = white) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, 0.045, depth), material);
-    mesh.position.set(x, 0.17, z);
+  const addLine = (
+    x: number,
+    z: number,
+    lineWidth: number,
+    lineDepth: number,
+    material: THREE.Material = white
+  ) => {
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(lineWidth, 0.045, lineDepth),
+      material
+    );
+    mesh.position.set(x, 0.18, z);
     scene.add(mesh);
   };
 
-  // Touchlines and dead-ball lines.
-  line(0, -touchHalf, TOTAL_LENGTH, 0.16);
-  line(0, touchHalf, TOTAL_LENGTH, 0.16);
-  line(-deadBallHalf, 0, 0.16, FIELD_WIDTH);
-  line(deadBallHalf, 0, 0.16, FIELD_WIDTH);
+  // Perimeter: two touchlines and two dead-ball lines.
+  addLine(0, -halfWidth, totalLength, 0.18);
+  addLine(0, halfWidth, totalLength, 0.18);
+  addLine(-halfTotal, 0, 0.18, width);
+  addLine(halfTotal, 0, 0.18, width);
 
-  // Try lines at each end of the 100m playing area.
-  line(-half, 0, 0.18, FIELD_WIDTH);
-  line(half, 0, 0.18, FIELD_WIDTH);
+  // Try lines mark the ends of the 100m playing area.
+  for (const x of tryLinePositions) addLine(x, 0, 0.2, width);
 
-  // Ten-metre transverse lines, including 20m, 40m and halfway.
-  for (const distance of [-40, -30, -20, -10, 0, 10, 20, 30, 40]) {
-    const material = distance === 0 ? red : white;
-    line(distance, 0, 0.14, FIELD_WIDTH, material);
+  // Ten-metre lines measured inward from each try line:
+  // 10, 20, 30, 40, halfway, 40, 30, 20, 10.
+  const linePositions = [-40, -30, -20, -10, 0, 10, 20, 30, 40];
+  for (const x of linePositions) {
+    const isHalfway = x === 0;
+    const isFortyMetre = Math.abs(x) === 10;
+    addLine(x, 0, isHalfway || isFortyMetre ? 0.19 : 0.14, width,
+      isHalfway || isFortyMetre ? red : white);
   }
 
-  // Short 10m reference dashes adjacent to each 10m line, as in the diagrams.
-  for (const distance of [-40, -30, -20, -10, 10, 20, 30, 40]) {
+  // Short hash marks on both sides of each 10m line, 10m in from
+  // the touchlines. They run parallel to the field's length axis.
+  for (const x of linePositions.filter(value => value !== 0)) {
     for (const side of [-1, 1]) {
-      line(distance, side * 24, 0.14, 3.2);
+      const hash = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 0.045, 0.14),
+        white
+      );
+      hash.position.set(x, 0.18, side * (halfWidth - 10));
+      scene.add(hash);
     }
   }
 
-  // In-goal area boundary markings and centre dots.
-  for (const x of [-half, half]) {
-    const dot = new THREE.Mesh(
-      new THREE.CircleGeometry(0.32, 16),
-      white
-    );
-    dot.rotation.x = -Math.PI / 2;
-    dot.position.set(x, 0.205, 0);
-    scene.add(dot);
+  // Numbering at both touchlines: 10-20-30-40-50-40-30-20-10.
+  const numberAt = (x: number) => String(50 - Math.abs(x));
+  const makeNumberTexture = (value: string) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 128;
+    const context = canvas.getContext("2d");
+    if (context) {
+      context.clearRect(0, 0, 128, 128);
+      context.fillStyle = "#f3f4e9";
+      context.font = "bold 76px Arial";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(value, 64, 66);
+    }
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  };
+
+  for (const x of linePositions) {
+    for (const side of [-1, 1]) {
+      const texture = makeNumberTexture(numberAt(x));
+      const material = new THREE.MeshBasicMaterial({
+        map: texture,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      const label = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.5), material);
+      label.rotation.x = -Math.PI / 2;
+      label.position.set(x, 0.205, side * (halfWidth - 4.5));
+      scene.add(label);
+    }
   }
 
-  // Goal uprights sit on each try line.
-  for (const x of [-half, half]) {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 9, 0.22), white);
-    post.position.set(x, 4.65, 0);
-    post.castShadow = true;
-    scene.add(post);
+  // Rugby league goalposts at each try line: two uprights and crossbar.
+  for (const x of tryLinePositions) {
+    for (const z of [-3.0, 3.0]) {
+      const upright = new THREE.Mesh(
+        new THREE.BoxGeometry(0.22, 9, 0.22),
+        white
+      );
+      upright.position.set(x, 4.65, z);
+      upright.castShadow = true;
+      scene.add(upright);
+    }
 
-    const crossbar = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 5.5), white);
+    const crossbar = new THREE.Mesh(
+      new THREE.BoxGeometry(0.22, 0.22, 6.2),
+      white
+    );
     crossbar.position.set(x, 3.0, 0);
     scene.add(crossbar);
   }
+
+  // Expose dimensions on the scene for later facility/terrain alignment.
+  scene.userData.rugbyLeagueField = {
+    playingLength,
+    width,
+    inGoalDepth,
+    totalLength,
+    tryLinePositions: [...tryLinePositions],
+    deadBallLinePositions: [-halfTotal, halfTotal]
+  };
 }
