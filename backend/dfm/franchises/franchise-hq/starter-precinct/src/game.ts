@@ -20,7 +20,7 @@ export function startGame(host:HTMLElement){
   }
   facilities.push({id,label,object:group});
  };
- add("clubhouse","Clubhouse & canteen",createClubhouse);add("changerooms","Home & away change rooms",createChangeRooms);add("shed","Storage shed",createStorageShed);add("carpark","30-space gravel car park",createCarpark);
+ add("clubhouse","Clubhouse & canteen",createClubhouse,30,-15);add("changerooms","Home & away change rooms",createChangeRooms,0,-32);add("shed","Storage shed",createStorageShed,-100,95);add("carpark","30-space gravel car park",createCarpark);
  const setNight=createLighting(scene);let editing=false;const cameraControls=attachCameraControls(renderer,camera,()=>editing);
  const placementGrid=new THREE.GridHelper(240,480,0x9bd52a,0x9bd52a);placementGrid.position.y=0.025;placementGrid.visible=false;const gridMaterials=Array.isArray(placementGrid.material)?placementGrid.material:[placementGrid.material];gridMaterials.forEach(m=>{m.transparent=true;m.opacity=0.22;});scene.add(placementGrid);
  const editor=attachPrecinctEditor(scene,renderer,camera,facilities,s=>{const e=document.querySelector<HTMLElement>("#editor-status");if(e)e.textContent=s;},placementGrid);
