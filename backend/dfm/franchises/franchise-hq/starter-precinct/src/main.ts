@@ -1,12 +1,14 @@
 import { startGame } from "./game";
 import { initialiseFacilityPanel } from "./interface/facility-panel";
 import { bindToolbar } from "./interface/toolbar";
+import { bindEditorToolbar } from "./interface/editor-toolbar";
 
 const host=document.querySelector<HTMLElement>("#scene");
 if(!host)throw new Error("Starter Precinct scene mount was not found.");
 try{
  const game=startGame(host);
  bindToolbar(game.setNight);
+ bindEditorToolbar(game.editor);
  initialiseFacilityPanel();
  window.addEventListener("pagehide",game.dispose,{once:true});
 }catch(error){
