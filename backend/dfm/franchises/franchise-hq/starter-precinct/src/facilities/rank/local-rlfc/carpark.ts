@@ -13,13 +13,13 @@ export function createCarpark(scene: THREE.Scene) {
   const bayDepth = 8;
   const bayCountPerRow = 15;
   const slab = new THREE.Mesh(new THREE.BoxGeometry(48, 0.16, 25), concrete);
-  slab.position.set(centreX, 0.08, centreZ);
+  slab.position.set(0, 0.08, 0);
   slab.receiveShadow = true;
   layout.add(slab);
 
   // Two parking banks: 15 marked spaces each, separated by one access aisle.
-  for (const rowZ of [centreZ - 8.5, centreZ + 8.5]) {
-    const firstBayX = centreX - (bayCountPerRow * bayWidth) / 2;
+  for (const rowZ of [-8.5, 8.5]) {
+    const firstBayX = -(bayCountPerRow * bayWidth) / 2;
     for (let divider = 0; divider <= bayCountPerRow; divider++) {
       const line = new THREE.Mesh(
         new THREE.BoxGeometry(0.12, 0.035, bayDepth),
@@ -33,7 +33,7 @@ export function createCarpark(scene: THREE.Scene) {
       new THREE.BoxGeometry(bayCountPerRow * bayWidth, 0.035, 0.12),
       marking
     );
-    endLine.position.set(centreX, 0.18, rowZ - bayDepth / 2);
+    endLine.position.set(0, 0.18, rowZ - bayDepth / 2);
     layout.add(endLine);
 
     // Low wheel stops sit at the aisle-facing end of each bay.
@@ -50,11 +50,11 @@ export function createCarpark(scene: THREE.Scene) {
   }
 
   const aisle = new THREE.Mesh(new THREE.BoxGeometry(45, 0.035, 6), drive);
-  aisle.position.set(centreX, 0.18, centreZ);
+  aisle.position.set(0, 0.18, 0);
   layout.add(aisle);
 
   layout.rotation.y = Math.PI / 2;
-  layout.position.set(-76, 0, -54);
+  layout.position.set(centreX, 0, centreZ);
   scene.add(layout);
 
   const markedBays = bayCountPerRow * 2;
