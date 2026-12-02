@@ -58,10 +58,18 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/dfm/sports/drl/core/drl_mode_persistence.sql
       - name: Apply server-only DRL RPC draft
         run: psql -v ON_ERROR_STOP=1 -f supabase/dfm/sports/drl/core/drl_mode_persistence_rpc.sql
+      - name: Apply Classic league membership draft
+        run: psql -v ON_ERROR_STOP=1 -f supabase/dfm/sports/drl/classic/league_membership.sql
+      - name: Apply Draft league membership draft
+        run: psql -v ON_ERROR_STOP=1 -f supabase/dfm/sports/drl/draft/league_membership.sql
       - name: Run DRL persistence security assertions
         run: psql -v ON_ERROR_STOP=1 -f supabase/dfm/sports/drl/test/drl_mode_persistence_security.sql
       - name: Run DRL persistence integration tests
         run: psql -v ON_ERROR_STOP=1 -f supabase/dfm/sports/drl/test/drl_mode_persistence_integration.sql
+      - name: Run DRL league membership security assertions
+        run: psql -v ON_ERROR_STOP=1 -f supabase/dfm/sports/drl/test/drl_league_membership_security.sql
+      - name: Run DRL league membership isolation tests
+        run: psql -v ON_ERROR_STOP=1 -f supabase/dfm/sports/drl/test/drl_league_membership_integration.sql
 
   drl-mode-engines:
     name: DRL Classic and Draft engine unit tests
