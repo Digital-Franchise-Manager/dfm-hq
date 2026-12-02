@@ -27,7 +27,7 @@
     "rounds": 27,
     "matches": 170,
     "transactions": 568,
-    "sections": ["overview","final-ladder","fixtures-results","finals-series","franchise-rosters","transaction-history"],
+    "sections": ["overview","newsroom","final-ladder","fixtures-results","finals-series","franchise-rosters","transaction-history"],
     "access": "read-only-static-season-archive"
   },
   "marketplace_sections": ["f2f","rfa","fa"],

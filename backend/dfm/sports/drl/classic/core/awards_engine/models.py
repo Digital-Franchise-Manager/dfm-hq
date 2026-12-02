@@ -11,6 +11,7 @@ class AwardCategory(str,Enum):
     COTY="coach_of_the_year"
 @dataclass(frozen=True,slots=True)
 class PlayerCandidate:
+    """Award input; base_score is unmultiplied and score_contributed marks team-total inclusion."""
     player_id:str
     player_name:str
     base_score:float

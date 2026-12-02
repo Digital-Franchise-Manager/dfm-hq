@@ -3,7 +3,7 @@ from backend.dfm.sports.drl.classic.core.odds_engine.engine import OddsEngine
 from backend.dfm.sports.drl.classic.core.odds_engine.models import MarketType,MarketSource
 from backend.dfm.sports.drl.classic.core.awards_engine.engine import AwardsEngine
 from backend.dfm.sports.drl.classic.core.awards_engine.models import PlayerCandidate,FixtureInput,AwardCategory
-from backend.dfm.sports.drl.classic.core.newsroom.engine import NewsroomEngine
+from backend.dfm.sports.drl.classic.core.newsroom.engine import NewsroomEngine, CLASSIC_CUP_NEWSROOM_SCOPE_ID
 from backend.dfm.sports.drl.classic.core.ladder_engine.engine import LadderEngine
 from backend.dfm.sports.drl.classic.core.ladder_engine.models import MatchResult
 class MemoryNews:
@@ -44,4 +44,79 @@ class ClassicEngineTests(unittest.TestCase):
         fixture=FixtureInput("one",True,True,(low,high,PlayerCandidate("other","Other",80,"other","other-coach")),{ "low":120,"high":150,"other":100})
         awards=engine.finalise_round(1,(fixture,));motr=[a for a in awards if a.category is AwardCategory.MOTR]
         self.assertEqual([a.coach_id for a in motr],["new-coach"])
+
+
+    def test_nrl_player_awards_publish_to_classic_cup_newsroom_scope(self):
+        engine = NewsroomEngine(MemoryNews())
+        article = engine.publish_nrl_award(
+            article_id="nrl-motm-1", round_number=1, award_type="match",
+            player_name="Player One", title="NRL Man of the Match",
+            summary="Verified NRL match award", content="Award recognition.",
+            result_verified=True, source_attribution=("official NRL result",),
+            fixture_completed=True,
+        )
+        self.assertEqual(article.league_id, CLASSIC_CUP_NEWSROOM_SCOPE_ID)
+        self.assertEqual(article.mode, "classic")
+        self.assertIn("Player One", article.content)
+        self.assertIn("official NRL result", article.content)
+
+    def test_classic_tuesday_team_lists_require_official_verified_inputs(self):
+        from datetime import date
+        engine = NewsroomEngine(MemoryNews())
+        with self.assertRaises(RuntimeError):
+            engine.publish_tuesday_round_coverage(
+                article_id="tuesday-1", league_id="classic-league", round_number=1,
+                publication_date=date(2026, 4, 8), round_schedule_verified=True,
+                official_team_lists_verified=True, title="Round 1 team lists",
+                summary="Official team lists", matchup_and_team_list_report="Verified matchups and lists",
+            )
+        article = engine.publish_tuesday_round_coverage(
+            article_id="tuesday-1", league_id="classic-league", round_number=1,
+            publication_date=date(2026, 4, 7), round_schedule_verified=True,
+            official_team_lists_verified=True, title="Round 1 team lists",
+            summary="Official team lists", matchup_and_team_list_report="Verified matchups and lists",
+        )
+        self.assertEqual(article.category.value, "team_list")
+
+    def test_classic_match_report_can_publish_match_award_before_round_finalises(self):
+        engine = NewsroomEngine(MemoryNews())
+        article = engine.publish_match_report(
+            article_id="match-report-1", league_id="classic-league", round_number=1,
+            fixture_completed=True, stats_verified=True, title="Match report",
+            summary="Final score verified", match_analysis="Match analysis",
+            motm_name="Player One", match_award_finalised=True,
+        )
+        self.assertIn("Man of the Match: Player One", article.content)
+
+    def test_classic_match_award_requires_completed_verified_fixture(self):
+        engine = NewsroomEngine(MemoryNews())
+        with self.assertRaises(RuntimeError):
+            engine.publish_match_awards(
+                article_id="match-award-1", league_id="classic-league", round_number=1,
+                fixture_completed=False, stats_verified=True, title="DRL Man of the Match",
+                summary="Pending", award_report="Pending",
+            )
+        article = engine.publish_match_awards(
+            article_id="match-award-1", league_id="classic-league", round_number=1,
+            fixture_completed=True, stats_verified=True, title="DRL Man of the Match",
+            summary="Verified", award_report="Verified winner",
+        )
+        self.assertEqual(article.category.value, "match_awards")
+
+    def test_classic_highest_scoring_team_waits_for_final_round_and_handles_ties(self):
+        engine = NewsroomEngine(MemoryNews())
+        with self.assertRaises(RuntimeError):
+            engine.publish_highest_scoring_drl_team(
+                article_id="team-round-1", league_id="classic-league", round_number=1,
+                team_scores={"River Valley": 800}, round_finalised=False,
+                scores_verified=True, title="Highest-scoring team", summary="Pending",
+            )
+        article = engine.publish_highest_scoring_drl_team(
+            article_id="team-round-1", league_id="classic-league", round_number=1,
+            team_scores={"River Valley": 800, "Coastal United": 800, "West City": 750},
+            round_finalised=True, scores_verified=True,
+            title="Highest-scoring DRL team", summary="Joint leaders",
+        )
+        self.assertIn("Coastal United, River Valley", article.content)
+
 if __name__=="__main__":unittest.main()

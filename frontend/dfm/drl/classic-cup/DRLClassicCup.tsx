@@ -2,12 +2,12 @@ import React, { useState } from "react";
 import { AwardsPanel } from "./core/awards_engine";
 import { LeagueLadderPanel, OverallRankingsPanel, type RankingScope } from "./core/ladder_engine";
 import { LockoutNotice } from "./core/lockout_engine";
-import { LeagueNewsPanel } from "./core/newsroom";
+import { ClassicCupNewsroomPanel, LeagueNewsPanel } from "./core/newsroom";
 import { PlayerProfilePanel, RosterPanel } from "./core/squad_engine";
 import { MarketplacePanel, TradeStatus } from "./core/trade_engine";
 import "./DRLClassicCup.css";
 
-type Screen = "dashboard" | "roster" | "marketplace" | "rankings" | "leagues" | "active-leagues" | "create-league" | "join-leagues" | "league";
+type Screen = "dashboard" | "newsroom" | "roster" | "marketplace" | "rankings" | "leagues" | "active-leagues" | "create-league" | "join-leagues" | "league";
 type LeagueTab = "news" | "chatroom" | "roster" | "fixture" | "ladder" | "marketplace";
 
 type Props = { onExit: () => void };
@@ -59,9 +59,12 @@ export default function DRLClassicCup({ onExit }: Props) {
         <button type="button" className="drlcc-destination" onClick={() => navigate("roster")}><span>01 / TEAM MANAGEMENT</span><strong>ROSTER</strong><small>Manage your 21-player squad</small><b>OPEN ROSTER ↗</b></button>
         <button type="button" className="drlcc-destination" onClick={() => navigate("marketplace")}><span>02 / PLAYER ACQUISITION</span><strong>MARKETPLACE</strong><small>Research eligible Classic players</small><b>OPEN MARKETPLACE ↗</b></button>
         <button type="button" className="drlcc-destination" onClick={() => navigate("rankings")}><span>03 / PLATFORM COMPETITION</span><strong>OVERALL RANKINGS</strong><small>Club · State · AUS</small><b>VIEW RANKINGS ↗</b></button>
+        <button type="button" className="drlcc-destination" onClick={() => navigate("newsroom")}><span>05 / NEWS &amp; AWARDS</span><strong>DRL CLASSIC NEWSROOM</strong><small>NRL news and player award recognition</small><b>OPEN NEWSROOM ↗</b></button>
         <button type="button" className="drlcc-destination drlcc-destination-featured" onClick={() => navigate("leagues")}><span>04 / LEAGUE MANAGEMENT</span><strong>LEAGUES</strong><small>Active, create and join leagues</small><b>MANAGE LEAGUES ↗</b></button>
       </div>
     </>;
+  } else if (screen === "newsroom") {
+    content = <ClassicCupNewsroomPanel />;
   } else if (screen === "roster") {
     content = <><div className="drlcc-page-title"><span>CLASSIC CUP / TEAM MANAGEMENT</span><h1>MY ROSTER</h1><p>Starting 13 · Interchange 4 · Emergencies 4</p></div><div className="drlcc-two-column"><RosterPanel onPlayerSelect={() => setNotice("Player details require the connected roster feed.")} /><PlayerProfilePanel /></div><LockoutNotice context="Swap and trade actions" /><TradeStatus /></>;
   } else if (screen === "marketplace") {
@@ -93,7 +96,7 @@ export default function DRLClassicCup({ onExit }: Props) {
   } else {
     content = <><div className="drlcc-page-title"><span>CLASSIC CUP / LEAGUE WORKSPACE PREVIEW</span><h1>LEAGUE DASHBOARD</h1><p>League-specific facilities. Roster and Marketplace open the same shared Classic Cup modules.</p></div>
       <nav className="drlcc-league-tabs" aria-label="League navigation">{leagueTabs.map((tab) => <button type="button" key={tab.id} className={leagueTab === tab.id ? "is-active" : ""} onClick={() => setLeagueTab(tab.id)}>{tab.label}</button>)}</nav>
-      {leagueTab === "news" && <LeagueNewsPanel />}
+      {leagueTab === "news" && <LeagueNewsPanel leagueName={leagueName || "LEAGUE NAME"} />}
       {leagueTab === "chatroom" && <section className="drlcc-panel"><div className="drlcc-panel-heading"><span>LEAGUE COMMUNICATION</span><h2>CHATROOM / COACHES BOX</h2></div><div className="drlcc-empty"><strong>CHAT SERVICE NOT CONNECTED</strong><p>League members' conversations and announcements will appear here when the secured Coaches Box service is connected.</p></div></section>}
       {leagueTab === "roster" && <><div className="drlcc-two-column"><RosterPanel onPlayerSelect={() => setNotice("Player details require the connected roster feed.")} /><PlayerProfilePanel /></div><LockoutNotice context="League roster actions" /></>}
       {leagueTab === "fixture" && <section className="drlcc-panel drlcc-round-swipe" {...fixtureSwipeProps}><div className="drlcc-panel-heading"><span>SELECTED LEAGUE</span><h2>FIXTURE</h2></div><div className="drlcc-round-stepper"><button type="button" onClick={() => setFixtureRound((round) => Math.max(1, round - 1))} disabled={fixtureRound === 1}>← PREVIOUS ROUND</button><strong>ROUND {fixtureRound}</strong><button type="button" onClick={() => setFixtureRound((round) => Math.min(30, round + 1))} disabled={fixtureRound === 30}>NEXT ROUND →</button></div><div className="drlcc-empty"><strong>FIXTURE SERVICE NOT CONNECTED</strong><p>League matchups and round schedules will appear here when the fixture service is connected.</p></div></section>}

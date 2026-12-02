@@ -49,9 +49,9 @@ class SharedPlayerPositionTests(unittest.TestCase):
     def test_classic_and_draft_candidates_use_shared_validation(self):
         for candidate_type in (ClassicPlayerCandidate, DraftPlayerCandidate):
             with self.subTest(candidate_type=candidate_type.__module__):
-                candidate_type("p1", "Player One", 10, "f1", "c1", "WFB", ("CTR",))
+                candidate_type("p1", "Player One", 10, "f1", "c1", "WFB", ("CTR",), score_contributed=True)
                 with self.assertRaises(ValueError):
-                    candidate_type("p2", "Player Two", 10, "f1", "c1", "LOCK", ())
+                    candidate_type("p2", "Player Two", 10, "f1", "c1", "LOCK", (), score_contributed=True)
 
 
 if __name__ == "__main__":

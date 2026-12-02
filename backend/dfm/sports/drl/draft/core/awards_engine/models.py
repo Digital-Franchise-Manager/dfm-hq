@@ -13,6 +13,7 @@ class AwardCategory(str,Enum):
     COTY="coach_of_the_year"
 @dataclass(frozen=True,slots=True)
 class PlayerCandidate:
+    """Award input; base_score is unmultiplied and score_contributed marks team-total inclusion."""
     player_id:str
     player_name:str
     base_score:float
@@ -20,10 +21,11 @@ class PlayerCandidate:
     coach_id:str
     primary_position:str=""
     secondary_positions:tuple[str,...]=()
-    score_contributed:bool=True
+    score_contributed: bool | None = None
     nrl_team_points:int=0
     def __post_init__(self):
         if not all(v.strip() for v in (self.player_id,self.player_name,self.franchise_id,self.coach_id)) or not self.base_score>=0:raise ValueError("candidate identifiers and score must be valid")
+        if not isinstance(self.score_contributed, bool):raise ValueError("score_contributed must explicitly state whether the player score counted toward the franchise total")
         validate_player_positions(self.primary_position, self.secondary_positions)
 @dataclass(frozen=True,slots=True)
 class FixtureInput:
