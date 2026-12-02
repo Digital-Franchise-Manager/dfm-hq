@@ -83,14 +83,14 @@ export function createTerrain(scene: THREE.Scene) {
   scene.add(footpath);
 
   // Pedestrian spine from the car park towards the clubhouse entrance.
-  const clubhouseWalk = new THREE.Mesh(new THREE.BoxGeometry(3, 0.1, 39), pathMaterial);
-  clubhouseWalk.position.set(-60, -0.035, -3.5);
+  const clubhouseWalk = new THREE.Mesh(new THREE.BoxGeometry(3, 0.1, 11), pathMaterial);
+  clubhouseWalk.position.set(-60, -0.035, -41.5);
   clubhouseWalk.receiveShadow = true;
   scene.add(clubhouseWalk);
 
   // Short connector from the driveway to the car park access aisle.
   const carparkLink = new THREE.Mesh(new THREE.BoxGeometry(8, 0.1, 8), concrete);
-  carparkLink.position.set(-60, -0.035, 35);
+  carparkLink.position.set(-54, -0.035, 55);
   carparkLink.receiveShadow = true;
   scene.add(carparkLink);
 
@@ -106,10 +106,10 @@ export function createTerrain(scene: THREE.Scene) {
     shrub.castShadow = true;
     scene.add(shrub);
   };
-  addBed(-91, -18, 5, 12);
-  addBed(-91, -45, 5, 10);
-  addBed(-30, -19, 5, 12);
-  addBed(-30, -44, 5, 10);
+  addBed(-91, -42, 5, 12);
+  addBed(-91, -69, 5, 10);
+  addBed(-30, -42, 5, 12);
+  addBed(-30, -68, 5, 10);
   addBed(-71, 43, 12, 3);
   addBed(-47, 43, 12, 3);
 
@@ -126,8 +126,8 @@ export function createTerrain(scene: THREE.Scene) {
     crown.castShadow = true;
     scene.add(crown);
   };
-  for (const x of [-88, -72, -34, -18, 18, 34, 52, 72, 88]) {
-    addTree(x, -66, x % 2 === 0 ? 0.9 : 1);
+  for (const x of [-90, -12, 12, 52, 72, 90]) {
+    addTree(x, -70, x % 2 === 0 ? 0.9 : 1);
   }
   for (const x of [-90, -18, 18, 38, 58, 78, 92]) {
     if (Math.abs(x + 60) < 15) continue;
