@@ -1,5 +1,5 @@
 import type {startGame} from "../game";
-type Camera=startGame extends (...args:never[])=>infer R ? R["cameraControls"] : never;
+type Camera=ReturnType<typeof startGame>["cameraControls"];
 export function bindCameraToolbar(camera:Camera){
  document.querySelector("#camera-3d")?.addEventListener("click",()=>camera.setView("3d"));
  document.querySelector("#camera-top")?.addEventListener("click",()=>camera.setView("top"));
