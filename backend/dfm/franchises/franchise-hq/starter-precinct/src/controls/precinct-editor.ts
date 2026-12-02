@@ -9,7 +9,7 @@ export function attachPrecinctEditor(scene:THREE.Scene,renderer:THREE.WebGLRende
  const owner=(o:THREE.Object3D):Editable|null=>{for(let n:THREE.Object3D|null=o;n;n=n.parent){const f=items.find(x=>x.object===n);if(f)return f;}return null;};
  const choose=(f:Editable|null)=>{selected=f;items.forEach(i=>i.object.traverse(o=>{const m=o as THREE.Mesh;if(m.isMesh&&m.material)(Array.isArray(m.material)?m.material:[m.material]).forEach(mat=>{if(mat instanceof THREE.MeshStandardMaterial){mat.emissive.set(i===f?0x243b00:0);mat.emissiveIntensity=i===f?.4:0;}});}));status(f?"SELECTED: "+f.label:"TAP A FACILITY TO SELECT");};
  const getBounds=(item:Editable)=>{item.object.updateMatrixWorld(true);return new THREE.Box3().setFromObject(item.object);};
- const overlapsPlayingField=(item:Editable)=>{const b=getBounds(item);return b.min.x<57&&b.max.x>-57&&b.min.z<35&&b.max.z>-35;};
+ const overlapsPlayingField=(item:Editable)=>{const b=getBounds(item);return b.min.x<37&&b.max.x>-37&&b.min.z<57&&b.max.z>-57;};
  const overlapsAnotherBuilding=(item:Editable)=>{const candidate=getBounds(item).expandByScalar(.25);return items.some(other=>other!==item&&candidate.intersectsBox(getBounds(other)));};
  const isValidPlacement=(item:Editable)=>!overlapsPlayingField(item)&&!overlapsAnotherBuilding(item);
  const isValidFacilityPlacement=(item:Editable)=>!overlapsPlayingField(item);
