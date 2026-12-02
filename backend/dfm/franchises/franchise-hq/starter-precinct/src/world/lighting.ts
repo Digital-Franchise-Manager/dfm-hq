@@ -16,7 +16,7 @@ export function createLighting(scene: THREE.Scene) {
   return (night:boolean)=>{
     scene.background=new THREE.Color(night?0x101820:0x9aa79a);
     if(scene.fog) (scene.fog as THREE.Fog).color.set(night?0x101820:0x9aa79a);
-    sun.intensity=night?.45:3.1;hemisphere.intensity=night?.3:2.1;
+    sun.intensity=night ? 0.45 : 3.1;hemisphere.intensity=night ? 0.3 : 2.1;
     lamps.forEach(item=>{
       if(item instanceof THREE.PointLight)item.intensity=night?3.5:0;
       else (item as THREE.Mesh).material instanceof THREE.MeshStandardMaterial && ((item as THREE.Mesh).material as THREE.MeshStandardMaterial).emissive.set(night?0xd5c98d:0x000000);
