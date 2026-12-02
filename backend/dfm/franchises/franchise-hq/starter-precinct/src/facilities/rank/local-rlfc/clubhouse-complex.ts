@@ -31,10 +31,10 @@ export function createClubhouseComplex(group:THREE.Group){
  partition(0,-8,W-1,.35);
  partition(0,8,W-1,.35);
  // Split the two end zones into left/right rooms with connecting door openings.
- partition(-8,-14,.35,12);
- partition(8,-14,.35,12);
- partition(-8,14,.35,12);
- partition(8,14,.35,12);
+ partition(0,-18.25,.35,4.5);
+ partition(0,-9.75,.35,4.5);
+ partition(0,9.75,.35,4.5);
+ partition(0,18.25,.35,4.5);
  // Roofs are separate connected roof planes, so the room arrangement reads clearly from above.
  const roofPanel=(label:string,x:number,z:number,w:number,d:number,material:THREE.Material)=>{
   add(w,.55,d,x,H+.275,z,material);
@@ -72,11 +72,9 @@ export function createClubhouseComplex(group:THREE.Group){
   add(.12,.78,3.5,wx+(x<0?.1:-.1),2.65,z,glass,false);
  }
  // Interior door leaves and visible jambs along the canteen connections.
- for(const x of [-8,8]){
-  for(const z of [-8,8]){
-   add(1.35,2.35,.14,x,1.18,z,door);
-   add(1.65,2.55,.16,x,1.28,z,trim,false);
-  }
+ for(const z of [-14,14]){
+  add(.14,2.35,1.35,0,1.18,z,door);
+  add(.16,2.55,1.65,0,1.28,z,trim,false);
  }
  // Roof fascia, corner downpipes and a small lime-green entry canopy.
  add(W+.7,.25,.25,0,H-.08,-halfD,trim);
