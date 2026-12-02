@@ -1,20 +1,21 @@
 import * as THREE from "three";
 
 export function createCarpark(scene: THREE.Scene) {
+  const layout = new THREE.Group();
   const concrete = new THREE.MeshStandardMaterial({ color: 0x777b78, roughness: 0.92 });
   const marking = new THREE.MeshStandardMaterial({ color: 0xf4f2e8, roughness: 0.8 });
   const drive = new THREE.MeshStandardMaterial({ color: 0x252a27, roughness: 0.96 });
   const wheelStopMaterial = new THREE.MeshStandardMaterial({ color: 0xbbbdb5, roughness: 0.9 });
 
-  const centreX = -28;
-  const centreZ = 55;
+  const centreX = -76;
+  const centreZ = -54;
   const bayWidth = 3;
   const bayDepth = 8;
   const bayCountPerRow = 15;
   const slab = new THREE.Mesh(new THREE.BoxGeometry(48, 0.16, 25), concrete);
   slab.position.set(centreX, 0.08, centreZ);
   slab.receiveShadow = true;
-  scene.add(slab);
+  layout.add(slab);
 
   // Two parking banks: 15 marked spaces each, separated by one access aisle.
   for (const rowZ of [centreZ - 8.5, centreZ + 8.5]) {
@@ -25,7 +26,7 @@ export function createCarpark(scene: THREE.Scene) {
         marking
       );
       line.position.set(firstBayX + divider * bayWidth, 0.18, rowZ);
-      scene.add(line);
+      layout.add(line);
     }
 
     const endLine = new THREE.Mesh(
@@ -33,7 +34,7 @@ export function createCarpark(scene: THREE.Scene) {
       marking
     );
     endLine.position.set(centreX, 0.18, rowZ - bayDepth / 2);
-    scene.add(endLine);
+    layout.add(endLine);
 
     // Low wheel stops sit at the aisle-facing end of each bay.
     const stopZ = rowZ < centreZ ? rowZ + bayDepth / 2 - 0.35 : rowZ - bayDepth / 2 + 0.35;
@@ -44,13 +45,17 @@ export function createCarpark(scene: THREE.Scene) {
       );
       stop.position.set(firstBayX + bayWidth * bay + bayWidth / 2, 0.27, stopZ);
       stop.castShadow = true;
-      scene.add(stop);
+      layout.add(stop);
     }
   }
 
   const aisle = new THREE.Mesh(new THREE.BoxGeometry(45, 0.035, 6), drive);
   aisle.position.set(centreX, 0.18, centreZ);
-  scene.add(aisle);
+  layout.add(aisle);
+
+  layout.rotation.y = Math.PI / 2;
+  layout.position.set(-76, 0, -54);
+  scene.add(layout);
 
   const markedBays = bayCountPerRow * 2;
   if (markedBays !== 30) {
