@@ -89,6 +89,15 @@ BEGIN
     RAISE EXCEPTION 'Non-member unexpectedly read Classic newsroom';
   EXCEPTION WHEN SQLSTATE '42501' THEN NULL;
   END;
+
+  BEGIN
+    PERFORM * FROM public.dfm_drl_draft_list_news(
+      '00000000-0000-4000-8000-000000000101',
+      '20000000-0000-4000-8000-000000000102',25
+    );
+    RAISE EXCEPTION 'Non-member unexpectedly read Draft newsroom';
+  EXCEPTION WHEN SQLSTATE '42501' THEN NULL;
+  END;
 END;
 $mode_isolation$;
 
