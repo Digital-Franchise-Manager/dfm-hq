@@ -9,9 +9,21 @@ export function attachPrecinctEditor(renderer:THREE.WebGLRenderer,camera:THREE.P
  const owner=(o:THREE.Object3D):Editable|null=>{for(let n:THREE.Object3D|null=o;n;n=n.parent){const f=items.find(x=>x.object===n);if(f)return f;}return null;};
  const choose=(f:Editable|null)=>{selected=f;items.forEach(i=>i.object.traverse(o=>{const m=o as THREE.Mesh;if(m.isMesh&&m.material)(Array.isArray(m.material)?m.material:[m.material]).forEach(mat=>{if(mat instanceof THREE.MeshStandardMaterial){mat.emissive.set(i===f?0x243b00:0);mat.emissiveIntensity=i===f?.4:0;}});}));status(f?"SELECTED: "+f.label:"TAP A FACILITY TO SELECT");};
  const down=(e:PointerEvent)=>{if(!enabled||(e.pointerType==="mouse"&&e.button!==0))return;cast(e);const hits=ray.intersectObjects(items.map(i=>i.object),true),f=hits.length?owner(hits[0].object):null;choose(f);if(f&&ray.ray.intersectPlane(plane,hit)){offset.set(f.object.position.x-hit.x,0,f.object.position.z-hit.z);dragging=true;el.setPointerCapture(e.pointerId);e.preventDefault();}};
+ // The complete playing surface includes both in-goals: 112m x 68m,
+ // centred at world origin. Keep facilities outside it, with a 1m buffer.
+ const overlapsPlayingField=(item:Editable)=>{
+  item.object.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(item.object);
+  const fieldMinX=-57,fieldMaxX=57,fieldMinZ=-35,fieldMaxZ=35;
+  return bounds.min.x<fieldMaxX&&bounds.max.x>fieldMinX&&bounds.min.z<fieldMaxZ&&bounds.max.z>fieldMinZ;
+ };
  const move=(e:PointerEvent)=>{if(!enabled||!dragging||!selected)return;cast(e);if(ray.ray.intersectPlane(plane,hit)){const gridSize=0.5;
+ const previousX=selected.object.position.x,previousZ=selected.object.position.z;
  selected.object.position.x=THREE.MathUtils.clamp(Math.round((hit.x+offset.x)/gridSize)*gridSize,-130,130);
- selected.object.position.z=THREE.MathUtils.clamp(Math.round((hit.z+offset.z)/gridSize)*gridSize,-110,110);}};
+ selected.object.position.z=THREE.MathUtils.clamp(Math.round((hit.z+offset.z)/gridSize)*gridSize,-110,110);
+ if(overlapsPlayingField(selected)){selected.object.position.x=previousX;selected.object.position.z=previousZ;status("RESTRICTED AREA · BUILDINGS CANNOT OVERLAP THE PLAYING FIELD");}
+ else status("PLACEMENT VALID · 0.5M SNAP");
+ }}
  const up=()=>dragging=false,rotate=(d:number)=>{if(enabled&&selected)selected.object.rotation.y+=THREE.MathUtils.degToRad(d);};
  const save=()=>{const d:Record<string,Saved>={};items.forEach(i=>d[i.id]={x:i.object.position.x,z:i.object.position.z,r:i.object.rotation.y});try{localStorage.setItem(KEY,JSON.stringify(d));status("LAYOUT SAVED ON THIS DEVICE");}catch{status("SAVE FAILED");}};
  const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||"{}") as Record<string,Saved>;items.forEach(i=>{const t=d[i.id];if(t&&Number.isFinite(t.x)&&Number.isFinite(t.z)&&Number.isFinite(t.r)){i.object.position.set(t.x,0,t.z);i.object.rotation.y=t.r;}});status("SAVED LAYOUT RESTORED");}catch{status("NO VALID SAVED LAYOUT");}};
