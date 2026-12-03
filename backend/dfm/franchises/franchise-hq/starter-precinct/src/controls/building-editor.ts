@@ -26,5 +26,5 @@ export function attachBuildingEditor(scene:THREE.Scene,renderer:THREE.WebGLRende
  document.querySelector<HTMLButtonElement>("#bulldoze-mode")?.addEventListener("click",()=>setMode("bulldoze"));
  document.querySelector<HTMLButtonElement>("#cancel-selection")?.addEventListener("click",()=>{setSelection(null);document.querySelectorAll(".catalogue-item").forEach(x=>x.classList.remove("active"));status("PLACEMENT SELECTION CLEARED");});
  document.querySelector<HTMLButtonElement>("#rotate-object")?.addEventListener("click",()=>{if(preview)preview.rotation.y+=Math.PI/2;});
- return {setMode,setSelection,isActive:()=>true,dispose(){canvas.removeEventListener("pointerdown",down);canvas.removeEventListener("pointermove",move);canvas.removeEventListener("pointerup",up);canvas.removeEventListener("pointercancel",up);clearPreview();placed.forEach(p=>scene.remove(p.object));}};
+ return {setMode,setSelection,isActive:()=>mode==="bulldoze"||selected!==null,dispose(){canvas.removeEventListener("pointerdown",down);canvas.removeEventListener("pointermove",move);canvas.removeEventListener("pointerup",up);canvas.removeEventListener("pointercancel",up);clearPreview();placed.forEach(p=>scene.remove(p.object));}};
 }
