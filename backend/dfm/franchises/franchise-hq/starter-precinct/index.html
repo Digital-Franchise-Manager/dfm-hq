@@ -1,46 +1,13 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-<meta name="theme-color" content="#080a08"/>
-<meta name="description" content="Digital Franchise Manager — rugby league field inspection."/>
-<title>DFM | Playing Field</title>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/><meta name="theme-color" content="#080a08"/><meta name="description" content="Digital Franchise Manager — franchise ground builder."/><title>DFM | Franchise Ground Builder</title>
 <style>
-:root{font-family:Inter,system-ui,sans-serif;color:#f3f4ed;background:#080a08;font-synthesis:none}
-*{box-sizing:border-box}body{margin:0}.page{min-height:100dvh;padding:0 clamp(12px,3vw,42px) 20px}
-header{min-height:66px;display:flex;align-items:center;gap:18px;border-bottom:1px solid #ffffff22}
-a{color:#c7ff00;text-decoration:none;font-size:11px;font-weight:900;letter-spacing:.1em}
-header div{display:grid;gap:4px;flex:1}header small,.status{color:#858b7e;font-size:9px;letter-spacing:.16em;font-weight:800}
-header strong{font-size:13px;letter-spacing:.1em}.status{white-space:nowrap}
-.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:28px 0 20px}
-.kicker{color:#c7ff00;font-size:9px;font-weight:900;letter-spacing:.18em}
-h1{margin:9px 0 0;font-family:Impact,sans-serif;font-size:clamp(34px,5vw,58px);line-height:.9}
-h1 em{color:#c7ff00;font-style:normal}.intro p{max-width:440px;color:#a4a99c;font-size:12px;line-height:1.6}
-.workspace{border:1px solid #ffffff22;background:#0e110e}
-.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #ffffff19}
-.toolbar strong{font-size:10px;letter-spacing:.1em}
-.camera-tools{display:flex;flex-wrap:wrap;gap:6px;padding:9px 12px;background:#111610;border-bottom:1px solid #ffffff19}
-button{cursor:pointer;min-height:34px;padding:0 12px;border:1px solid #ffffff44;background:#ffffff09;color:#e5e9df;font-size:9px;font-weight:900;letter-spacing:.1em}
-.camera-tools .reset{margin-left:auto;border-color:#c7ff0088;color:#c7ff00;background:#c7ff0012}
-.canvas-wrap{height:min(68vw,720px);min-height:380px;position:relative;background:#9aa79a}
-#scene{position:absolute;inset:0;touch-action:none}#scene canvas{width:100%;height:100%;display:block}
-.tag{position:absolute;bottom:12px;left:14px;padding:7px 9px;background:#080a08c2;font-size:8px;pointer-events:none}
-footer{display:flex;justify-content:space-between;gap:12px;padding:15px 0;color:#737a6e;font-size:8px;font-weight:800;letter-spacing:.12em}
-@media(max-width:700px){.intro{display:block;padding:22px 0 15px}.intro p{margin-top:14px}.toolbar{align-items:flex-start}.canvas-wrap{height:80vw;min-height:340px}footer{flex-wrap:wrap;font-size:7px}}
-</style>
-</head>
-<body>
-<main class="page">
-<header><a href="/">← DFM HQ</a><div><small>DFM / FRANCHISE DEVELOPMENT</small><strong>PLAYING FIELD <span style="color:#c7ff00">001</span></strong></div><span class="status">FIELD ONLY</span></header>
-<section class="intro"><div><span class="kicker">PRECINCT RESET / FIELD INSPECTION</span><h1>THE FIELD.<br><em>NOTHING ELSE.</em></h1></div><p>All precinct facilities, roads, parking, fences, scenery and visible lighting structures have been removed from this preview. Only the rugby league playing field remains.</p></section>
-<section class="workspace">
-<div class="toolbar"><strong>RUGBY LEAGUE PLAYING SURFACE / ISOLATED VIEW</strong></div>
-<div class="camera-tools" aria-label="Camera views"><button id="camera-3d">3D VIEW</button><button id="camera-top">TOP</button><button id="camera-front">FRONT</button><button id="camera-side">SIDE</button><button id="camera-reset" class="reset">RE-CENTRE</button></div>
-<div class="canvas-wrap"><div id="scene"></div><div class="tag">PLAYING FIELD ONLY · DIMENSIONS 100M × 68M + IN-GOALS</div></div>
-</section>
-<footer><span>DIGITAL FRANCHISE MANAGER</span><span>FIELD INSPECTION / 001</span></footer>
-</main>
-<script type="module" src="./src/main.ts"></script>
-</body>
-</html>
+:root{font-family:Inter,system-ui,sans-serif;color:#f3f4ed;background:#080a08;font-synthesis:none}*{box-sizing:border-box}body{margin:0}.page{min-height:100dvh;padding:0 clamp(10px,2vw,28px) 18px}header{min-height:62px;display:flex;align-items:center;gap:18px;border-bottom:1px solid #ffffff22}a{color:#c7ff00;text-decoration:none;font-size:11px;font-weight:900;letter-spacing:.1em}header div{display:grid;gap:4px;flex:1}header small,.status{color:#858b7e;font-size:9px;letter-spacing:.16em;font-weight:800}header strong{font-size:13px;letter-spacing:.1em}.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:22px 0 16px}.kicker{color:#c7ff00;font-size:9px;font-weight:900;letter-spacing:.18em}h1{margin:8px 0 0;font-family:Impact,sans-serif;font-size:clamp(30px,4vw,48px);line-height:.9}h1 em{color:#c7ff00;font-style:normal}.intro p{max-width:430px;color:#a4a99c;font-size:12px;line-height:1.6}.workspace{border:1px solid #ffffff22;background:#0e110e}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #ffffff19}.toolbar strong{font-size:10px;letter-spacing:.1em}.editor-modes,.camera-tools{display:flex;flex-wrap:wrap;gap:6px;padding:9px 12px;background:#111610;border-bottom:1px solid #ffffff19}button,select{cursor:pointer;min-height:36px;padding:0 10px;border:1px solid #ffffff40;background:#ffffff09;color:#e5e9df;font-size:9px;font-weight:900;letter-spacing:.06em;border-radius:3px}button:focus-visible,select:focus-visible{outline:2px solid #c7ff00;outline-offset:2px}.mode-build{border-color:#a5d64b;color:#c7ff00}.mode-bulldoze{border-color:#d45a55;color:#ff8a82}.camera-tools{background:#0b0e0b}.camera-tools .reset{margin-left:auto;border-color:#c7ff0088;color:#c7ff00}.builder-layout{display:grid;grid-template-columns:minmax(210px,270px) 1fr;min-height:520px}.catalogue{padding:12px;background:#101510;border-right:1px solid #ffffff1c;max-height:780px;overflow:auto}.catalogue h2{font-size:10px;letter-spacing:.14em;color:#c7ff00;margin:2px 0 12px}.catalogue-section{margin:0 0 15px}.catalogue-section h3{font-size:9px;letter-spacing:.12em;color:#aab49e;margin:0 0 7px;text-transform:uppercase}.catalogue-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}.catalogue-item{min-height:43px;text-align:left;white-space:normal;line-height:1.25;font-size:9px;padding:7px;border-color:#ffffff22}.catalogue-item.active{border-color:#c7ff00;background:#c7ff0015;color:#d9ff8b}.design-controls{display:grid;gap:7px;padding:10px 0;border-top:1px solid #ffffff20}.design-controls label{display:grid;gap:4px;font-size:8px;font-weight:900;letter-spacing:.1em;color:#9da795}.design-controls select{width:100%;font-size:9px}.scene-panel{min-width:0}.canvas-wrap{height:min(58vw,720px);min-height:430px;position:relative;background:#9aa79a}#scene{position:absolute;inset:0;touch-action:none}#scene canvas{width:100%;height:100%;display:block}.tag{position:absolute;bottom:12px;left:14px;padding:7px 9px;background:#080a08c2;font-size:8px;pointer-events:none}.build-status{padding:10px 13px;background:#080a08;color:#c7ff00;font-size:9px;font-weight:900;letter-spacing:.1em;min-height:34px}.hint{padding:10px 13px;color:#9ca394;font-size:9px;line-height:1.5;border-top:1px solid #ffffff18}footer{display:flex;justify-content:space-between;gap:12px;padding:14px 0;color:#737a6e;font-size:8px;font-weight:800;letter-spacing:.12em}@media(max-width:760px){.intro{display:block;padding:18px 0 12px}.intro p{margin-top:12px}.builder-layout{grid-template-columns:1fr}.catalogue{max-height:none;border-right:0;border-bottom:1px solid #ffffff1c;order:2}.scene-panel{order:1}.canvas-wrap{height:72vw;min-height:340px}.catalogue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{align-items:flex-start}footer{flex-wrap:wrap}}
+</style></head><body><main class="page">
+<header><a href="/">← DFM HQ</a><div><small>DFM / FRANCHISE DEVELOPMENT</small><strong>FRANCHISE GROUND BUILDER <span style="color:#c7ff00">001</span></strong></div><span class="status">BUILD EDITOR</span></header>
+<section class="intro"><div><span class="kicker">FRANCHISE DEVELOPMENT / CONSTRUCTION</span><h1>BUILD YOUR<br><em>HOME GROUND.</em></h1></div><p>Select a catalogue item, choose a regional and progression-level design, then drag it onto the site. Build and Bulldoze are separate operating modes.</p></section>
+<section class="workspace"><div class="toolbar"><strong>GROUND EDITOR / OBJECT PLACEMENT</strong><span class="status">TOUCH ENABLED</span></div>
+<div class="editor-modes"><button id="build-mode" class="mode-build" type="button">BUILD MODE</button><button id="bulldoze-mode" class="mode-bulldoze" type="button">BULLDOZE MODE</button><button id="cancel-selection" type="button">CANCEL SELECTION</button><button id="rotate-object" type="button">ROTATE 90°</button></div>
+<div class="camera-tools" aria-label="Camera views"><button id="camera-3d" type="button">3D VIEW</button><button id="camera-top" type="button">TOP</button><button id="camera-front" type="button">FRONT</button><button id="camera-side" type="button">SIDE</button><button id="camera-reset" class="reset" type="button">RE-CENTRE</button></div>
+<div class="builder-layout"><aside class="catalogue"><h2>BUILD CATALOGUE</h2><div id="catalogue"></div><div class="design-controls"><label>REGION<select id="region"></select></label><label>REGIONAL DESIGN VARIANT<select id="region-variant"></select></label><label>FRANCHISE LEVEL<select id="level"></select></label><label>LEVEL DESIGN VARIANT<select id="level-variant"></select></label></div><p class="hint">Each item has three independent regional designs and three independent level designs. Choose one from each set to configure the placed asset.</p></aside>
+<div class="scene-panel"><div class="canvas-wrap"><div id="scene"></div><div class="tag">RUGBY LEAGUE FIELD · 100M × 68M + IN-GOALS</div></div><div id="build-status" class="build-status" role="status" aria-live="polite">BUILD MODE · SELECT AN ITEM FROM THE CATALOGUE</div><div class="hint">Tap an item, then drag across the 3D ground view to position it. Objects cannot overlap the playing field or another placed building. Bulldoze Mode asks for confirmation before demolition.</div></div></div></section>
+<footer><span>DIGITAL FRANCHISE MANAGER</span><span>FRANCHISE DEVELOPMENT / 001</span></footer></main><script type="module" src="./src/main.ts"></script></body></html>
