@@ -42,7 +42,6 @@ const regionalFactors: Record<Region,{general:number;specialist:number;construct
 const assetNames = ["Playing fields & stadium","Clubhouse & canteen","Training & academy","Gym & high performance","Medical & recovery","Hospitality / Leagues Club","Hotel & accommodation","Merchandise store","Carpark","Transport fleet","Administration / Franchise HQ","Residential apartments"];
 const carparkFactors: Record<CarparkMethod,number> = { "Surface":0.72,"Above-ground multi-storey":1.12,"Underground":1.85 };
 const money = (n:number) => new Intl.NumberFormat("en-AU",{style:"currency",currency:"AUD",maximumFractionDigits:0}).format(n);
-const pct = (n:number) => `${Math.round(n*100)}%`;
 
 export default function FranchiseDevelopment({ onBack }: { onBack: () => void }) {
   const [section,setSection] = useState("Executive");
@@ -56,7 +55,6 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
   const [baseConstruction,setBaseConstruction] = useState(1800000);
   const [baseSalary,setBaseSalary] = useState(85000);
   const [staffType,setStaffType] = useState<"General"|"Specialist">("General");
-  const [showBrief,setShowBrief] = useState(false);
   const clubIndex = clubRanks.indexOf(clubRank);
   const maxRank = maxAssetRankByClub[clubIndex];
   const unlockedStaff = staffUnlockByClub[clubIndex];
