@@ -21,7 +21,7 @@ Every comparison record should identify the sample/material, measurement instrum
 
 CIEDE2000 is the primary colour-difference calculation for paired CIELAB measurements. It applies corrections for lightness, chroma and hue non-uniformity and includes a chroma–hue interaction term.
 
-The implemented function accepts two CIELAB samples and returns ΔE00. The component function also exposes the intermediate differences, weighting functions and rotation term for engineering inspection. Parametric factors default to (k_L=k_C=k_H=1), the general reference condition.
+The implemented function accepts two CIELAB samples and returns ΔE00. The component function also exposes the intermediate differences, weighting functions and rotation term for engineering inspection. Parametric factors default to `kL = kC = kH = 1`, the general reference condition.
 
 ### 2.1 Blue-region rotation interaction
 
@@ -39,9 +39,9 @@ R_C=2sqrt{rac{\bar C'^7}{\bar C'^7+25^7}}
 Delta\theta=30\exp\left[-\left(\frac{\bar h'-275^\circ}{25}\right)^2\right]
 ]
 
-In the full ΔE00 equation, (R_T) multiplies the normalized chroma and hue differences inside the square-root expression. It adjusts the local chroma–hue interaction in the blue region, centred near a mean hue angle of 275°. The sign and geometric description of the resulting contour tilt depend on the plotting-axis and sign convention; implementation and QA should verify the numerical term rather than rely on a verbal clockwise/counter-clockwise label.
+In the full ΔE00 equation, `RT` multiplies the normalized chroma and hue differences inside the square-root expression. It adjusts the local chroma–hue interaction in the blue region, centred near a mean hue angle of 275°. The sign and geometric description of the resulting contour tilt depend on the plotting-axis and sign convention; implementation and QA should verify the numerical term rather than rely on a verbal clockwise/counter-clockwise label.
 
-When (R_T) is approximately zero, CIEDE2000 does **not** become CIE94. The remaining CIEDE2000 corrections and weighting functions still apply.
+When `RT` is approximately zero, CIEDE2000 does **not** become CIE94. The remaining CIEDE2000 corrections and weighting functions still apply.
 
 ### 2.2 Reference and provenance
 
@@ -79,8 +79,8 @@ For each asset, retain the intended sRGB/linear rendering values as implementati
 1. Define the target material and the reference sample.
 2. Record measurement conditions: illuminant, observer, instrument/capture calibration and sample geometry.
 3. Convert calibrated sRGB samples to CIELAB with the provided D65/2° helper only when the source data genuinely represents sRGB under that reference condition. Prefer instrument-reported Lab for physical samples.
-4. Calculate ΔE00 with (k_L=k_C=k_H=1), unless a documented application-specific condition justifies other factors.
-5. Inspect the returned (R_T) and the lightness/chroma/hue components when diagnosing blue-region or chroma–hue differences.
+4. Calculate ΔE00 with `kL = kC = kH = 1`, unless a documented application-specific condition justifies other factors.
+5. Inspect the returned `RT` and the lightness/chroma/hue components when diagnosing blue-region or chroma–hue differences.
 6. Separately assess perceptual appearance using CAM02-UCS where appropriate.
 7. Assess the actual lighting system with TM-30 evidence and, for material changes under different lights, spectral reflectance/SPD data.
 8. Capture the same asset under controlled daylight, shade and night-floodlight scenes for visual review. Treat screenshots as rendering QA, not as spectrophotometric measurements.
@@ -90,8 +90,8 @@ For each asset, retain the intended sRGB/linear rendering values as implementati
 
 The CIEDE2000 implementation should be checked against published reference pairs (for example, the Sharma, Wu and Dalal supplemental test data) before it is used to make acceptance decisions. A commonly cited pair is:
 
-- Sample 1: (L^*=50, a^*=2.6772, b^*=-79.7751)
-- Sample 2: (L^*=50, a^*=0, b^*=-82.7485)
+- Sample 1: `L*=50, a*=2.6772, b*=-79.7751`
+- Sample 2: `L*=50, a*=0, b*=-82.7485`
 - Expected ΔE00: approximately **2.0425**
 
 This vector is a regression check, not a colour-tolerance threshold. Further published test pairs, especially hue-wrap, zero-chroma and blue-region cases, should be included in automated tests when a test runner is introduced.
