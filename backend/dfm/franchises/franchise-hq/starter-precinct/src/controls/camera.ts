@@ -4,9 +4,9 @@ export type CameraView = "3d" | "top" | "front" | "side";
 export type CameraControls = { setView:(view:CameraView)=>void; recenter:()=>void; dispose:()=>void };
 
 export function attachCameraControls(renderer:THREE.WebGLRenderer,camera:THREE.PerspectiveCamera,isEditing:()=>boolean=()=>false):CameraControls {
-  const defaultTarget=new THREE.Vector3(-30,0,35);
+  const defaultTarget=new THREE.Vector3(0,0,0);
   const target=defaultTarget.clone();
-  let radius=158,azimuth=0,elevation=0.92;
+  let radius=132,azimuth=0,elevation=0.92;
   const clamp=(value:number,min:number,max:number)=>Math.max(min,Math.min(max,value));
   const update=()=>{
     camera.position.set(target.x+radius*Math.sin(azimuth)*Math.cos(elevation),target.y+radius*Math.sin(elevation),target.z+radius*Math.cos(azimuth)*Math.cos(elevation));
@@ -19,7 +19,7 @@ export function attachCameraControls(renderer:THREE.WebGLRenderer,camera:THREE.P
     else{azimuth=0;elevation=0.88;}
     update();
   };
-  const recenter=()=>{target.copy(defaultTarget);radius=158;setView("3d");};
+  const recenter=()=>{target.copy(defaultTarget);radius=132;setView("3d");};
   update();
   const element=renderer.domElement;element.style.touchAction="none";
   const pointers=new Map<number,{x:number;y:number}>();
@@ -39,7 +39,7 @@ export function attachCameraControls(renderer:THREE.WebGLRenderer,camera:THREE.P
     e.preventDefault();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pointers.size>=2){
       const d=distance(),m=midpoint();
-      if(pinchDistance>0&&d>0)radius=clamp(pinchRadius*pinchDistance/d,48,265);
+      if(pinchDistance>0&&d>0)radius=clamp(pinchRadius*pinchDistance/d,42,220);
       const dx=m.x-lastMidX,dy=m.y-lastMidY;
       const panScale=radius*0.0018;
       const right=new THREE.Vector3(Math.cos(azimuth),0,-Math.sin(azimuth));
@@ -58,7 +58,7 @@ export function attachCameraControls(renderer:THREE.WebGLRenderer,camera:THREE.P
     if(pointers.size===2){pinchDistance=distance();pinchRadius=radius;const m=midpoint();lastMidX=m.x;lastMidY=m.y;}
     else pinchDistance=0;
   };
-  const wheel=(e:WheelEvent)=>{if(isEditing())return;e.preventDefault();radius=clamp(radius+e.deltaY*0.1,48,265);update();};
+  const wheel=(e:WheelEvent)=>{if(isEditing())return;e.preventDefault();radius=clamp(radius+e.deltaY*0.1,42,220);update();};
   element.addEventListener("pointerdown",down);element.addEventListener("pointermove",move);element.addEventListener("pointerup",up);element.addEventListener("pointercancel",up);element.addEventListener("wheel",wheel,{passive:false});
   return {setView,recenter,dispose(){element.removeEventListener("pointerdown",down);element.removeEventListener("pointermove",move);element.removeEventListener("pointerup",up);element.removeEventListener("pointercancel",up);element.removeEventListener("wheel",wheel);element.style.touchAction="";}};
 }
