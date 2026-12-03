@@ -1,50 +1,46 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#080a08" />
-  <meta name="description" content="Digital Franchise Manager — grassroots franchise precinct builder." />
-  <title>DFM | Starter Precinct</title>
-  <style>
-    :root{font-family:Inter,system-ui,sans-serif;color:#f3f4ed;background:#080a08;font-synthesis:none}
-    *{box-sizing:border-box}body{margin:0}.page{min-height:100dvh;padding:0 clamp(14px,4vw,54px) 24px}
-    header{min-height:70px;display:flex;align-items:center;gap:18px;border-bottom:1px solid #ffffff22}
-    a{color:#c7ff00;text-decoration:none;font-size:11px;font-weight:900;letter-spacing:.1em}
-    header div{display:grid;gap:4px;flex:1}header small,.status{color:#858b7e;font-size:9px;letter-spacing:.16em;font-weight:800}
-    header strong{font-size:13px;letter-spacing:.1em}.status{white-space:nowrap}
-    .intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:34px 0 24px}
-    .kicker{color:#c7ff00;font-size:9px;font-weight:900;letter-spacing:.18em}
-    h1{margin:10px 0 0;font-family:Impact,sans-serif;font-size:clamp(38px,6vw,70px);line-height:.88}
-    h1 em{color:#c7ff00;font-style:normal}.intro p{max-width:520px;color:#a4a99c;font-size:12px;line-height:1.6}
-    .spec{max-width:360px;padding:14px 17px;border-left:2px solid #c7ff00;background:#c7ff000b}
-    .spec strong,.spec small{display:block}.spec strong{margin:8px 0;font-size:11px}.spec small{color:#9ba193;font-size:9px;line-height:1.5}
-    .workspace{border:1px solid #ffffff22;background:#0e110e}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 17px;border-bottom:1px solid #ffffff19}
-    .toolbar strong{font-size:10px;letter-spacing:.1em}.tools{display:flex;align-items:center;gap:12px}
-    button{cursor:pointer;min-height:36px;padding:0 13px;border:1px solid #c7ff0088;background:#c7ff0012;color:#c7ff00;font-size:9px;font-weight:900;letter-spacing:.1em}
-    .tools span{color:#81877b;font-size:8px}.camera-tools{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;background:#111610;border-bottom:1px solid #ffffff19}.clubhouse-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px;background:#0c100c;border-bottom:1px solid #ffffff19}.clubhouse-picker button{min-height:44px;text-align:left;padding:8px 12px;line-height:1.35;border-color:#ffffff2b;background:#ffffff08;color:#dfe5d8}.clubhouse-picker button strong{display:block;color:#c7ff00;font-size:10px}.clubhouse-picker button small{display:block;color:#8f9888;font-size:8px;font-weight:700;margin-top:3px}.clubhouse-picker button.active{border:1px solid #c7ff00;background:#c7ff0018;box-shadow:inset 0 0 0 1px #c7ff0030}.camera-tools button{min-height:32px;padding:0 11px;font-size:8px}.camera-tools .reset{margin-left:auto;border-color:#ffffff44;color:#e5e9df;background:#ffffff09}.editor-tools{display:none;flex-wrap:wrap;gap:7px;padding:10px 14px;background:#151b12;border-bottom:1px solid #c7ff0033}.editor-tools.visible{display:flex}.editor-tools button{min-height:34px}.editor-tools #editor-status{flex-basis:100%;color:#c7ff00;font-size:9px;letter-spacing:.1em;font-weight:800}.canvas-wrap{height:min(60vw,590px);min-height:340px;position:relative;background:linear-gradient(145deg,#aab5a5,#71836e)}
-    #scene{position:absolute;inset:0;touch-action:none}#scene canvas{width:100%;height:100%;display:block}
-    .tag{position:absolute;bottom:12px;left:14px;padding:7px 9px;background:#080a08c2;font-size:8px;pointer-events:none}
-    .bottom{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #ffffff19}
-    nav{display:grid;grid-template-columns:1fr 1fr;border-right:1px solid #ffffff19}
-    nav button{display:flex;align-items:center;justify-content:space-between;text-align:left;border:0;border-bottom:1px solid #ffffff12;background:transparent;color:#b9beb2;letter-spacing:0;font-size:10px}
-    nav button.active{background:#c7ff0014;color:#c7ff00}nav button span{color:#7c8376;font-size:8px}
-    article{padding:19px 22px}article small{color:#7e8677;font-size:8px;letter-spacing:.1em}
-    article h2{font-size:20px;margin:8px 0}article p{color:#a5aa9e;font-size:11px;line-height:1.55}
-    footer{display:flex;justify-content:space-between;gap:12px;padding:17px 0;color:#737a6e;font-size:8px;font-weight:800;letter-spacing:.12em}
-    @media(max-width:700px){.clubhouse-picker{grid-template-columns:1fr}.clubhouse-picker button{min-height:42px}.intro{display:block;padding:26px 0 19px}.spec{margin-top:20px;max-width:none}.toolbar{align-items:flex-start;flex-direction:column}.tools{width:100%;justify-content:space-between}.canvas-wrap{height:72vw;min-height:320px}.bottom{grid-template-columns:1fr}nav{border-right:0;border-bottom:1px solid #ffffff19}nav button{min-height:43px;padding:0 9px;font-size:9px}footer{flex-wrap:wrap;font-size:7px}}
-  </style>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#080a08"/>
+<meta name="description" content="Digital Franchise Manager — rugby league field inspection."/>
+<title>DFM | Playing Field</title>
+<style>
+:root{font-family:Inter,system-ui,sans-serif;color:#f3f4ed;background:#080a08;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}.page{min-height:100dvh;padding:0 clamp(12px,3vw,42px) 20px}
+header{min-height:66px;display:flex;align-items:center;gap:18px;border-bottom:1px solid #ffffff22}
+a{color:#c7ff00;text-decoration:none;font-size:11px;font-weight:900;letter-spacing:.1em}
+header div{display:grid;gap:4px;flex:1}header small,.status{color:#858b7e;font-size:9px;letter-spacing:.16em;font-weight:800}
+header strong{font-size:13px;letter-spacing:.1em}.status{white-space:nowrap}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:28px 0 20px}
+.kicker{color:#c7ff00;font-size:9px;font-weight:900;letter-spacing:.18em}
+h1{margin:9px 0 0;font-family:Impact,sans-serif;font-size:clamp(34px,5vw,58px);line-height:.9}
+h1 em{color:#c7ff00;font-style:normal}.intro p{max-width:440px;color:#a4a99c;font-size:12px;line-height:1.6}
+.workspace{border:1px solid #ffffff22;background:#0e110e}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #ffffff19}
+.toolbar strong{font-size:10px;letter-spacing:.1em}
+.camera-tools{display:flex;flex-wrap:wrap;gap:6px;padding:9px 12px;background:#111610;border-bottom:1px solid #ffffff19}
+button{cursor:pointer;min-height:34px;padding:0 12px;border:1px solid #ffffff44;background:#ffffff09;color:#e5e9df;font-size:9px;font-weight:900;letter-spacing:.1em}
+.camera-tools .reset{margin-left:auto;border-color:#c7ff0088;color:#c7ff00;background:#c7ff0012}
+.canvas-wrap{height:min(68vw,720px);min-height:380px;position:relative;background:#9aa79a}
+#scene{position:absolute;inset:0;touch-action:none}#scene canvas{width:100%;height:100%;display:block}
+.tag{position:absolute;bottom:12px;left:14px;padding:7px 9px;background:#080a08c2;font-size:8px;pointer-events:none}
+footer{display:flex;justify-content:space-between;gap:12px;padding:15px 0;color:#737a6e;font-size:8px;font-weight:800;letter-spacing:.12em}
+@media(max-width:700px){.intro{display:block;padding:22px 0 15px}.intro p{margin-top:14px}.toolbar{align-items:flex-start}.canvas-wrap{height:80vw;min-height:340px}footer{flex-wrap:wrap;font-size:7px}}
+</style>
 </head>
 <body>
-  <main class="page">
-    <header><a href="/">← DFM HQ</a><div><small>DFM / FRANCHISE DEVELOPMENT</small><strong>GRASSROOTS PRECINCT <span style="color:#c7ff00">001</span></strong></div><span class="status">PROTOTYPE / 01</span></header>
-    <section class="intro"><div><span class="kicker">STARTER FACILITIES / BASE PACKAGE</span><h1>BUILD FROM<br><em>THE GROUND UP.</em></h1><p>Every franchise begins with the same grassroots facility package. Select a facility to inspect its role in the precinct.</p></div><div class="spec"><span class="kicker">STARTER PACKAGE</span><strong>01 FIELD / 01 CLUBHOUSE / 30 PARKING</strong><small>Four small-level floodlights · Home and away change rooms · Storage shed</small></div></section>
-    <section class="workspace"><div class="toolbar"><strong>INTERACTIVE SITE MODEL / GRASSROOTS CLUB</strong><div class="tools"><button id="day-night">NIGHT VIEW</button><button id="edit-mode">EDIT LAYOUT</button><span>1 FINGER ORBIT · 2 FINGERS PAN / PINCH ZOOM</span></div></div><div class="camera-tools" aria-label="Camera views"><button id="camera-3d">3D VIEW</button><button id="camera-top">TOP</button><button id="camera-front">FRONT</button><button id="camera-side">SIDE</button><button id="camera-reset" class="reset">RE-CENTRE</button></div><div class="clubhouse-picker" aria-label="Metro CBD clubhouse designs"><button type="button" data-clubhouse="CBD-01"><strong>CBD-01 / CIVIC</strong><small>Concrete · vertical fins</small></button><button type="button" data-clubhouse="CBD-02" class="active"><strong>CBD-02 / PAVILION</strong><small>Angled canopy · glazing</small></button><button type="button" data-clubhouse="CBD-03"><strong>CBD-03 / TERRACE</strong><small>Modular · rooftop deck</small></button></div>
-      <div class="editor-tools" id="editor-tools"><button id="rotate-left">ROTATE −15°</button><button id="rotate-right">ROTATE +15°</button><button id="rotate-180">FLIP 180°</button><button id="add-footpath">ADD FOOTPATH</button><button id="add-concrete">ADD CONCRETE</button><button id="stop-surface">CANCEL SURFACE</button><button id="save-layout">SAVE LAYOUT</button><button id="load-layout">LOAD SAVED</button><button id="reset-layout">RESET POSITIONS</button><button id="delete-selected" style="border-color:#ff655e;color:#ff817b;background:#ff655e18">DELETE SELECTED</button><button id="exit-edit">DONE</button><span id="editor-status">TAP A FACILITY TO SELECT</span></div><div class="canvas-wrap"><div id="scene"></div><div class="tag">SITE MODEL 001 · NOT TO SCALE</div></div>
-      <div class="bottom"><nav id="facility-list" aria-label="Starter facilities"></nav><article><span class="kicker" id="facility-number">FACILITY / 01</span><h2 id="facility-title">NRL playing field</h2><p id="facility-detail">One playing field. Exact competition dimensions remain configurable.</p><small>STARTER PACKAGE / INCLUDED AT FRANCHISE FOUNDATION</small></article></div>
-    </section>
-    <footer><span>DIGITAL FRANCHISE MANAGER</span><span>FACILITY DEVELOPMENT / CONCEPT 001</span><span>ALL FIGURES SUBJECT TO GAME RULES</span></footer>
-  </main>
-  <script type="module" src="./src/main.ts"></script>
+<main class="page">
+<header><a href="/">← DFM HQ</a><div><small>DFM / FRANCHISE DEVELOPMENT</small><strong>PLAYING FIELD <span style="color:#c7ff00">001</span></strong></div><span class="status">FIELD ONLY</span></header>
+<section class="intro"><div><span class="kicker">PRECINCT RESET / FIELD INSPECTION</span><h1>THE FIELD.<br><em>NOTHING ELSE.</em></h1></div><p>All precinct facilities, roads, parking, fences, scenery and visible lighting structures have been removed from this preview. Only the rugby league playing field remains.</p></section>
+<section class="workspace">
+<div class="toolbar"><strong>RUGBY LEAGUE PLAYING SURFACE / ISOLATED VIEW</strong></div>
+<div class="camera-tools" aria-label="Camera views"><button id="camera-3d">3D VIEW</button><button id="camera-top">TOP</button><button id="camera-front">FRONT</button><button id="camera-side">SIDE</button><button id="camera-reset" class="reset">RE-CENTRE</button></div>
+<div class="canvas-wrap"><div id="scene"></div><div class="tag">PLAYING FIELD ONLY · DIMENSIONS 100M × 68M + IN-GOALS</div></div>
+</section>
+<footer><span>DIGITAL FRANCHISE MANAGER</span><span>FIELD INSPECTION / 001</span></footer>
+</main>
+<script type="module" src="./src/main.ts"></script>
 </body>
 </html>
