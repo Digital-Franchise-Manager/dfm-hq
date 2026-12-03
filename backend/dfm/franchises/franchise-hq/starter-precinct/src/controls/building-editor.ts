@@ -12,7 +12,8 @@ export function attachBuildingEditor(scene:THREE.Scene,renderer:THREE.WebGLRende
  const previewTarget=new THREE.Vector3(75,0,0);
  const buildAnimations:{object:THREE.Group;elapsed:number;duration:number}[]=[];
  const placed:{item:BuildItem;object:THREE.Group}[]=[];
- const createSelectedObject=()=>selected?.id==="carpark"?createCarparkStructure({method:carparkMethod,levels:carparkLevels,capacity:carparkCapacity,region:region as CarparkRegion}):selected?createBuildObject(selected,region,level,rv,lv):null;\n const cast=(e:PointerEvent)=>{const b=canvas.getBoundingClientRect();pointer.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(pointer,camera);};
+ const createSelectedObject=()=>selected?.id==="carpark"?createCarparkStructure({method:carparkMethod,levels:carparkLevels,capacity:carparkCapacity,region:region as CarparkRegion}):selected?createBuildObject(selected,region,level,rv,lv):null;
+ const cast=(e:PointerEvent)=>{const b=canvas.getBoundingClientRect();pointer.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(pointer,camera);};
  const valid=(o:THREE.Object3D)=>{
   o.updateMatrixWorld(true);
   const b=new THREE.Box3().setFromObject(o);
@@ -40,7 +41,10 @@ export function attachBuildingEditor(scene:THREE.Scene,renderer:THREE.WebGLRende
  select("level",LEVELS,v=>{level=v as Level;options("level-variant",levelDesigns(level),n=>{lv=n;makePreview();});makePreview();});
  options("region-variant",regionDesigns(region),n=>{rv=n;makePreview();});options("level-variant",levelDesigns(level),n=>{lv=n;makePreview();});
  select("club-rank",CLUB_RANKS,v=>applyClubCeiling(CLUB_RANKS.indexOf(v as typeof CLUB_RANKS[number])));
- applyClubCeiling(0);\n select("carpark-method",CARPARK_METHODS,v=>{carparkMethod=v as CarparkMethod;makePreview();});\n select("carpark-levels",["1","2","3","4"],v=>{carparkLevels=Number(v) as 1|2|3|4;makePreview();});\n select("carpark-capacity",["60","120","240","480","720","960"],v=>{carparkCapacity=Number(v);makePreview();});
+ applyClubCeiling(0);
+ select("carpark-method",CARPARK_METHODS,v=>{carparkMethod=v as CarparkMethod;makePreview();});
+ select("carpark-levels",["1","2","3","4"],v=>{carparkLevels=Number(v) as 1|2|3|4;makePreview();});
+ select("carpark-capacity",["60","120","240","480","720","960"],v=>{carparkCapacity=Number(v);makePreview();});
  const update=(deltaSeconds:number)=>{if(preview){smoothMove(preview,previewTarget,deltaSeconds);smoothRotateY(preview,previewRotation,deltaSeconds);}for(let i=buildAnimations.length-1;i>=0;i--){const animation=buildAnimations[i];animation.elapsed=Math.min(animation.duration,animation.elapsed+Math.max(0,deltaSeconds));const progress=easeInOutCubic(animation.elapsed/animation.duration);animation.object.scale.setScalar(0.001+0.999*progress);if(animation.elapsed>=animation.duration)buildAnimations.splice(i,1);}};
  document.querySelector<HTMLButtonElement>("#build-mode")?.addEventListener("click",()=>setMode("build"));
  document.querySelector<HTMLButtonElement>("#bulldoze-mode")?.addEventListener("click",()=>setMode("bulldoze"));
