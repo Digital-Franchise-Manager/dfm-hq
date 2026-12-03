@@ -18,7 +18,7 @@ export function createTerrain(scene:THREE.Scene){
  // Charcoal car-park approach apron continues below the marked parking bays.
  addSlab(48,7,0,108,asphalt);
  // Enclosure follows the rotated field footprint: 68m wide x 112m long.
- const left=-39,right=39,rear=-78,front=78,gateHalf=6;
+ const left=-39,right=39,rear=-78,front=68,gateHalf=6;
  const post=(x:number,z:number)=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.2,1.25,.2),fence);p.position.set(x,.62,z);p.castShadow=true;scene.add(p);};
  for(let x=left;x<=right;x+=6){post(x,rear);if(Math.abs(x)>gateHalf)post(x,front);}
  for(const x of [left,right]){for(let z=rear+6;z<front;z+=6)post(x,z);const rail=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,front-rear),fence);rail.position.set(x,1.05,0);scene.add(rail);}
