@@ -28,13 +28,28 @@ export function createClubhouseComplex(group:THREE.Group){
  for(const [z1,z2] of [[-halfD,-15.2],[-12.8,-3.8],[3.8,12.8],[15.2,halfD]]){
   add(.55,H,z2-z1,halfW,H/2,(z1+z2)/2,outer);
  }
- // Canteen servery window: low sill, glazing and header.
+ // Canteen servery is a commercial roller-shutter serving hatch, not a glazed window.
+ // Solid sill and header define the opening; side guides and a rolled shutter barrel
+ // make the roller-door mechanism visible from the front elevation.
  add(.58,1.05,7.6,halfW,.525,0,outer);
  add(.58,.72,7.6,halfW,3.84,0,outer);
- add(.14,2.22,7.15,halfW+.31,2.18,0,trim,false);
- add(.09,1.88,6.82,halfW+.39,2.18,0,glass,false);
- add(.18,.16,7.5,halfW+.4,1.62,0,trim,false);
- add(.18,.16,7.5,halfW+.4,3.28,0,trim,false);
+ const shutterMetal=new THREE.MeshStandardMaterial({color:0x9da6a1,metalness:.72,roughness:.34});
+ const shutterDark=new THREE.MeshStandardMaterial({color:0x39433e,metalness:.48,roughness:.48});
+ // Side guide channels and bottom rail.
+ add(.18,2.15,.22,halfW+.36,2.18,-3.72,shutterDark,false);
+ add(.18,2.15,.22,halfW+.36,2.18,3.72,shutterDark,false);
+ add(.18,.16,7.55,halfW+.38,1.62,0,shutterDark,false);
+ // Shutter curtain is raised above the serving aperture, leaving the servery open.
+ // Horizontal slats and the rolled barrel are visible immediately above the opening.
+ for(let n=0;n<9;n++){
+  const slat=add(.075,.105,7.18,halfW+.43,2.95+n*.075,0,shutterMetal,false);
+  slat.position.x=halfW+.43;
+ }
+ const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,7.35,16),shutterDark);
+ barrel.rotation.x=Math.PI/2;barrel.position.set(halfW+.43,3.72,0);group.add(barrel);
+ // Counter ledge at the bottom of the open serving hatch.
+ add(.72,.16,7.65,halfW+.56,1.58,0,trim,false);
+ add(.78,.12,7.82,halfW+.58,1.48,0,accent,false);
  // Individual front doors for the home and away change rooms, left and right of the canteen window.
  for(const z of [-14,14]){
   add(.18,2.85,1.8,halfW+.31,1.425,z,trim,false);
