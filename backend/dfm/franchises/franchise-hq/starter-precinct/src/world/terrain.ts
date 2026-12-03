@@ -15,8 +15,6 @@ export function createTerrain(scene:THREE.Scene){
  addSlab(38,48,-78,27,concrete);
  addSlab(8,30,-56,40,concrete);
  addSlab(22,5,-43,5,concrete);
- // Access lane connects the 30-space car park to the southern gate.
- addSlab(10,34,0,91,concrete);
  // Charcoal car-park approach apron continues below the marked parking bays.
  addSlab(48,7,0,108,asphalt);
  // Enclosure follows the rotated field footprint: 68m wide x 112m long.
@@ -54,9 +52,16 @@ export function createTerrain(scene:THREE.Scene){
  }
  // Broad turning apron joins the public access road to the parking aisle.
  const turn=new THREE.Mesh(new THREE.BoxGeometry(22,.16,9),asphalt);turn.position.set(0,-.12,108);turn.receiveShadow=true;scene.add(turn);
- // Footpath from the car park to the clubhouse forecourt, with a clear paved connection.
- addSlab(5,37,-34,58,concrete,-.06);
- addSlab(18,4,-48,39,concrete,-.06);
+ // Pedestrian paving: a continuous forecourt walk and a marked footpath
+ // along the outside of the clubhouse frontage. The road and pedestrian
+ // surfaces remain visually distinct.
+ addSlab(5,30,-55,28,concrete,-.06);
+ addSlab(5,18,-51,50,concrete,-.06);
+ // Small paved apron links the path to the car-park pedestrian arrival.
+ addSlab(12,5,-30,82,concrete,-.06);
+ // Accessible crossing between the car-park apron and the main pedestrian walk.
+ const crossing=new THREE.Mesh(new THREE.BoxGeometry(4,.08,8),roadMark);
+ crossing.position.set(-24,.035,87);crossing.receiveShadow=true;scene.add(crossing);
  // Kerbed edges and planted beds soften the clubhouse forecourt.
  const planter=(x:number,z:number,w:number,d:number)=>{
   const bed=new THREE.Mesh(new THREE.BoxGeometry(w,.22,d),mulch);bed.position.set(x,-.18,z);scene.add(bed);
@@ -66,7 +71,7 @@ export function createTerrain(scene:THREE.Scene){
   }
  };
  planter(-105,8,13,3.5);planter(-105,45,13,3.5);planter(-78,54,24,3);
- planter(-49,40,3,17);planter(-34,77,4,12);planter(35,112,5,24);
+ planter(-59,15,3,12);planter(-59,39,3,12);planter(-35,82,4,10);planter(35,112,5,24);
  // Roadside trees and low shrubs frame the arrival without obstructing the field.
  for(const z of [116,132,148]){tree(-16,z,.85);tree(16,z,.85);}
  for(const z of [20,42,64]){tree(-112,z,.72);tree(-45,z,.68);}
