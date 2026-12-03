@@ -9,6 +9,13 @@ if(!host)throw new Error("Starter Precinct scene mount was not found.");
 try{
  const game=startGame(host);
  bindToolbar(game.setNight);
+ const clubhouseButtons=[...document.querySelectorAll<HTMLButtonElement>("[data-clubhouse]")];
+ clubhouseButtons.forEach(button=>button.addEventListener("click",()=>{
+  const variant=button.dataset.clubhouse as "CBD-01"|"CBD-02"|"CBD-03"|undefined;
+  if(!variant)return;
+  game.selectClubhouse(variant);
+  clubhouseButtons.forEach(item=>item.classList.toggle("active",item===button));
+ }));
  bindEditorToolbar(game.editor);
  bindCameraToolbar(game.cameraControls);
  initialiseFacilityPanel();
