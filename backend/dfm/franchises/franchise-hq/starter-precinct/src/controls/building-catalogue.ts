@@ -2,8 +2,8 @@ import * as THREE from "three";
 import {createRoundedBoxGeometry} from "../graphics/geometry/rounded-box";
 import {createWindowAssembly,createDoorAssembly} from "../graphics/geometry/architectural-details";
 
-export const REGIONS = ["Metro HQ", "Inner Urban", "Suburban", "Coastal", "Regional", "Rural", "Remote"] as const;
-export const LEVELS = ["Local Challengers", "District Challengers", "Regional Challengers", "State Challengers", "National Challengers", "International Challengers", "Elite Challengers"] as const;
+export const REGIONS = ["Metro CBD", "Inner Urban", "Suburban", "Coastal", "Regional", "Rural", "Remote"] as const;
+export const LEVELS = ["Local", "District", "Regional", "State", "National", "International", "Elite"] as const;
 export type Region = typeof REGIONS[number];
 export type Level = typeof LEVELS[number];
 export type BuildCategory = "Home Ground" | "Assets" | "Facilities";
@@ -32,7 +32,7 @@ export const BUILD_CATALOGUE: BuildItem[] = [
 
 export type DesignProfile = { variant: number; title: string; scale: number; roof: number; accent: number; detail: string };
 const REGION_DESIGNS: Record<Region, [string, string, string]> = {
-  "Metro HQ": ["Glass-and-steel urban", "Compact podium", "High-density contemporary"],
+  "Metro CBD": ["Glass-and-steel urban", "Compact podium", "High-density contemporary"],
   "Inner Urban": ["Heritage brick frontage", "Narrow urban footprint", "Adaptive-reuse industrial"],
   "Suburban": ["Contemporary suburban", "Brick-and-metal campus", "Community pavilion"],
   "Coastal": ["Salt-resistant coastal", "Lightweight pavilion", "Weatherboard coastal"],
@@ -41,13 +41,13 @@ const REGION_DESIGNS: Record<Region, [string, string, string]> = {
   "Remote": ["Remote modular", "Robust elevated", "Self-sufficient outback"]
 };
 const LEVEL_DESIGNS: Record<Level, [string, string, string]> = {
-  "Local Challengers": ["Grassroots basic", "Community standard", "Entry-level modular"],
-  "District Challengers": ["District standard", "Expanded community", "Improved club campus"],
-  "Regional Challengers": ["Regional performance", "Multi-use complex", "Professional regional"],
-  "State Challengers": ["State competition", "High-capacity facility", "Premium sporting"],
-  "National Challengers": ["National standard", "Major-event ready", "Broadcast-ready"],
-  "International Challengers": ["International performance", "Elite hospitality", "Global event venue"],
-  "Elite Challengers": ["Elite signature", "Flagship architecture", "World-class precinct"]
+  "Local": ["Grassroots basic", "Community standard", "Entry-level modular"],
+  "District": ["District standard", "Expanded community", "Improved club campus"],
+  "Regional": ["Regional performance", "Multi-use complex", "Professional regional"],
+  "State": ["State competition", "High-capacity facility", "Premium sporting"],
+  "National": ["National standard", "Major-event ready", "Broadcast-ready"],
+  "International": ["International performance", "Elite hospitality", "Global event venue"],
+  "Elite": ["Elite signature", "Flagship architecture", "World-class precinct"]
 };
 
 export function regionDesigns(region: Region): DesignProfile[] {

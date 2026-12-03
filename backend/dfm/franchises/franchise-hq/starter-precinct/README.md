@@ -27,11 +27,11 @@ The production output is written to `dist/`.
 - `src/game.ts` — scene composition, renderer lifecycle and game loop
 - `src/world/` — terrain, playing field and lighting
 - `src/facilities/rank/local-rlfc/` — grassroots club facilities
-- `src/controls/` — camera and facility selection
+- `src/controls/` — camera, facility selection, placement validation and carpark construction profiles
 - `src/interface/` — toolbar and facility information panel
 - `public/assets/` — static assets
 
-The field geometry is a visual prototype and is not an official dimensions specification. The car park validates that it creates exactly 30 marked bays. The game is independent of the existing React frontend and franchise API modules.
+The field geometry is a visual prototype and is not an official dimensions specification. The builder supports surface, above-ground multi-storey and underground carpark previews with configurable levels and capacity. Club development rank controls the maximum selectable asset rank. Placement checks protect the field, site boundary and vehicle/pedestrian access corridors. The game is independent of the existing React frontend and franchise API modules.
 
 
 ## Hosted preview
