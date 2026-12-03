@@ -8,7 +8,7 @@ export const CARPARK_METHODS: CarparkMethod[] = ["Surface","Above-ground multi-s
 export const CARPARK_LEVELS = [1,2,3,4] as const;
 export const CARPARK_METHOD_FACTORS: Record<CarparkMethod,number> = {"Surface":0.72,"Above-ground multi-storey":1.12,"Underground":1.85};
 export const CARPARK_SITE_NOTES: Record<CarparkRegion,string> = {
-  "Metro HQ":"Land scarcity can make underground construction necessary; excavation, rock, groundwater and constrained access require site investigation.",
+  "Metro CBD":"Land scarcity can make underground construction necessary; excavation, rock, groundwater and constrained access require site investigation.",
   "Inner Urban":"Compare underground construction with a compact above-ground structure; access and neighbouring properties may constrain both.",
   "Suburban":"Surface and above-ground multi-storey options are generally worth comparing where land is available.",
   "Coastal":"Assess corrosion exposure, groundwater, drainage and weather-resistant materials.",
@@ -20,7 +20,8 @@ export function estimateCarparkCosts(profile:CarparkProfile,baseCost:number,regi
  const capacityFactor=Math.max(.65,profile.capacity/120);
  const floorFactor=profile.method==="Surface"?1:1+Math.max(0,profile.levels-1)*.22;
  const groundFactor=profile.method==="Underground"?(profile.region==="Metro HQ"?1.22:1.12):1;
- const construction=baseCost*capacityFactor*CARPARK_METHOD_FACTORS[profile.method]*regionalConstruction*freight*floorFactor*groundFactor;
+ const rankFactor=1+["Local","District","Regional","State","National","International","Elite"].indexOf(profile.assetRank)*.16;
+ const construction=baseCost*capacityFactor*CARPARK_METHOD_FACTORS[profile.method]*regionalConstruction*freight*floorFactor*groundFactor*rankFactor;
  return {construction,annualMaintenance:construction*(profile.method==="Underground"?.045:.025)*maintenance,capacity:profile.capacity};
 }
 export function createCarparkStructure(profile:CarparkProfile):THREE.Group{
