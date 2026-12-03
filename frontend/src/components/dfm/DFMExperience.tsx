@@ -4,19 +4,10 @@ import FranchiseDevelopment from "./FranchiseDevelopment";
 import "./DFMExperience.css";
 
 type Page = "Newsroom" | "HQ Overview" | "Digital Rugby League" | "Franchise HQ" | "Competition" | "Coach's Box" | "Roster" | "Fixture" | "Standings" | "Marketplace" | "Classic Cup" | "Draft Premiership" | "Club Management" | "DRLW";
-type ClubSection = "Overview" | "Progression" | "Assets" | "Stadium & Grounds" | "Training & Academy" | "Hospitality" | "Accommodation" | "Administration" | "Transport" | "Medical & Recovery" | "Finances";
 const nav = [
   { label: "Newsroom" as Page, icon: "▤", group: "DFM HQ" },
   { label: "Franchise HQ" as Page, icon: "▣", group: "DFM HQ" },
   { label: "Digital Rugby League" as Page, icon: "◈", group: "DFM HQ" }
-];
-const clubNav: ClubSection[] = ["Overview", "Progression", "Assets", "Stadium & Grounds", "Training & Academy", "Hospitality", "Accommodation", "Administration", "Transport", "Medical & Recovery", "Finances"];
-const ranks = ["Community Franchise", "Regional Franchise", "Championship Franchise", "National Franchise", "Premier Franchise"];
-const assets = [
-  { title: "Hospitality", start: "Local Pub", end: "Leagues Club", levels: 5, text: "Develop club hospitality and commercial operations." },
-  { title: "Training & Academy", start: "Empty Training Field", end: "Academy of Excellence", levels: 5, text: "Build from basic training grounds to elite player development." },
-  { title: "Accommodation", start: "Local 1-Star Motel", end: "Luxury 5-Star Hotel", levels: 5, text: "Develop accommodation and hospitality capacity." },
-  { title: "Administration", start: "Clubhouse", end: "Franchise HQ Office Building", levels: 5, text: "Grow club administration into a professional headquarters." }
 ];
 function Status({ children }: { children: string }) { return <span className="dfme-status">{children}</span>; }
 function Heading({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
