@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import "./FranchiseDevelopment.css";
 
-import { CLUB_RANKS, ASSET_RANKS, STAFF_LEVELS, REGIONS, REGIONAL_COSTS, CARPARK_METHODS, MAX_ASSET_RANK_INDEX_BY_CLUB, STAFF_UNLOCK_INDEX_BY_CLUB, calculateCarparkCosts, calculateEmploymentCost, type ClubRank, type AssetRank, type Region, type CarparkMethod } from "../../dfm/franchise-hq/development-model";
+import { CLUB_RANKS, ASSET_RANKS, STAFF_LEVELS, REGIONS, REGIONAL_COSTS, CARPARK_METHODS, MAX_ASSET_RANK_INDEX_BY_CLUB, STAFF_UNLOCK_INDEX_BY_CLUB, calculateCarparkCosts, calculateEmploymentCost, calculateWorkforceCommercialImpact, type ClubRank, type AssetRank, type Region, type CarparkMethod } from "../../dfm/franchise-hq/development-model";
 const advisors = [
   ["Franchise Owner","Final authority; approves major spending, recruitment, construction, asset purchases and strategic decisions."],
   ["Administration","Coordinates reports, records, notifications, deadlines, objectives and weekly management briefings."],
@@ -35,12 +35,18 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
   const baseConstruction = 1800000;
   const [baseSalary,setBaseSalary] = useState(85000);
   const [staffType,setStaffType] = useState<"General"|"Specialist">("General");
+  const [constructionWorkers,setConstructionWorkers] = useState(65);
+  const [constructionDays,setConstructionDays] = useState(90);
+  const [dailyWorkerSpend,setDailyWorkerSpend] = useState(75);
+  const [captureRate,setCaptureRate] = useState(0.35);
+  const [operatingCostRate,setOperatingCostRate] = useState(0.62);
   const clubIndex = CLUB_RANKS.indexOf(clubRank);
-  const maxRank = MAX_ASSET_RANK_INDEX_BY_CLUB[clubIndex];
-  const unlockedStaff = STAFF_UNLOCK_INDEX_BY_CLUB[clubIndex];
+  const maxRank = MAX_ASSET_RANK_INDEX_BY_CLUB[clubIndex] ?? 1;
+  const unlockedStaff = STAFF_UNLOCK_INDEX_BY_CLUB[clubIndex] ?? 0;
   const factors = REGIONAL_COSTS[region];
   const costEstimate = useMemo(()=>calculateCarparkCosts({method:carparkMethod,levels:floors as 1|2|3|4,capacity,region,baseCost:baseConstruction}),[baseConstruction,capacity,carparkMethod,floors,region]);
   const wage = calculateEmploymentCost(baseSalary,region,staffType);
+  const workforceImpact = useMemo(()=>calculateWorkforceCommercialImpact({workers:constructionWorkers,days:constructionDays,averageDailySpend:dailyWorkerSpend,captureRate,operatingCostRate}),[constructionWorkers,constructionDays,dailyWorkerSpend,captureRate,operatingCostRate]);
   const chosenRankIndex = ASSET_RANKS.indexOf(assetRank);
   const canUpgrade = chosenRankIndex <= maxRank;
   const setSafeRank = (next:AssetRank) => { if(ASSET_RANKS.indexOf(next)<=maxRank)setAssetRank(next); };
@@ -104,6 +110,7 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
           <div className="fd-finance-grid">{[["CAPEX","Acquisition, construction and upgrades"],["OPEX","Wages, utilities, insurance, stock and operations"],["MAINTENANCE","Repairs, servicing and asset preservation"],["REVENUE","Ticketing, memberships, hospitality, accommodation, merchandise and other owned businesses"],["DEPRECIATION","Asset value reduction over useful life"],["RESALE VALUE","Estimated recoverable asset value"]].map(([name,desc])=><article key={name}><b>{name}</b><p>{desc}</p></article>)}</div>
           <div className="fd-note"><b>ROSTER FUND SEPARATION</b><p>The $9,400,000 Classic squad Roster Fund is allocated to the 21-player squad and cannot fund construction or ordinary franchise operations. Only the agreed end-of-season player-market profit transfer moves to franchise funds.</p></div>
           <div className="fd-note"><b>CONSTRUCTION WORKFORCE ECONOMIC STIMULUS</b><p>Visiting workers may generate gross revenue for franchise-owned accommodation, restaurants, Leagues Clubs, gaming operations and merchandise. Record actual captured revenue separately from construction costs, deduct the associated operating costs, and calculate net contribution. Never assume all worker spending is captured or that revenue guarantees project recovery. Gaming revenue is ledger-only; no pokies are displayed in the game.</p></div>
+          <div className="fd-process"><h3>CONSTRUCTION WORKFORCE REVENUE ESTIMATOR</h3><div className="fd-control-row"><label>Visiting workers<input type="number" min="0" max="2000" value={constructionWorkers} onChange={e=>setConstructionWorkers(Math.max(0,Number(e.target.value)||0))}/></label><label>Days on site<input type="number" min="0" max="730" value={constructionDays} onChange={e=>setConstructionDays(Math.max(0,Number(e.target.value)||0))}/></label><label>Average daily spend (AUD)<input type="number" min="0" value={dailyWorkerSpend} onChange={e=>setDailyWorkerSpend(Math.max(0,Number(e.target.value)||0))}/></label></div><div className="fd-control-row"><label>Franchise revenue capture {(captureRate*100).toFixed(0)}%<input type="range" min="0" max="100" value={captureRate*100} onChange={e=>setCaptureRate(Number(e.target.value)/100)}/></label><label>Operating cost share {(operatingCostRate*100).toFixed(0)}%<input type="range" min="0" max="100" value={operatingCostRate*100} onChange={e=>setOperatingCostRate(Number(e.target.value)/100)}/></label></div><div className="fd-carpark-grid"><article><small>GROSS CAPTURED REVENUE</small><strong>{money(workforceImpact.grossCaptured)}</strong></article><article><small>OPERATING COSTS</small><strong>{money(workforceImpact.operatingCosts)}</strong></article><article><small>NET COMMERCIAL CONTRIBUTION</small><strong>{money(workforceImpact.netContribution)}</strong></article></div><p className="fd-table-footnote">Illustrative estimate only. Captured spend applies only to franchise-owned businesses; this is separate from construction CAPEX.</p></div>
         </>}
         <div className="fd-footer-note">DFM DESIGN IMPLEMENTATION · LOCAL PREVIEW STATE ONLY · LIVE JARVIS DATA AND PRODUCTION AUTHORITY NOT CONNECTED</div>
       </section>
