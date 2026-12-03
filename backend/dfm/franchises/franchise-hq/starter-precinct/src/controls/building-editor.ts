@@ -3,7 +3,7 @@ import {smoothMove} from "../graphics/animation/movement";
 import {smoothRotateY} from "../graphics/animation/rotation";
 import {easeInOutCubic} from "../graphics/animation/easing";
 import {BUILD_CATALOGUE,REGIONS,LEVELS,regionDesigns,levelDesigns,createBuildObject,type BuildItem,type Region,type Level} from "./building-catalogue";
-import {CARPARK_METHODS,createCarparkStructure,type CarparkMethod,type CarparkRegion} from "./carpark-development";
+import {CARPARK_METHODS,createCarparkStructure,type CarparkMethod,type CarparkRegion,type CarparkAssetRank} from "./carpark-development";
 export function attachBuildingEditor(scene:THREE.Scene,renderer:THREE.WebGLRenderer,camera:THREE.PerspectiveCamera,status:(s:string)=>void){
  const CLUB_RANKS=["Grassroots Club","Community Club","District Club","Regional Club","State Club","National Club","International Club","Elite Club"] as const;
  const MAX_ASSET_RANK=[1,2,3,4,5,6,6,6];
@@ -12,7 +12,7 @@ export function attachBuildingEditor(scene:THREE.Scene,renderer:THREE.WebGLRende
  const previewTarget=new THREE.Vector3(75,0,0);
  const buildAnimations:{object:THREE.Group;elapsed:number;duration:number}[]=[];
  const placed:{item:BuildItem;object:THREE.Group}[]=[];
- const createSelectedObject=()=>selected?.id==="carpark"?createCarparkStructure({method:carparkMethod,levels:carparkLevels,capacity:carparkCapacity,region:region as CarparkRegion}):selected?createBuildObject(selected,region,level,rv,lv):null;
+ const createSelectedObject=()=>selected?.id==="carpark"?createCarparkStructure({method:carparkMethod,levels:carparkLevels,capacity:carparkCapacity,region:region as CarparkRegion,assetRank:level as CarparkAssetRank}):selected?createBuildObject(selected,region,level,rv,lv):null;
  const cast=(e:PointerEvent)=>{const b=canvas.getBoundingClientRect();pointer.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(pointer,camera);};
  const valid=(o:THREE.Object3D)=>{
   o.updateMatrixWorld(true);
@@ -34,7 +34,7 @@ export function attachBuildingEditor(scene:THREE.Scene,renderer:THREE.WebGLRende
  canvas.addEventListener("pointerdown",down);canvas.addEventListener("pointermove",move);canvas.addEventListener("pointerup",up);canvas.addEventListener("pointercancel",up);
  const select=(id:string,values:readonly string[],onChange:(v:string)=>void)=>{const el=document.querySelector<HTMLSelectElement>("#"+id);if(!el)return;el.innerHTML=values.map(v=>'<option>'+v+'</option>').join("");el.onchange=()=>onChange(el.value);};
  const options=(id:string,values:{title:string}[],onChange:(v:number)=>void)=>{const el=document.querySelector<HTMLSelectElement>("#"+id);if(!el)return;el.innerHTML=values.map((v,i)=>`<option value="${i}">${i+1}. ${v.title}</option>`).join("");el.onchange=()=>onChange(Number(el.value));};
- const applyClubCeiling=(clubIndex:number)=>{const el=document.querySelector<HTMLSelectElement>("#level");if(!el)return;const ceiling=MAX_ASSET_RANK[clubIndex]??1;Array.from(el.options).forEach((option,index)=>{option.disabled=index>ceiling;});if(LEVELS.indexOf(level)>ceiling){level=LEVELS[ceiling];el.value=String(ceiling);}makePreview();};
+ const applyClubCeiling=(clubIndex:number)=>{const el=document.querySelector<HTMLSelectElement>("#level");if(!el)return;const ceiling=MAX_ASSET_RANK[clubIndex]??1;Array.from(el.options).forEach((option,index)=>{option.disabled=index>ceiling;});if(LEVELS.indexOf(level)>ceiling){level=LEVELS[ceiling] ?? "District";el.value=String(ceiling);}makePreview();};
  const renderCatalogue=()=>{const root=document.querySelector<HTMLElement>("#catalogue");if(!root)return;root.innerHTML="";for(const category of ["Home Ground","Assets","Facilities"] as const){const section=document.createElement("section");section.className="catalogue-section";const heading=document.createElement("h3");heading.textContent=category;section.append(heading);const grid=document.createElement("div");grid.className="catalogue-grid";BUILD_CATALOGUE.filter(i=>i.category===category).forEach(item=>{const button=document.createElement("button");button.className="catalogue-item";button.type="button";button.textContent=item.name;button.addEventListener("click",()=>{setMode("build");setSelection(item.id);root.querySelectorAll(".catalogue-item").forEach(x=>x.classList.remove("active"));button.classList.add("active");});grid.append(button);});section.append(grid);root.append(section);}};
  renderCatalogue();
  select("region",REGIONS,v=>{region=v as Region;options("region-variant",regionDesigns(region),n=>{rv=n;makePreview();});makePreview();});
