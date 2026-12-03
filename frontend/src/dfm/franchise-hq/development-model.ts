@@ -23,6 +23,7 @@ export const REGIONAL_COSTS: Record<Region,RegionalCostFactors> = {
   "Remote":{general:1.05,specialist:1.25,construction:1.40,maintenance:1.35,freight:1.45,duration:0.80}
 };
 const CARPARK_METHOD_FACTOR: Record<CarparkMethod,number> = {"Surface":0.72,"Above-ground multi-storey":1.12,"Underground":1.85};
+export function assetRankCostFactor(assetRank:AssetRank):number{return 1+ASSET_RANKS.indexOf(assetRank)*.16;}
 
 export function maximumAssetRank(clubRank:ClubRank):AssetRank{
  const clubIndex=CLUB_RANKS.indexOf(clubRank);
@@ -38,12 +39,13 @@ export function calculateEmploymentCost(baseSalary:number,region:Region,staffTyp
  const factor=staffType==="General"?REGIONAL_COSTS[region].general:REGIONAL_COSTS[region].specialist;
  return Math.max(0,baseSalary)*factor+Math.max(0,allowances);
 }
-export function calculateCarparkCosts(input:{method:CarparkMethod;levels:1|2|3|4;capacity:number;region:Region;baseCost:number}){
+export function calculateCarparkCosts(input:{method:CarparkMethod;levels:1|2|3|4;capacity:number;region:Region;assetRank:AssetRank;baseCost:number}){
  const factors=REGIONAL_COSTS[input.region];
  const capacityFactor=Math.max(.65,input.capacity/120);
  const floorFactor=input.method==="Surface"?1:1+Math.max(0,input.levels-1)*.22;
  const siteFactor=input.method==="Underground"?(input.region==="Metro CBD"?1.22:1.12):1;
- const construction=input.baseCost*capacityFactor*CARPARK_METHOD_FACTOR[input.method]*factors.construction*factors.freight*floorFactor*siteFactor;
+ const rankFactor=assetRankCostFactor(input.assetRank);
+ const construction=input.baseCost*capacityFactor*CARPARK_METHOD_FACTOR[input.method]*factors.construction*factors.freight*floorFactor*siteFactor*rankFactor;
  const maintenanceRate=input.method==="Underground"?.045:.025;
  return {cost:construction,annualMaintenance:construction*maintenanceRate*factors.maintenance,capacity:input.capacity};
 }
