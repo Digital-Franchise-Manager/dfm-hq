@@ -37,18 +37,18 @@ export function createTerrain(scene:THREE.Scene){
  const road=new THREE.MeshStandardMaterial({color:0x292d2b,roughness:.96});
  const roadMark=new THREE.MeshStandardMaterial({color:0xe8e6d9,roughness:.82});
  const kerb=new THREE.MeshStandardMaterial({color:0xb9b9af,roughness:.9});
- const roadSlab=new THREE.Mesh(new THREE.BoxGeometry(12,.22,42),road);
- roadSlab.position.set(0,-.12,131);roadSlab.receiveShadow=true;scene.add(roadSlab);
+ const roadSlab=new THREE.Mesh(new THREE.BoxGeometry(12,.22,56),road);
+ roadSlab.position.set(0,-.12,129);roadSlab.receiveShadow=true;scene.add(roadSlab);
  // Road edge kerbs and shoulders.
  for(const x of [-6.25,6.25]){
-  const k=new THREE.Mesh(new THREE.BoxGeometry(.35,.3,42),kerb);k.position.set(x,-.015,131);k.castShadow=true;scene.add(k);
+  const k=new THREE.Mesh(new THREE.BoxGeometry(.35,.3,56),kerb);k.position.set(x,-.015,129);k.castShadow=true;scene.add(k);
  }
  // Broken centre line and entry/exit edge markings.
- for(let z=112;z<151;z+=7){
+ for(let z=103;z<155;z+=7){
   const dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.035,3.6),roadMark);dash.position.set(0,.015,z);scene.add(dash);
  }
  for(const x of [-5.1,5.1]){
-  const edge=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,40),roadMark);edge.position.set(x,.015,131);scene.add(edge);
+  const edge=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,54),roadMark);edge.position.set(x,.015,129);scene.add(edge);
  }
  // Broad turning apron joins the public access road to the parking aisle.
  const turn=new THREE.Mesh(new THREE.BoxGeometry(22,.16,9),asphalt);turn.position.set(0,-.12,108);turn.receiveShadow=true;scene.add(turn);
@@ -83,7 +83,52 @@ export function createTerrain(scene:THREE.Scene){
  const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
  const signFace=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.25),new THREE.MeshBasicMaterial({map:signTexture}));
  signFace.position.set(0,1.28,150.87);scene.add(signFace);
- // Site ambience: light atmospheric distance falloff and a neutral sky backdrop.
+
+ // A continuous accessible pedestrian spine connects the clubhouse forecourt to the car park.
+ const walk=(x1:number,z1:number,x2:number,z2:number,width=3.2)=>{
+  const dx=x2-x1,dz=z2-z1,length=Math.hypot(dx,dz);
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(width,.16,length),concrete);
+  mesh.position.set((x1+x2)/2,-.045,(z1+z2)/2);mesh.rotation.y=Math.atan2(dx,dz);mesh.receiveShadow=true;scene.add(mesh);
+  const edgeMat=new THREE.MeshStandardMaterial({color:0x85877f,roughness:.95});
+  for(const side of [-1,1]){const edging=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,length),edgeMat);edging.position.set(side*(width/2-.08),.015,0);mesh.add(edging);}
+ };
+ walk(-78,49,-78,62);walk(-78,62,-32,62);walk(-32,62,-26,75);walk(-26,75,-26,87);
+ // Defined pedestrian crossing through the car-park aisle, linking to the lot's main arrival.
+ for(let x=-5.5;x<=5.5;x+=2.2){const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.15,.045,5.2),roadMark);stripe.position.set(x,.23,87);scene.add(stripe);}
+ // Landscaped arrival islands, low planting and protected pedestrian edges.
+ const island=(x:number,z:number,w:number,d:number)=>{
+  const base=new THREE.Mesh(new THREE.BoxGeometry(w,.22,d),mulch);base.position.set(x,-.17,z);scene.add(base);
+  for(let i=0;i<Math.max(2,Math.floor(w/2));i++){
+   const shrub=new THREE.Mesh(new THREE.SphereGeometry(.7,10,8),foliage);shrub.scale.set(1.2,.48,.9);shrub.position.set(x-w/2+1+i*2,.18,z);shrub.castShadow=true;scene.add(shrub);
+  }
+ };
+ island(-32,66,3,9);island(-20,77,7,2.8);island(20,77,7,2.8);
+ island(-17,104,3,8);island(17,104,3,8);
+ // Trees with multiple canopy clusters add depth around the precinct rather than isolated single spheres.
+ const layeredTree=(x:number,z:number,s=1)=>{
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.3*s,3.2*s,8),trunk);stem.position.set(x,1.6*s,z);stem.castShadow=true;scene.add(stem);
+  const clusters:[[number,number,number,number],[number,number,number,number],[number,number,number,number],[number,number,number,number]]=[
+   [0,3.8,0,1.65],[-.8,3.25,.3,1.15],[.85,3.45,-.25,1.2],[.1,4.65,.2,1.05]
+  ];
+  clusters.forEach(([dx,dy,dz,r],i)=>{const crown=new THREE.Mesh(new THREE.SphereGeometry(r*s,10,8),i%2?foliage:foliageLight);crown.position.set(x+dx*s,dy*s,z+dz*s);crown.scale.y=.92;crown.castShadow=true;scene.add(crown);});
+ };
+ for(const [x,z,s] of [[-115,58,.9],[-94,61,.85],[-52,69,.75],[-42,82,.8],[43,82,.8],[52,69,.75],[93,58,.9],[115,58,.9],[-135,92,1.1],[135,92,1.1],[-135,-70,1],[135,-70,1]] as [number,number,number][])layeredTree(x,z,s);
+ // Road and path lighting: short pedestrian bollards and taller road luminaires.
+ const poleMat=new THREE.MeshStandardMaterial({color:0x252b27,metalness:.25,roughness:.7});
+ const lampMat=new THREE.MeshStandardMaterial({color:0xffe8bd,emissive:0xffc77b,emissiveIntensity:.75});
+ const street=(x:number,z:number)=>{
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,6,8),poleMat);pole.position.set(x,3,z);pole.castShadow=true;scene.add(pole);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(.85,.16,.42),lampMat);head.position.set(x,5.95,z);scene.add(head);
+  const light=new THREE.PointLight(0xffd7a0,.95,16,2);light.position.set(x,5.5,z);scene.add(light);
+ };
+ for(const z of [113,130,147]){street(-8.4,z);street(8.4,z);}
+ for(const z of [57,70,83])street(-30,z);
+ // Plaza seating and low bollards finish the clubhouse forecourt.
+ for(const [x,z] of [[-91,47],[-66,47],[-90,7]] as [number,number][]){
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(2.4,.18,.55),trunk);seat.position.set(x,.58,z);scene.add(seat);
+  for(const dx of [-.9,.9]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.14,.55,.14),poleMat);leg.position.set(x+dx,.3,z);scene.add(leg);}
+ }
+\n // Site ambience: light atmospheric distance falloff and a neutral sky backdrop.
  scene.fog=new THREE.Fog(0x9aa79a,185,310);
  return ground;
 }
