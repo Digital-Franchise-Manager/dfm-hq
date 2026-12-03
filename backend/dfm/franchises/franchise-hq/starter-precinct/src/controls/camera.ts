@@ -5,8 +5,10 @@ export type CameraView = "3d" | "top" | "front" | "side";
 export type CameraControls = { setView:(view:CameraView)=>void; recenter:()=>void; update:(deltaSeconds:number)=>void; dispose:()=>void };
 
 export function attachCameraControls(renderer:THREE.WebGLRenderer,camera:THREE.PerspectiveCamera,isEditing:()=>boolean=()=>false):CameraControls {
-  const target=new THREE.Vector3(),desiredTarget=new THREE.Vector3();
-  let radius=132,azimuth=0,elevation=0.92;
+  // Start with the main field, clubhouse-side approach and entry landscape
+  // in view rather than cropping tightly around the centre of the pitch.
+  const target=new THREE.Vector3(-8,1,22),desiredTarget=target.clone();
+  let radius=158,azimuth=-0.14,elevation=0.82;
   let desiredRadius=radius,desiredAzimuth=azimuth,desiredElevation=elevation;
   const clamp=(value:number,min:number,max:number)=>Math.max(min,Math.min(max,value));
   const apply=()=>{
@@ -24,9 +26,9 @@ export function attachCameraControls(renderer:THREE.WebGLRenderer,camera:THREE.P
     if(view==="top"){desiredAzimuth=0;desiredElevation=1.48;}
     else if(view==="front"){desiredAzimuth=0;desiredElevation=0.28;}
     else if(view==="side"){desiredAzimuth=Math.PI/2;desiredElevation=0.32;}
-    else{desiredAzimuth=0;desiredElevation=0.88;}
+    else{desiredAzimuth=-0.14;desiredElevation=0.82;}
   };
-  const recenter=()=>{desiredTarget.set(0,0,0);desiredRadius=132;setView("3d");};
+  const recenter=()=>{desiredTarget.set(-8,1,22);desiredRadius=158;setView("3d");};
   apply();
   const element=renderer.domElement;element.style.touchAction="none";
   const pointers=new Map<number,{x:number;y:number}>();
@@ -46,7 +48,7 @@ export function attachCameraControls(renderer:THREE.WebGLRenderer,camera:THREE.P
     e.preventDefault();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pointers.size>=2){
       const d=distance(),m=midpoint();
-      if(pinchDistance>0&&d>0)desiredRadius=clamp(pinchRadius*pinchDistance/d,42,220);
+      if(pinchDistance>0&&d>0)desiredRadius=clamp(pinchRadius*pinchDistance/d,42,260);
       const dx=m.x-lastMidX,dy=m.y-lastMidY,panScale=desiredRadius*0.0018;
       const right=new THREE.Vector3(Math.cos(desiredAzimuth),0,-Math.sin(desiredAzimuth));
       const forward=new THREE.Vector3(Math.sin(desiredAzimuth),0,Math.cos(desiredAzimuth));
@@ -63,7 +65,7 @@ export function attachCameraControls(renderer:THREE.WebGLRenderer,camera:THREE.P
     if(pointers.size===2){pinchDistance=distance();pinchRadius=desiredRadius;const m=midpoint();lastMidX=m.x;lastMidY=m.y;}
     else pinchDistance=0;
   };
-  const wheel=(e:WheelEvent)=>{if(isEditing())return;e.preventDefault();desiredRadius=clamp(desiredRadius+e.deltaY*0.1,42,220);};
+  const wheel=(e:WheelEvent)=>{if(isEditing())return;e.preventDefault();desiredRadius=clamp(desiredRadius+e.deltaY*0.1,42,260);};
   element.addEventListener("pointerdown",down);element.addEventListener("pointermove",move);element.addEventListener("pointerup",up);element.addEventListener("pointercancel",up);element.addEventListener("wheel",wheel,{passive:false});
   return {setView,recenter,update,dispose(){element.removeEventListener("pointerdown",down);element.removeEventListener("pointermove",move);element.removeEventListener("pointerup",up);element.removeEventListener("pointercancel",up);element.removeEventListener("wheel",wheel);element.style.touchAction="";}};
 }
