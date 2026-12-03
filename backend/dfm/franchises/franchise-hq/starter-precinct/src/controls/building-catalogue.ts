@@ -72,6 +72,7 @@ export function createBuildObject(item: BuildItem, region: Region, level: Level,
   g.name = item.id;
   g.userData = { catalogueId: item.id, itemName: item.name, region, level, regionVariant: rv, levelVariant: lv };
   const scale = r.scale * l.scale;
+  const geometryCache = new Map<string, THREE.BufferGeometry>();
   const mat = (color: number, roughness = 0.78, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
   const wall = mat(region === "Inner Urban" ? 0x9c8877 : 0xb9bdb4);
   const concrete = mat(0x777e78);
@@ -95,8 +96,12 @@ export function createBuildObject(item: BuildItem, region: Region, level: Level,
     g.add(mesh);
     return mesh;
   };
-  const box = (x: number, y: number, z: number, w: number, h: number, d: number, material: THREE.Material, rz = 0) =>
-    add(createRoundedBoxGeometry(w, h, d), material, x, y, z, rz);
+  const box = (x: number, y: number, z: number, w: number, h: number, d: number, material: THREE.Material, rz = 0) => {
+    const key = [w,h,d].map(value=>value.toFixed(3)).join(":");
+    let geometry=geometryCache.get(key);
+    if(!geometry){geometry=createRoundedBoxGeometry(w,h,d);geometryCache.set(key,geometry);}
+    return add(geometry,material,x,y,z,rz);
+  };
   const cylinder = (x: number, y: number, z: number, radius: number, height: number, material: THREE.Material, segments = 12) =>
     add(new THREE.CylinderGeometry(radius, radius, height, segments), material, x, y, z);
   const sphere = (x: number, y: number, z: number, radius: number, material: THREE.Material) =>
