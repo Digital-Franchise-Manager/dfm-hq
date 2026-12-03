@@ -78,7 +78,7 @@ export function createClubhouseComplex(group:THREE.Group){
   const ctx=canvas.getContext("2d");if(ctx){ctx.fillStyle="#202820";ctx.fillRect(0,0,512,256);ctx.fillStyle="#91d43b";ctx.fillRect(0,0,18,256);ctx.fillStyle="#ffffff";ctx.font="bold 42px Arial";ctx.textAlign="center";ctx.textBaseline="middle";const words=label.split(" ");words.forEach((word,i)=>ctx.fillText(word,270,128+(i-(words.length-1)/2)*50));}
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(w*.72,Math.min(d*.42,5)),new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide}));
-  sign.rotation.x=-Math.PI/2;sign.position.set(x,H+.57,z);group.add(sign);
+  sign.rotation.x=-Math.PI/2;sign.position.set(x,labelY+.08,z);group.add(sign);
  };
  roofPanel("ADMINISTRATION OFFICE",-8,-14,15.3,13,roofLight);
  roofPanel("HOME CHANGE ROOM",8,-14,15.3,13,roofLight);
@@ -105,15 +105,6 @@ export function createClubhouseComplex(group:THREE.Group){
  // Small fascia-mounted roof signage identifies the building from aerial view.
  add(10,.22,.5,0,6.95,-20.6,accent,false);
 
- // Main external entrance doors and frames; each door is placed on its room's outside elevation.
- const entrance=(x:number,z:number,side:"x"|"z")=>{
-  if(side==="x"){add(.18,2.65,1.8,x,1.35,z,trim);add(.22,2.4,1.5,x+(x<0?.13:-.13),1.25,z,door);}
-  else{add(1.8,2.65,.18,x,1.35,z,trim);add(1.5,2.4,.22,x,1.25,z+(z<0?.13:-.13),door);}
- };
- entrance(-halfW,-14,"x");
- entrance(halfW,-14,"x");
- entrance(-halfW,14,"x");
- entrance(halfW,14,"x");
  // Canteen front is a service window, not an entrance door.
  // Exterior windows for office and team rooms, with dark frames.
  for(const z of [-14,14])for(const x of [-8,8]){
