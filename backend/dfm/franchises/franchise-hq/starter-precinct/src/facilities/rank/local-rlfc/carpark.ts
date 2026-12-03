@@ -46,7 +46,7 @@ export function createCarpark(scene: THREE.Group) {
     layout.add(endLine);
 
     // Low wheel stops sit at the aisle-facing end of each bay.
-    const stopZ = rowZ < centreZ ? rowZ + bayDepth / 2 - 0.35 : rowZ - bayDepth / 2 + 0.35;
+    const stopZ = rowZ < 0 ? rowZ + bayDepth / 2 - 0.35 : rowZ - bayDepth / 2 + 0.35;
     for (let bay = 0; bay < bayCountPerRow; bay += 1) {
       const stop = new THREE.Mesh(
         new THREE.BoxGeometry(1.65, 0.18, 0.28),
