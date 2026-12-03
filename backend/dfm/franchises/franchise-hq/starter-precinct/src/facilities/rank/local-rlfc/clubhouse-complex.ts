@@ -72,7 +72,7 @@ export function createClubhouseComplex(group:THREE.Group){
  const roofPanel=(label:string,x:number,z:number,w:number,d:number,material:THREE.Material)=>{
   // Room-name plates are raised above the finished roof so the floor-plan zones
   // remain identifiable in the top-down planning view.
-  add(w*.72,.18,d*.34,x,6.55,z,material);
+  const labelY=x===0?6.98:5.82;\n  add(w*.72,.12,d*.34,x,labelY,z,material);
   const canvas=document.createElement("canvas");canvas.width=512;canvas.height=256;
   const ctx=canvas.getContext("2d");if(ctx){ctx.fillStyle="#202820";ctx.fillRect(0,0,512,256);ctx.fillStyle="#91d43b";ctx.fillRect(0,0,18,256);ctx.fillStyle="#ffffff";ctx.font="bold 42px Arial";ctx.textAlign="center";ctx.textBaseline="middle";const words=label.split(" ");words.forEach((word,i)=>ctx.fillText(word,270,128+(i-(words.length-1)/2)*50));}
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
