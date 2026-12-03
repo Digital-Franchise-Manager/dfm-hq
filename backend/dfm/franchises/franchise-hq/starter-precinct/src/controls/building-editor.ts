@@ -8,7 +8,7 @@ export function attachBuildingEditor(scene:THREE.Scene,renderer:THREE.WebGLRende
  const CLUB_RANKS=["Grassroots Club","Community Club","District Club","Regional Club","State Club","National Club","International Club","Elite Club"] as const;
  const MAX_ASSET_RANK=[1,2,3,4,5,6,6,6];
  const canvas=renderer.domElement,ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),ground=new THREE.Plane(new THREE.Vector3(0,1,0),0),point=new THREE.Vector3();
- let mode:"build"|"bulldoze"="build",selected:BuildItem|null=null,region:Region="Suburban",level:Level="Local Challengers",rv=0,lv=0,preview:THREE.Group|null=null,dragging=false,previewRotation=0,carparkMethod:CarparkMethod="Surface",carparkLevels:1|2|3|4=1,carparkCapacity=120;
+ let mode:"build"|"bulldoze"="build",selected:BuildItem|null=null,region:Region="Suburban",level:Level="Local",rv=0,lv=0,preview:THREE.Group|null=null,dragging=false,previewRotation=0,carparkMethod:CarparkMethod="Surface",carparkLevels:1|2|3|4=1,carparkCapacity=120;
  const previewTarget=new THREE.Vector3(75,0,0);
  const buildAnimations:{object:THREE.Group;elapsed:number;duration:number}[]=[];
  const placed:{item:BuildItem;object:THREE.Group}[]=[];
