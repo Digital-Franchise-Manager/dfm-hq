@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import {createRoundedBoxGeometry} from "../graphics/geometry/rounded-box";
+import {createWindowAssembly,createDoorAssembly} from "../graphics/geometry/architectural-details";
 
 export const REGIONS = ["Metro HQ", "Inner Urban", "Suburban", "Coastal", "Regional", "Rural", "Remote"] as const;
 export const LEVELS = ["Local Challengers", "District Challengers", "Regional Challengers", "State Challengers", "National Challengers", "International Challengers", "Elite Challengers"] as const;
@@ -94,7 +96,7 @@ export function createBuildObject(item: BuildItem, region: Region, level: Level,
     return mesh;
   };
   const box = (x: number, y: number, z: number, w: number, h: number, d: number, material: THREE.Material, rz = 0) =>
-    add(new THREE.BoxGeometry(w, h, d), material, x, y, z, rz);
+    add(createRoundedBoxGeometry(w, h, d), material, x, y, z, rz);
   const cylinder = (x: number, y: number, z: number, radius: number, height: number, material: THREE.Material, segments = 12) =>
     add(new THREE.CylinderGeometry(radius, radius, height, segments), material, x, y, z);
   const sphere = (x: number, y: number, z: number, radius: number, material: THREE.Material) =>
@@ -105,13 +107,19 @@ export function createBuildObject(item: BuildItem, region: Region, level: Level,
     for (let floor = 0; floor < floors; floor++) {
       for (let i = 0; i < count; i++) {
         const x = -w / 2 + (i + 0.5) * w / count;
-        box(x, yStart + floor * 2.55, frontZ, Math.min(1.5, w / count * 0.62), 1.35, 0.13, darkGlass);
-        box(x, yStart + floor * 2.55, frontZ + 0.08, Math.min(1.5, w / count * 0.62), 0.07, 0.08, trim);
+        const windowModule = createWindowAssembly(Math.min(1.5, w / count * 0.62), 1.35, trim, darkGlass, accent);
+        windowModule.position.set(scalePosition(x), scalePosition(yStart + floor * 2.55), scalePosition(frontZ));
+        windowModule.scale.setScalar(scale);
+        windowModule.traverse(child => { const mesh = child as THREE.Mesh; mesh.castShadow = true; mesh.receiveShadow = true; });
+        g.add(windowModule);
       }
     }
   };
   const entrance = (z: number, width = 2.4, height = 2.8) => {
-    box(0, height / 2 + 0.38, z, width, height, 0.18, darkGlass);
+    const doorModule = createDoorAssembly(width, height, trim, darkGlass, accent);
+    doorModule.position.set(0, scalePosition(height / 2 + 0.38), scalePosition(z));
+    doorModule.scale.setScalar(scale);
+    g.add(doorModule);
     box(0, 0.55, z + 0.12, width + 0.5, 0.16, 0.48, accent);
     box(0, height + 0.72, z + 0.45, width + 1.6, 0.28, 1.25, roof);
     for (const x of [-width / 2 - 0.55, width / 2 + 0.55]) box(x, height / 2 + 0.38, z + 0.45, 0.18, height + 0.25, 0.18, trim);
