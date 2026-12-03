@@ -70,9 +70,9 @@ export function createClubhouseComplex(group:THREE.Group){
  partition(0,18.25,.35,4.5);
  // Roofs are separate connected roof planes, so the room arrangement reads clearly from above.
  const roofPanel=(label:string,x:number,z:number,w:number,d:number,material:THREE.Material)=>{
-  add(w,.55,d,x,H+.275,z,material);
-  add(w+.35,.16,.18,x,H+.18,z-d/2,trim);
-  add(w+.35,.16,.18,x,H+.18,z+d/2,trim);
+  // Room-name plates are raised above the finished roof so the floor-plan zones
+  // remain identifiable in the top-down planning view.
+  add(w*.72,.18,d*.34,x,6.55,z,material);
   const canvas=document.createElement("canvas");canvas.width=512;canvas.height=256;
   const ctx=canvas.getContext("2d");if(ctx){ctx.fillStyle="#202820";ctx.fillRect(0,0,512,256);ctx.fillStyle="#91d43b";ctx.fillRect(0,0,18,256);ctx.fillStyle="#ffffff";ctx.font="bold 42px Arial";ctx.textAlign="center";ctx.textBaseline="middle";const words=label.split(" ");words.forEach((word,i)=>ctx.fillText(word,270,128+(i-(words.length-1)/2)*50));}
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
@@ -84,6 +84,26 @@ export function createClubhouseComplex(group:THREE.Group){
  roofPanel("CANTEEN",0,0,31.4,15.5,roof);
  roofPanel("STORAGE SHED",-8,14,15.3,13,roofLight);
  roofPanel("AWAY CHANGE ROOM",8,14,15.3,13,roofLight);
+ // Continuous pitched clubhouse roof: two insulated metal roof planes meet at a
+ // raised ridge, with generous eaves covering the complete connected building.
+ const roofMetal=new THREE.MeshStandardMaterial({color:0x26332d,metalness:.42,roughness:.62});
+ const roofUnderside=new THREE.MeshStandardMaterial({color:0x4b554d,roughness:.82});
+ const roofHalf=16.9,roofAngle=Math.atan2(2.35,roofHalf),roofLength=43.8;
+ const roofLeft=new THREE.Mesh(new THREE.BoxGeometry(roofHalf,.42,roofLength),roofMetal);
+ roofLeft.position.set(-8.45,5.55,0);roofLeft.rotation.z=roofAngle;roofLeft.castShadow=true;roofLeft.receiveShadow=true;group.add(roofLeft);
+ const roofRight=new THREE.Mesh(new THREE.BoxGeometry(roofHalf,.42,roofLength),roofMetal);
+ roofRight.position.set(8.45,5.55,0);roofRight.rotation.z=-roofAngle;roofRight.castShadow=true;roofRight.receiveShadow=true;group.add(roofRight);
+ // Ridge cap, eave gutters and downpipes.
+ add(.72,.48,44.1,0,6.75,0,trim);
+ add(.22,.24,44.2,-16.9,4.55,0,roofUnderside);
+ add(.22,.24,44.2,16.9,4.55,0,roofUnderside);
+ for(const x of [-16.95,16.95])for(const z of [-20.8,20.8]){
+  const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,4.35,8),trim);
+  pipe.position.set(x,2.2,z);pipe.castShadow=true;group.add(pipe);
+ }
+ // Small fascia-mounted roof signage identifies the building from aerial view.
+ add(10,.22,.5,0,6.95,-20.6,accent,false);
+
  // Main external entrance doors and frames; each door is placed on its room's outside elevation.
  const entrance=(x:number,z:number,side:"x"|"z")=>{
   if(side==="x"){add(.18,2.65,1.8,x,1.35,z,trim);add(.22,2.4,1.5,x+(x<0?.13:-.13),1.25,z,door);}
