@@ -24,7 +24,25 @@ export function createClubhouseComplex(group:THREE.Group){
  add(W,H,.55,0,H/2,-halfD,outer);
  add(W,H,.55,0,H/2,halfD,outer);
  add(.55,H,D,-halfW,H/2,0,outer);
- add(.55,H,D,halfW,H/2,0,outer);
+ // Field-facing front wall is built around three openings: two team-room doors and a broad canteen servery window.
+ for(const [z1,z2] of [[-halfD,-15.2],[-12.8,-3.8],[3.8,12.8],[15.2,halfD]]){
+  add(.55,H,z2-z1,halfW,H/2,(z1+z2)/2,outer);
+ }
+ // Canteen servery window: low sill, glazing and header.
+ add(.58,1.05,7.6,halfW,.525,0,outer);
+ add(.58,.72,7.6,halfW,3.84,0,outer);
+ add(.14,2.22,7.15,halfW+.31,2.18,0,trim,false);
+ add(.09,1.88,6.82,halfW+.39,2.18,0,glass,false);
+ add(.18,.16,7.5,halfW+.4,1.62,0,trim,false);
+ add(.18,.16,7.5,halfW+.4,3.28,0,trim,false);
+ // Individual front doors for the home and away change rooms, left and right of the canteen window.
+ for(const z of [-14,14]){
+  add(.18,2.85,1.8,halfW+.31,1.425,z,trim,false);
+  add(.12,2.55,1.48,halfW+.42,1.275,z,door,false);
+  add(.12,.14,1.95,halfW+.42,2.82,z,trim,false);
+  add(.06,.12,.07,halfW+.5,1.25,z-.48,accent,false);
+  add(.05,.72,.32,halfW+.5,2.0,z,glass,false);
+ }
  // Internal room divisions. Door-sized gaps are deliberately retained.
  const partition=(x:number,z:number,w:number,d:number)=>add(w,H-.15,d,x,(H-.15)/2,z,inner);
  // Across width, the centre canteen is the full-width middle room.
@@ -60,16 +78,11 @@ export function createClubhouseComplex(group:THREE.Group){
  entrance(halfW,-14,"x");
  entrance(-halfW,14,"x");
  entrance(halfW,14,"x");
- // Wide double entrance to the canteen on the west elevation.
- add(.2,2.9,3.2,-halfW,1.45,0,trim);add(.24,2.65,2.8,-halfW+.14,1.32,0,door);
- // Servery counter and large service window on the east-facing canteen wall.
- add(.18,1.25,7,halfW-.2,2.75,0,glass,false);
- add(1.1,.18,7,halfW+.35,2.15,0,trim);
+ // Canteen front is a service window, not an entrance door.
  // Exterior windows for office and team rooms, with dark frames.
  for(const z of [-14,14])for(const x of [-8,8]){
   const wx=x<0?-halfW:halfW;
-  add(.16,1.05,3.8,wx,2.65,z,trim,false);
-  add(.12,.78,3.5,wx+(x<0?.1:-.1),2.65,z,glass,false);
+  if(x<0){add(.16,1.05,3.8,wx,2.65,z,trim,false);add(.12,.78,3.5,wx-.1,2.65,z,glass,false);}
  }
  // Interior door leaves and visible jambs along the canteen connections.
  for(const z of [-14,14]){
