@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 export function createTerrain(scene:THREE.Scene){
  const grass=new THREE.MeshStandardMaterial({color:0x238b24,roughness:1});
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(300,260),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.35;ground.receiveShadow=true;scene.add(ground);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(340,320),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.35;ground.receiveShadow=true;scene.add(ground);
  const fence=new THREE.MeshStandardMaterial({color:0x202521,roughness:.8});
  const concrete=new THREE.MeshStandardMaterial({color:0xaaa9a5,roughness:1});
  const asphalt=new THREE.MeshStandardMaterial({color:0x34343a,roughness:1});
@@ -35,5 +35,50 @@ export function createTerrain(scene:THREE.Scene){
  for(const [x,z,s] of [[-137,-122,1.4],[-121,-118,1.15],[-145,-99,1.1],[-126,-93,1.25],[-105,-120,1.1]] as [number,number,number][])tree(x,z,s);
  for(const x of [-132,-96,-60,60,96,132]){tree(x,-120,.9);tree(x,122,.9);}
  for(const z of [-84,-42,42,84]){tree(-142,z,.9);tree(142,z,.9);}
+ // Completed sealed access road from the precinct boundary to the car-park entry.
+ const road=new THREE.MeshStandardMaterial({color:0x292d2b,roughness:.96});
+ const roadMark=new THREE.MeshStandardMaterial({color:0xe8e6d9,roughness:.82});
+ const kerb=new THREE.MeshStandardMaterial({color:0xb9b9af,roughness:.9});
+ const roadSlab=new THREE.Mesh(new THREE.BoxGeometry(12,.22,42),road);
+ roadSlab.position.set(0,-.12,131);roadSlab.receiveShadow=true;scene.add(roadSlab);
+ // Road edge kerbs and shoulders.
+ for(const x of [-6.25,6.25]){
+  const k=new THREE.Mesh(new THREE.BoxGeometry(.35,.3,42),kerb);k.position.set(x,-.015,131);k.castShadow=true;scene.add(k);
+ }
+ // Broken centre line and entry/exit edge markings.
+ for(let z=112;z<151;z+=7){
+  const dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.035,3.6),roadMark);dash.position.set(0,.015,z);scene.add(dash);
+ }
+ for(const x of [-5.1,5.1]){
+  const edge=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,40),roadMark);edge.position.set(x,.015,131);scene.add(edge);
+ }
+ // Broad turning apron joins the public access road to the parking aisle.
+ const turn=new THREE.Mesh(new THREE.BoxGeometry(22,.16,9),asphalt);turn.position.set(0,-.12,108);turn.receiveShadow=true;scene.add(turn);
+ // Footpath from the car park to the clubhouse forecourt, with a clear paved connection.
+ addSlab(5,37,-34,58,concrete,-.06);
+ addSlab(18,4,-48,39,concrete,-.06);
+ // Kerbed edges and planted beds soften the clubhouse forecourt.
+ const planter=(x:number,z:number,w:number,d:number)=>{
+  const bed=new THREE.Mesh(new THREE.BoxGeometry(w,.22,d),mulch);bed.position.set(x,-.18,z);scene.add(bed);
+  for(let i=0;i<Math.max(2,Math.floor(w/2.4));i++){
+   const shrub=new THREE.Mesh(new THREE.SphereGeometry(.85,9,7),foliage);
+   shrub.scale.set(1.1,.48,.9);shrub.position.set(x-w/2+1.2+i*2.4,.22,z);shrub.castShadow=true;scene.add(shrub);
+  }
+ };
+ planter(-105,8,13,3.5);planter(-105,45,13,3.5);planter(-78,54,24,3);
+ planter(-49,40,3,17);planter(-34,77,4,12);planter(35,112,5,24);
+ // Roadside trees and low shrubs frame the arrival without obstructing the field.
+ for(const z of [116,132,148]){tree(-16,z,.85);tree(16,z,.85);}
+ for(const z of [20,42,64]){tree(-112,z,.72);tree(-45,z,.68);}
+ // A simple precinct entry marker at the road head.
+ const signBase=new THREE.Mesh(new THREE.BoxGeometry(4,.5,.7),fence);signBase.position.set(0,.25,151);scene.add(signBase);
+ const signPanel=new THREE.Mesh(new THREE.BoxGeometry(3.8,1.5,.22),asphalt);signPanel.position.set(0,1.25,151);signPanel.castShadow=true;scene.add(signPanel);
+ const signCanvas=document.createElement("canvas");signCanvas.width=512;signCanvas.height=256;
+ const signCtx=signCanvas.getContext("2d");if(signCtx){signCtx.fillStyle="#111914";signCtx.fillRect(0,0,512,256);signCtx.fillStyle="#8acb32";signCtx.fillRect(0,0,18,256);signCtx.fillStyle="#ffffff";signCtx.font="bold 52px Arial";signCtx.textAlign="center";signCtx.textBaseline="middle";signCtx.fillText("HOME OF THE CLUB",265,128);}
+ const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
+ const signFace=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.25),new THREE.MeshBasicMaterial({map:signTexture}));
+ signFace.position.set(0,1.28,150.87);scene.add(signFace);
+ // Site ambience: light atmospheric distance falloff and a neutral sky backdrop.
+ scene.fog=new THREE.Fog(0x9aa79a,185,310);
  return ground;
 }
