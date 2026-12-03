@@ -29,7 +29,7 @@ export function maximumAssetRank(clubRank:ClubRank):AssetRank{
  return ASSET_RANKS[MAX_ASSET_RANK_INDEX_BY_CLUB[clubIndex]] ?? "District";
 }
 export function isAssetRankEligible(clubRank:ClubRank,assetRank:AssetRank):boolean{
- return ASSET_RANKS.indexOf(assetRank)<=MAX_ASSET_RANK_INDEX_BY_CLUB[CLUB_RANKS.indexOf(clubRank)];
+ return ASSET_RANKS.indexOf(assetRank)<=(MAX_ASSET_RANK_INDEX_BY_CLUB[CLUB_RANKS.indexOf(clubRank)] ?? 1);
 }
 export function highestRecruitableStaffLevel(clubRank:ClubRank):StaffLevel{
  return STAFF_LEVELS[STAFF_UNLOCK_INDEX_BY_CLUB[CLUB_RANKS.indexOf(clubRank)]] ?? "Local";
