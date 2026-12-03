@@ -35,6 +35,10 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
   const baseConstruction = 1800000;
   const [baseSalary,setBaseSalary] = useState(85000);
   const [staffType,setStaffType] = useState<"General"|"Specialist">("General");
+  const [selectedStaffRole,setSelectedStaffRole] = useState("Design Advisory Officer");
+  const [selectedStaffLevel,setSelectedStaffLevel] = useState("Local");
+  const [candidateSalary,setCandidateSalary] = useState(85000);
+  const [staffRoster,setStaffRoster] = useState<Array<{id:number;role:string;level:string;annualWage:number}>>([]);
   const [constructionWorkers,setConstructionWorkers] = useState(65);
   const [constructionDays,setConstructionDays] = useState(90);
   const [dailyWorkerSpend,setDailyWorkerSpend] = useState(75);
@@ -46,6 +50,8 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
   const factors = REGIONAL_COSTS[region];
   const costEstimate = useMemo(()=>calculateCarparkCosts({method:carparkMethod,levels:floors as 1|2|3|4,capacity,region,baseCost:baseConstruction}),[baseConstruction,capacity,carparkMethod,floors,region]);
   const wage = calculateEmploymentCost(baseSalary,region,staffType);
+  const candidateEligible = STAFF_LEVELS.indexOf(selectedStaffLevel as typeof STAFF_LEVELS[number])<=unlockedStaff;
+  const candidateWage = selectedStaffLevel==="Local"?0:calculateEmploymentCost(candidateSalary,region,"Specialist");
   const workforceImpact = useMemo(()=>calculateWorkforceCommercialImpact({workers:constructionWorkers,days:constructionDays,averageDailySpend:dailyWorkerSpend,captureRate,operatingCostRate}),[constructionWorkers,constructionDays,dailyWorkerSpend,captureRate,operatingCostRate]);
   const chosenRankIndex = ASSET_RANKS.indexOf(assetRank);
   const canUpgrade = chosenRankIndex <= maxRank;
@@ -71,6 +77,7 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
           <div className="fd-level-list">{STAFF_LEVELS.map((rank,i)=><article key={rank} className={i<=unlockedStaff?"unlocked":"locked"}><span>LEVEL 0{i+1}</span><div><h3>{rank}</h3><p>{staffCapabilities[i]}</p></div><b>{i===0?"VOLUNTEER":i<=unlockedStaff?"RECRUITMENT UNLOCKED":"LOCKED"}</b></article>)}</div>
           <div className="fd-note"><b>STAFF PROFILE REQUIREMENTS</b><p>Track qualifications, experience, specialist attributes, leadership, reliability, reputation, morale, availability, contract, wages, performance and career potential. Professional level and current performance rating remain separate measurements. Promotion does not automatically occur.</p></div>
           <div className="fd-note"><b>DESIGN ADVISORY OFFICER</b><p>Recruitable as a specialist within Club Development, with an independent professional level, qualifications, salary, attributes and performance profile.</p></div>
+          <div className="fd-process"><h3>RECRUITMENT PREVIEW</h3><div className="fd-control-row"><label>Position<select value={selectedStaffRole} onChange={e=>setSelectedStaffRole(e.target.value)}>{["Design Advisory Officer","Financial Analyst","Head Coach","Assistant Coach","Recruitment Officer","Physiotherapist","Groundskeeper","Equipment Manager","Transport Coordinator","Volunteer Administrator","Canteen Worker"].map(role=><option key={role}>{role}</option>)}</select></label><label>Professional level<select value={selectedStaffLevel} onChange={e=>setSelectedStaffLevel(e.target.value)}>{STAFF_LEVELS.map((level,i)=><option key={level} value={level} disabled={i>unlockedStaff}>{level}{i>unlockedStaff?" — locked":""}</option>)}</select></label><label>Base annual salary (AUD)<input type="number" min="0" value={candidateSalary} onChange={e=>setCandidateSalary(Math.max(0,Number(e.target.value)||0))}/></label></div><div className="fd-ceiling"><div><small>RECRUITMENT STATUS</small><strong>{candidateEligible?"ELIGIBLE":"LEVEL LOCKED"}</strong></div><div><small>ANNUAL EMPLOYMENT WAGE</small><strong>{selectedStaffLevel==="Local"?"$0 — VOLUNTEER":money(candidateWage)}</strong></div><button type="button" disabled={!candidateEligible} onClick={()=>setStaffRoster(current=>[...current,{id:current.length?Math.max(...current.map(x=>x.id))+1:1,role:selectedStaffRole,level:selectedStaffLevel,annualWage:candidateWage}])}>ADD TO PREVIEW ROSTER</button></div><div className="fd-level-list">{staffRoster.length?staffRoster.map(person=><article key={person.id}><span>#{String(person.id).padStart(2,"0")}</span><div><h3>{person.role}</h3><p>{person.level} · {person.level==="Local"?"Volunteer":money(person.annualWage)+" annual wage"}</p></div><button type="button" onClick={()=>setStaffRoster(current=>current.filter(x=>x.id!==person.id))}>REMOVE</button></article>):<p className="fd-table-footnote">No candidates added to this temporary preview roster.</p>}</div><p className="fd-table-footnote">Temporary local preview only. No employment contracts, payments or live franchise records are created.</p></div>
         </>}
         {section==="Club Progression" && <>
           <Heading eyebrow="ORGANISATIONAL DEVELOPMENT" title="EIGHT CLUB RANKS" text="Club rank measures overall organisational development. It is independent of geography, employee professional level and individual asset rank."/>
