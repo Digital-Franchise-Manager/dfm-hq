@@ -19,7 +19,7 @@ export const CARPARK_SITE_NOTES: Record<CarparkRegion,string> = {
 export function estimateCarparkCosts(profile:CarparkProfile,baseCost:number,regionalConstruction:number,freight:number,maintenance:number){
  const capacityFactor=Math.max(.65,profile.capacity/120);
  const floorFactor=profile.method==="Surface"?1:1+Math.max(0,profile.levels-1)*.22;
- const groundFactor=profile.method==="Underground"?(profile.region==="Metro HQ"?1.22:1.12):1;
+ const groundFactor=profile.method==="Underground"?(profile.region==="Metro CBD"?1.22:1.12):1;
  const rankFactor=1+["Local","District","Regional","State","National","International","Elite"].indexOf(profile.assetRank)*.16;
  const construction=baseCost*capacityFactor*CARPARK_METHOD_FACTORS[profile.method]*regionalConstruction*freight*floorFactor*groundFactor*rankFactor;
  return {construction,annualMaintenance:construction*(profile.method==="Underground"?.045:.025)*maintenance,capacity:profile.capacity};
