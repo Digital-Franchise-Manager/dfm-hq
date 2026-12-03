@@ -96,6 +96,38 @@ export function createTerrain(scene:THREE.Scene){
   const bollard=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,.9,8),bollardMat);bollard.position.set(x,.45,z);bollard.castShadow=true;scene.add(bollard);
   const cap=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.08,8),new THREE.MeshStandardMaterial({color:0x91d52d,emissive:0x334d12}));cap.position.set(x,.91,z);scene.add(cap);
  }
+ // Additional low-maintenance landscape structure around the car park and clubhouse arrival.
+ // Shrub clusters add a continuous planted edge instead of isolated single spheres.
+ const shrubMat=new THREE.MeshStandardMaterial({color:0x285c37,roughness:1});
+ const accentShrub=new THREE.MeshStandardMaterial({color:0x5d873d,roughness:1});
+ const shrubCluster=(x:number,z:number,count=5,spacing=1.25)=>{
+  for(let i=0;i<count;i++){
+   const s=.55+(i%3)*.12;
+   const bush=new THREE.Mesh(new THREE.IcosahedronGeometry(.75*s,1),i%2?shrubMat:accentShrub);
+   bush.scale.set(1.25,.72,1);bush.position.set(x+(i-(count-1)/2)*spacing,.48,z+(i%2)*.35);
+   bush.castShadow=true;scene.add(bush);
+  }
+ };
+ shrubCluster(-103,5,7);shrubCluster(-103,49,7);shrubCluster(-66,53,9);
+ shrubCluster(-56,11,5);shrubCluster(-56,43,5);
+ shrubCluster(-28,70,7);shrubCluster(28,70,7);shrubCluster(28,101,7);
+ // Small ornamental trees and shrubs define the pedestrian arrival while keeping parking bays clear.
+ for(const [x,z] of [[-30,68],[-30,104],[30,68],[30,104],[-18,104],[18,104]] as [number,number][])tree(x,z,.72);
+ // Full-height pedestrian-scale street lights on the access road, each with a warm pool of light.
+ const poleMat=new THREE.MeshStandardMaterial({color:0x252b27,metalness:.45,roughness:.5});
+ const lampHeadMat=new THREE.MeshStandardMaterial({color:0xece8d6,emissive:0x9d8d58,emissiveIntensity:.45});
+ for(const z of [118,136,154]){
+  const x=9.7;
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,5.2,8),poleMat);pole.position.set(x,2.6,z);pole.castShadow=true;scene.add(pole);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(1.2,.09,.09),poleMat);arm.position.set(x-.55,5.05,z);scene.add(arm);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(.65,.16,.42),lampHeadMat);head.position.set(x-1.05,4.98,z);scene.add(head);
+  const light=new THREE.PointLight(0xffe5b5,1.1,12,2);light.position.set(x-1.05,4.7,z);scene.add(light);
+ }
+ // Low bollard lights continue the walkway illumination around the clubhouse frontage.
+ for(const [x,z] of [[-58,22],[-55,48],[-42,63],[-28,80]] as [number,number][]){
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(.1,.13,.72,8),poleMat);post.position.set(x,.36,z);scene.add(post);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.08,8),lampHeadMat);cap.position.set(x,.75,z);scene.add(cap);
+ }
  // Site ambience: light atmospheric distance falloff and a neutral sky backdrop.
  scene.fog=new THREE.Fog(0x9aa79a,185,310);
  return ground;
