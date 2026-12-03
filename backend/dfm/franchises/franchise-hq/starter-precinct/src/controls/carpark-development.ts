@@ -62,5 +62,6 @@ export function createCarparkStructure(profile:CarparkProfile):THREE.Group{
   }
  }
  add(3,.35,.6,0,.55,9.2,green);
+ group.scale.setScalar(Math.max(.75,Math.sqrt(profile.capacity/120)));
  return group;
 }
