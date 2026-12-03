@@ -2,3 +2,7 @@
 .fd-control-row input[type="number"]{width:100%;min-height:42px;padding:0 10px;border:1px solid #ffffff35;border-radius:0;background:#0c100c;color:#f1f4eb;font-size:10px}
 .fd-control-row input[type="range"]{width:100%;accent-color:#c7ff00}
 .fd-table-footnote{margin:9px 0 0;color:#828b7d;font-size:8px;line-height:1.5}
+
+.fd-ceiling button,.fd-level-list article button{min-height:36px;padding:8px 10px;border:1px solid #c7ff0066;background:#c7ff0010;color:#c7ff00;font-size:8px;font-weight:900;letter-spacing:.08em}
+.fd-ceiling button:disabled{opacity:.35;cursor:not-allowed}
+.fd-level-list article button{margin-left:auto;border-color:#ffffff30;background:transparent;color:#c2c9bb}
