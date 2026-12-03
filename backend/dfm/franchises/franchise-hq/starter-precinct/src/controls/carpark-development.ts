@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 export type CarparkMethod = "Surface" | "Above-ground multi-storey" | "Underground";
-export type CarparkRegion = "Metro HQ" | "Inner Urban" | "Suburban" | "Coastal" | "Regional" | "Rural" | "Remote";
+export type CarparkRegion = "Metro CBD" | "Inner Urban" | "Suburban" | "Coastal" | "Regional" | "Rural" | "Remote";
 export type CarparkProfile = { method: CarparkMethod; levels: 1 | 2 | 3 | 4; capacity: number; region: CarparkRegion };
 export const CARPARK_METHODS: CarparkMethod[] = ["Surface","Above-ground multi-storey","Underground"];
 export const CARPARK_LEVELS = [1,2,3,4] as const;
