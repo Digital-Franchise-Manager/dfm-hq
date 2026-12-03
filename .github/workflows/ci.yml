@@ -75,3 +75,5 @@ jobs:
         run: python -m unittest discover -s backend/dfm/sports/drl/tests -t . -p "test_*.py"
       - name: Run player identity reconciliation tests
         run: python -m unittest discover -s backend/dfm/sports/drl/nrl/extractor/tests -p "test_*.py"
+      - name: Run NRL historical extractor and collector tests
+        run: python -m unittest discover -s backend/dfm/sports/drl/nrl/extractors/tests -p "test_*.py"
