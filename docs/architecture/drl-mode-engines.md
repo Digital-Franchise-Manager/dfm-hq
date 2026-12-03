@@ -25,7 +25,7 @@ Each mode has a separate article repository boundary and feed. Classic covers re
 
 ## Persistence and deployment
 
-Persistence is represented by injected repository interfaces. No live JARVIS schema or table names are assumed, and no migrations, credentials, Cloudflare settings or production routes are added. API mounting requires a separately verified authenticated host integration.
+Persistence is represented by injected repository interfaces. The Supabase source layer now includes isolated Classic and Draft league membership tables and newsroom read RPCs under `supabase/dfm/sports/drl/{classic,draft}/`, with shared JWT-verified Edge Function source under `core/functions/`. The frontend invokes this read service using the current Supabase Auth session. These files remain un-applied drafts: no hosted JARVIS schema, Edge Function deployment, credentials, Cloudflare settings or production mutation is included. League creation and joining still require their own approved implementation.
 
 
 See [DRL Newsroom Operating Specification](drl-newsroom.md) for the publication surfaces, Tuesday workflow, matchup presentation and award eligibility rules.

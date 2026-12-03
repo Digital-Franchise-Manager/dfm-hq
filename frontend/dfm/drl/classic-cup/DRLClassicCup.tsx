@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AwardsPanel } from "./core/awards_engine";
 import { LeagueLadderPanel, OverallRankingsPanel, type RankingScope } from "./core/ladder_engine";
 import { LockoutNotice } from "./core/lockout_engine";
 import { ClassicCupNewsroomPanel, LeagueNewsPanel } from "./core/newsroom";
 import { PlayerProfilePanel, RosterPanel } from "./core/squad_engine";
 import { MarketplacePanel, TradeStatus } from "./core/trade_engine";
+import { listDrlLeagues, type DrlLeagueSummary } from "../../../src/utils/drlNewsroomClient";
 import "./DRLClassicCup.css";
 
 type Screen = "dashboard" | "newsroom" | "roster" | "marketplace" | "rankings" | "leagues" | "active-leagues" | "create-league" | "join-leagues" | "league";
@@ -31,10 +32,29 @@ export default function DRLClassicCup({ onExit }: Props) {
   const [notice, setNotice] = useState("");
   const [fixtureRound, setFixtureRound] = useState(1);
   const [fixtureTouchStart, setFixtureTouchStart] = useState<number | null>(null);
+  const [activeLeagues, setActiveLeagues] = useState<DrlLeagueSummary[]>([]);
+  const [selectedLeague, setSelectedLeague] = useState<DrlLeagueSummary | null>(null);
+  const [loadingLeagues, setLoadingLeagues] = useState(false);
+  const [leagueLoadError, setLeagueLoadError] = useState("");
   const fixtureSwipeProps = { onTouchStart: (event: React.TouchEvent<HTMLElement>) => setFixtureTouchStart(event.touches[0]?.clientX ?? null), onTouchEnd: (event: React.TouchEvent<HTMLElement>) => { if (fixtureTouchStart === null) return; const delta = (event.changedTouches[0]?.clientX ?? fixtureTouchStart) - fixtureTouchStart; if (Math.abs(delta) > 55) setFixtureRound((round) => Math.max(1, Math.min(30, round + (delta < 0 ? 1 : -1)))); setFixtureTouchStart(null); } };
 
   const navigate = (next: Screen) => { setNotice(""); setScreen(next); };
-  const openLeaguePreview = () => { setLeagueTab("news"); navigate("league"); };
+  const openLeague = (league: DrlLeagueSummary) => { setSelectedLeague(league); setLeagueTab("news"); navigate("league"); };
+
+  useEffect(() => {
+    if (screen !== "active-leagues") return;
+    let cancelled = false;
+    setLoadingLeagues(true);
+    setLeagueLoadError("");
+    listDrlLeagues("classic").then((leagues) => {
+      if (!cancelled) setActiveLeagues(leagues);
+    }).catch((error: unknown) => {
+      if (!cancelled) setLeagueLoadError(error instanceof Error ? error.message : "Unable to load Classic leagues.");
+    }).finally(() => {
+      if (!cancelled) setLoadingLeagues(false);
+    });
+    return () => { cancelled = true; };
+  }, [screen]);
   const goBack = () => {
     if (screen === "dashboard") { onExit(); return; }
     if (screen === "active-leagues" || screen === "create-league" || screen === "join-leagues") { navigate("leagues"); return; }
@@ -78,7 +98,12 @@ export default function DRLClassicCup({ onExit }: Props) {
       <button type="button" className="drlcc-destination" onClick={() => navigate("join-leagues")}><span>03 / FIND A COMPETITION</span><strong>JOIN LEAGUES</strong><small>Find an eligible public or private league</small><b>FIND A LEAGUE ↗</b></button>
     </div></>;
   } else if (screen === "active-leagues") {
-    content = <><div className="drlcc-page-title"><span>CLASSIC CUP / LEAGUES</span><h1>ACTIVE LEAGUES</h1><p>Your current Classic Cup league memberships.</p></div><div className="drlcc-empty"><strong>ACTIVE LEAGUE SERVICE NOT CONNECTED</strong><p>Your existing league memberships will be listed here after the authenticated league service is connected. No sample leagues are shown.</p><button type="button" className="drlcc-secondary-button" onClick={openLeaguePreview}>PREVIEW LEAGUE WORKSPACE</button><small>Preview only — this does not create or join a league.</small></div></>;
+    content = <><div className="drlcc-page-title"><span>CLASSIC CUP / AUTHENTICATED MEMBERSHIPS</span><h1>ACTIVE LEAGUES</h1><p>Only leagues attached to your signed-in account are listed.</p></div>
+      {loadingLeagues && <div className="drlcc-empty"><strong>LOADING CLASSIC LEAGUES</strong><p>Checking your authenticated league memberships.</p></div>}
+      {leagueLoadError && <div className="drlcc-empty" role="alert"><strong>LEAGUES COULD NOT BE LOADED</strong><p>{leagueLoadError}</p></div>}
+      {!loadingLeagues && !leagueLoadError && activeLeagues.length === 0 && <div className="drlcc-empty"><strong>NO ACTIVE CLASSIC LEAGUES</strong><p>No active Classic Cup league memberships were found for this account.</p></div>}
+      <div className="drlcc-dashboard-grid">{activeLeagues.map((league) => <button key={league.id} type="button" className="drlcc-destination" onClick={() => openLeague(league)}><span>CLASSIC CUP / {league.memberRole.toUpperCase()}</span><strong>{league.name}</strong><small>{league.visibility.toUpperCase()} LEAGUE</small><b>OPEN LEAGUE NEWS ↗</b></button>)}</div>
+    </>;
   } else if (screen === "create-league") {
     content = <><div className="drlcc-page-title"><span>CLASSIC CUP / LEAGUES</span><h1>CREATE LEAGUES</h1><p>Configure a new Classic Cup league.</p></div><form className="drlcc-form" onSubmit={(event) => { event.preventDefault(); setNotice("League creation is not connected. No league has been created or saved."); }}>
       <label>LEAGUE NAME<input value={leagueName} onChange={(event) => setLeagueName(event.target.value)} placeholder="Enter league name" required maxLength={60} /></label>
@@ -94,9 +119,9 @@ export default function DRLClassicCup({ onExit }: Props) {
       <button type="submit" className="drlcc-primary-button" disabled={!joinCode.trim() && !leagueSearch.trim()}>CONTINUE</button>
     </form>{notice && <p className="drlcc-feedback" role="status">{notice}</p>}</>;
   } else {
-    content = <><div className="drlcc-page-title"><span>CLASSIC CUP / LEAGUE WORKSPACE PREVIEW</span><h1>LEAGUE DASHBOARD</h1><p>League-specific facilities. Roster and Marketplace open the same shared Classic Cup modules.</p></div>
+    content = <><div className="drlcc-page-title"><span>CLASSIC CUP / SELECTED LEAGUE</span><h1>{selectedLeague?.name ?? "LEAGUE DASHBOARD"}</h1><p>Private league facilities and publications for your selected Classic Cup membership.</p></div>
       <nav className="drlcc-league-tabs" aria-label="League navigation">{leagueTabs.map((tab) => <button type="button" key={tab.id} className={leagueTab === tab.id ? "is-active" : ""} onClick={() => setLeagueTab(tab.id)}>{tab.label}</button>)}</nav>
-      {leagueTab === "news" && <LeagueNewsPanel leagueName={leagueName || "LEAGUE NAME"} />}
+      {leagueTab === "news" && <LeagueNewsPanel leagueId={selectedLeague?.id ?? null} leagueName={selectedLeague?.name ?? "LEAGUE NAME"} />}
       {leagueTab === "chatroom" && <section className="drlcc-panel"><div className="drlcc-panel-heading"><span>LEAGUE COMMUNICATION</span><h2>CHATROOM / COACHES BOX</h2></div><div className="drlcc-empty"><strong>CHAT SERVICE NOT CONNECTED</strong><p>League members' conversations and announcements will appear here when the secured Coaches Box service is connected.</p></div></section>}
       {leagueTab === "roster" && <><div className="drlcc-two-column"><RosterPanel onPlayerSelect={() => setNotice("Player details require the connected roster feed.")} /><PlayerProfilePanel /></div><LockoutNotice context="League roster actions" /></>}
       {leagueTab === "fixture" && <section className="drlcc-panel drlcc-round-swipe" {...fixtureSwipeProps}><div className="drlcc-panel-heading"><span>SELECTED LEAGUE</span><h2>FIXTURE</h2></div><div className="drlcc-round-stepper"><button type="button" onClick={() => setFixtureRound((round) => Math.max(1, round - 1))} disabled={fixtureRound === 1}>← PREVIOUS ROUND</button><strong>ROUND {fixtureRound}</strong><button type="button" onClick={() => setFixtureRound((round) => Math.min(30, round + 1))} disabled={fixtureRound === 30}>NEXT ROUND →</button></div><div className="drlcc-empty"><strong>FIXTURE SERVICE NOT CONNECTED</strong><p>League matchups and round schedules will appear here when the fixture service is connected.</p></div></section>}

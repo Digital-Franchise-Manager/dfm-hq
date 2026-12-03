@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { listDrlLeagueNews, type DrlNewsArticle } from "../../../../../src/utils/drlNewsroomClient";
 
 export type MatchupPlayer = {
   referenceNumber: number;
@@ -135,13 +136,33 @@ export function ClassicCupNewsroomPanel({
 }
 
 export function LeagueNewsPanel({
-  leagueName = "LEAGUE NAME", matchups = [], articles = [], awards = [],
+  leagueId = null, leagueName = "LEAGUE NAME", matchups = [], articles = [], awards = [],
 }: {
+  leagueId?: string | null;
   leagueName?: string;
   matchups?: readonly ClassicWeeklyMatchup[];
   articles?: readonly ClassicNewsItem[];
   awards?: readonly ClassicAwardSummary[];
 }) {
+  const [publishedArticles, setPublishedArticles] = useState<DrlNewsArticle[]>([]);
+  const [loadingPublished, setLoadingPublished] = useState(false);
+  const [publishedError, setPublishedError] = useState("");
+
+  useEffect(() => {
+    if (!leagueId) { setPublishedArticles([]); return; }
+    let cancelled = false;
+    setLoadingPublished(true);
+    setPublishedError("");
+    listDrlLeagueNews("classic", leagueId).then((items) => {
+      if (!cancelled) setPublishedArticles(items);
+    }).catch((reason: unknown) => {
+      if (!cancelled) setPublishedError(reason instanceof Error ? reason.message : "Unable to load this Classic newsroom.");
+    }).finally(() => {
+      if (!cancelled) setLoadingPublished(false);
+    });
+    return () => { cancelled = true; };
+  }, [leagueId]);
+
   return <section className="drlcc-panel">
     <div className="drlcc-panel-heading"><span>SELECTED LEAGUE</span><h2>{leagueName} NEWSROOM</h2></div>
     <section className="drl-newsroom-section">
@@ -163,6 +184,17 @@ export function LeagueNewsPanel({
       <h3>CLASSIC NRL NEWS &amp; ANALYSIS</h3>
       {articles.length ? articles.map((article, index) => <article className="drl-newsroom-article" key={article.title + index}><span>{article.category}{article.publishedAt ? " · " + article.publishedAt : ""}</span><h4>{article.title}</h4><p>{article.summary}</p></article>)
         : <div className="drlcc-empty"><strong>EDITORIAL FEED NOT CONNECTED</strong><p>Injuries, transfers, contract reports, suspensions, retirements, player form, match previews, results and post-game analysis will appear when verified source material is available.</p></div>}
+    </section>
+    <section className="drl-newsroom-section">
+      <h3>SELECTED LEAGUE PUBLICATIONS</h3>
+      {loadingPublished && <div className="drlcc-empty"><strong>LOADING LEAGUE PUBLICATIONS</strong><p>Retrieving verified articles for this membership.</p></div>}
+      {publishedError && <div className="drlcc-empty" role="alert"><strong>NEWSROOM ACCESS UNAVAILABLE</strong><p>{publishedError}</p></div>}
+      {!loadingPublished && !publishedError && publishedArticles.length === 0 && <div className="drlcc-empty"><strong>NO PUBLISHED LEAGUE ARTICLES</strong><p>This Classic league has no published newsroom articles yet.</p></div>}
+      {publishedArticles.map((article) => <article className="drl-newsroom-article" key={article.articleId}>
+        <span>ROUND {article.roundNumber} · {article.category.replaceAll("_", " ").toUpperCase()}</span>
+        <h4>{article.title}</h4><p>{article.summary}</p><p>{article.content}</p>
+        <small>{new Date(article.createdAt).toLocaleString()}</small>
+      </article>)}
     </section>
   </section>;
 }

@@ -8,3 +8,8 @@ max_rows = 1000
 
 [db]
 major_version = 17
+
+# DRL league newsroom stays inside the sport-owned Supabase workspace.
+# JWT verification remains enabled (the default).
+[functions.drl-league-newsroom]
+entrypoint = './dfm/sports/drl/core/functions/league-newsroom/index.ts'
