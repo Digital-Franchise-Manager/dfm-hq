@@ -2,7 +2,8 @@ import * as THREE from "three";
 
 export type CarparkMethod = "Surface" | "Above-ground multi-storey" | "Underground";
 export type CarparkRegion = "Metro CBD" | "Inner Urban" | "Suburban" | "Coastal" | "Regional" | "Rural" | "Remote";
-export type CarparkProfile = { method: CarparkMethod; levels: 1 | 2 | 3 | 4; capacity: number; region: CarparkRegion };
+export type CarparkAssetRank = "Local" | "District" | "Regional" | "State" | "National" | "International" | "Elite";
+export type CarparkProfile = { method: CarparkMethod; levels: 1 | 2 | 3 | 4; capacity: number; region: CarparkRegion; assetRank: CarparkAssetRank };
 export const CARPARK_METHODS: CarparkMethod[] = ["Surface","Above-ground multi-storey","Underground"];
 export const CARPARK_LEVELS = [1,2,3,4] as const;
 export const CARPARK_METHOD_FACTORS: Record<CarparkMethod,number> = {"Surface":0.72,"Above-ground multi-storey":1.12,"Underground":1.85};
