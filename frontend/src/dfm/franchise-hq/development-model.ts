@@ -26,15 +26,15 @@ const CARPARK_METHOD_FACTOR: Record<CarparkMethod,number> = {"Surface":0.72,"Abo
 export function assetRankCostFactor(assetRank:AssetRank):number{return 1+ASSET_RANKS.indexOf(assetRank)*.16;}
 
 export function maximumAssetRank(clubRank:ClubRank):AssetRank{
- const clubIndex=CLUB_RANKS.indexOf(clubRank);
- const assetRankIndex=MAX_ASSET_RANK_INDEX_BY_CLUB[clubIndex] ?? 1;
- return ASSET_RANKS[assetRankIndex] ?? "District";
+ const clubIndex=Math.max(0,CLUB_RANKS.indexOf(clubRank));
+ const maxAssetRankIndex=MAX_ASSET_RANK_INDEX_BY_CLUB[clubIndex] ?? 1;
+ return ASSET_RANKS[maxAssetRankIndex] ?? "District";
 }
 export function isAssetRankEligible(clubRank:ClubRank,assetRank:AssetRank):boolean{
  return ASSET_RANKS.indexOf(assetRank)<=(MAX_ASSET_RANK_INDEX_BY_CLUB[CLUB_RANKS.indexOf(clubRank)] ?? 1);
 }
 export function highestRecruitableStaffLevel(clubRank:ClubRank):StaffLevel{
- const clubIndex=CLUB_RANKS.indexOf(clubRank);
+ const clubIndex=Math.max(0,CLUB_RANKS.indexOf(clubRank));
  const staffLevelIndex=STAFF_UNLOCK_INDEX_BY_CLUB[clubIndex] ?? 0;
  return STAFF_LEVELS[staffLevelIndex] ?? "Local";
 }
