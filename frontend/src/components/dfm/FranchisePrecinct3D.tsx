@@ -47,14 +47,14 @@ type BuildingDefinition = {
 };
 
 const buildingInfo: BuildingDefinition[] = [
-  { id: "clubhouse", label: "CLUBHOUSE", x: -112, z: -83, w: 24, d: 16, h: 8, zone: "ATHLETE & COMMUNITY" },
-  { id: "training", label: "TRAINING CENTRE", x: 112, z: -83, w: 26, d: 18, h: 9, zone: "HIGH PERFORMANCE" },
-  { id: "medical", label: "MEDICAL CENTRE", x: -119, z: 0, w: 20, d: 15, h: 7, zone: "ATHLETE & COMMUNITY" },
-  { id: "equipment", label: "EQUIPMENT & OPERATIONS", x: 119, z: 0, w: 19, d: 15, h: 6, zone: "OPERATIONS" },
-  { id: "transport", label: "TRANSPORT DEPOT", x: -112, z: 83, w: 23, d: 16, h: 7, zone: "SERVICE & LOGISTICS" },
-  { id: "hotel", label: "TEAM HOTEL", x: -48, z: -137, w: 23, d: 17, h: 15, zone: "VISITOR & HOSPITALITY" },
-  { id: "merchandise", label: "MERCHANDISE", x: 48, z: -137, w: 19, d: 14, h: 7, zone: "VISITOR & HOSPITALITY" },
-  { id: "club", label: "LEAGUES CLUB", x: 112, z: 83, w: 27, d: 19, h: 10, zone: "COMMUNITY & HOSPITALITY" },
+  { id: "clubhouse", label: "CLUBHOUSE", x: -128, z: -82, w: 24, d: 16, h: 8, zone: "ATHLETE & COMMUNITY" },
+  { id: "training", label: "TRAINING CENTRE", x: 128, z: -82, w: 26, d: 18, h: 9, zone: "HIGH PERFORMANCE" },
+  { id: "medical", label: "MEDICAL CENTRE", x: -128, z: 0, w: 20, d: 15, h: 7, zone: "ATHLETE & COMMUNITY" },
+  { id: "equipment", label: "EQUIPMENT & OPERATIONS", x: 128, z: 0, w: 19, d: 15, h: 6, zone: "OPERATIONS" },
+  { id: "transport", label: "TRANSPORT DEPOT", x: -128, z: 82, w: 23, d: 16, h: 7, zone: "SERVICE & LOGISTICS" },
+  { id: "hotel", label: "TEAM HOTEL", x: -50, z: -145, w: 23, d: 17, h: 15, zone: "VISITOR & HOSPITALITY" },
+  { id: "merchandise", label: "MERCHANDISE", x: 50, z: -145, w: 19, d: 14, h: 7, zone: "VISITOR & HOSPITALITY" },
+  { id: "club", label: "LEAGUES CLUB", x: 128, z: 82, w: 27, d: 19, h: 10, zone: "COMMUNITY & HOSPITALITY" },
   { id: "franchise-hq", label: "FRANCHISE HQ", x: 0, z: 145, w: 27, d: 18, h: 12, zone: "ADMINISTRATION" }
 ];
 
@@ -169,7 +169,7 @@ export default function FranchisePrecinct3D({
       return mesh;
     };
 
-    const ground = new Mesh(new PlaneGeometry(360, 340), outerGrass);
+    const ground = new Mesh(new PlaneGeometry(400, 400), outerGrass);
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.22;
     scene.add(ground);
@@ -295,10 +295,10 @@ export default function FranchisePrecinct3D({
     // MASTERPLANNED PRECINCT CIRCULATION. Roads and pedestrian routes form an
     // outer access loop, never crossing the field's protected exclusion zone.
     // -------------------------------------------------------------------------
-    addRoad(0, -112, 286, 10);
-    addRoad(0, 112, 286, 10);
-    addRoad(-143, 0, 10, 234);
-    addRoad(143, 0, 10, 234);
+    addRoad(0, -165, 340, 10);
+    addRoad(0, 165, 340, 10);
+    addRoad(-174, 0, 10, 340);
+    addRoad(174, 0, 10, 340);
     addRoad(-92, -82, 78, 7);
     addRoad(92, -82, 78, 7);
     addRoad(-92, 82, 78, 7);
