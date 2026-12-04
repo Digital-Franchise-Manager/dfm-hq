@@ -195,10 +195,9 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
     };
     const onPointerMove=(event:PointerEvent)=>{
       if(!pointers.has(event.pointerId))return;
-      const old=pointers.get(event.pointerId)!;
       pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
       if(pointers.size===2){
-        const pts=[...pointers.values()],next=distance(pts[0],pts[1]);
+        const pts=[...pointers.values()],next=distance(pts[0]!,pts[1]!);
         if(pinchDistance>0)radius=MathUtils.clamp(radius+(pinchDistance-next)*.22,48,155);
         pinchDistance=next;moved=true;placeCamera();return;
       }
