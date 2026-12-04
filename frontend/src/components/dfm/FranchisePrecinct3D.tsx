@@ -258,12 +258,13 @@ export default function FranchisePrecinct3D({
     const addGrandstand = (z: number, facing: "NORTH" | "SOUTH", length: number) => {
       const direction = facing === "NORTH" ? -1 : 1;
       addBox(scene, length + 8, 0.8, 17, concrete, 0, 0.4, z);
+      const seatLight = mat("#d5ddd2");
       for (let row = 0; row < 6; row++) {
         const rowZ = z + direction * (row * 2.1 - 4.8);
         const rowY = 1.1 + row * 0.72;
         addBox(scene, length, 0.55, 1.25, dark, 0, rowY, rowZ);
         for (let seat = -length / 2 + 2; seat < length / 2 - 1; seat += 2.2) {
-          addBox(scene, 1.45, 0.48, 0.8, row % 2 === 0 ? lime : mat("#d5ddd2"), seat, rowY + 0.38, rowZ);
+          addBox(scene, 1.45, 0.48, 0.8, row % 2 === 0 ? lime : seatLight, seat, rowY + 0.38, rowZ);
         }
       }
       const roofZ = z + direction * 7.8;
@@ -299,23 +300,21 @@ export default function FranchisePrecinct3D({
     addRoad(0, 165, 340, 10);
     addRoad(-174, 0, 10, 340);
     addRoad(174, 0, 10, 340);
-    addRoad(-92, -82, 78, 7);
-    addRoad(92, -82, 78, 7);
-    addRoad(-92, 82, 78, 7);
-    addRoad(92, 82, 78, 7);
-    addRoad(0, 137, 10, 42);
-    addRoad(-92, 0, 10, 72);
-    addRoad(92, 0, 10, 72);
+    addRoad(-94, 0, 10, 250);
+    addRoad(94, 0, 10, 250);
+    addRoad(0, -116, 198, 10);
+    addRoad(0, 116, 198, 10);
 
     // Main arrival boulevard and public forecourt, separated from the stadium run-off.
-    addPath(0, 158, 18, 30);
-    addPath(-48, -105, 44, 5);
-    addPath(48, -105, 44, 5);
-    addPath(-119, -59, 5, 36);
-    addPath(119, -59, 5, 36);
-    addPath(-119, 59, 5, 36);
-    addPath(119, 59, 5, 36);
-    addPath(0, 105, 88, 6);
+    addPath(-128, -101, 8, 20);
+    addPath(128, -101, 8, 20);
+    addPath(-128, 60, 8, 100);
+    addPath(128, 60, 8, 100);
+    addPath(-128, 101, 8, 20);
+    addPath(128, 101, 8, 20);
+    addPath(-50, -157.5, 8, 5);
+    addPath(50, -157.5, 8, 5);
+    addPath(0, 158, 8, 6);
 
     // -------------------------------------------------------------------------
     // ARCHITECTURAL BUILDINGS: coherent modern sports-campus language with
@@ -329,6 +328,8 @@ export default function FranchisePrecinct3D({
 
       const group = new Group();
       group.position.set(info.x, 0, info.z);
+      // Northern facilities face outward toward their northern access roads.
+      if (info.z < 0) group.rotation.y = Math.PI;
       group.userData.buildingId = info.id;
 
       const foundation = addBox(group, info.w + 2, 0.3, info.d + 2, concrete, 0, 0.15, 0);
@@ -401,12 +402,10 @@ export default function FranchisePrecinct3D({
       }
       addBox(scene, width - 2, 0.12, 1.5, lime, x, 0.05, z + depth / 2 - 1.2);
     };
-    addParking(-132, -24, 9, 7);
-    addParking(132, -24, 9, 7);
-    addParking(-132, 108, 8, 5);
-    addParking(132, 108, 8, 5);
-    addParking(-48, -157, 8, 4);
-    addParking(48, -157, 8, 4);
+    addParking(-155, 0, 7, 7);
+    addParking(155, 0, 7, 7);
+    addParking(-80, -145, 8, 4);
+    addParking(80, -145, 8, 4);
 
     const treeMat = mat("#285a35");
     const trunkMat = mat("#76543a");
@@ -437,13 +436,12 @@ export default function FranchisePrecinct3D({
       }
     };
 
-    addGarden(-112, -105, 38, 5);
-    addGarden(112, -105, 38, 5);
-    addGarden(-112, 105, 38, 5);
-    addGarden(112, 105, 38, 5);
-    addGarden(-48, -164, 34, 5);
-    addGarden(48, -164, 34, 5);
-    addGarden(0, 166, 54, 5);
+    addGarden(-128, -105, 34, 5);
+    addGarden(128, -105, 34, 5);
+    addGarden(-128, 105, 34, 5);
+    addGarden(128, 105, 34, 5);
+    addGarden(-50, -125, 30, 4);
+    addGarden(50, -125, 30, 4);
 
     const treePositions: Array<[number, number]> = [
       [-155, -92], [-155, -55], [-155, 55], [-155, 92],
@@ -452,12 +450,6 @@ export default function FranchisePrecinct3D({
       [-126, -145], [126, -145], [-126, 145], [126, 145]
     ];
     for (const [x, z] of treePositions) addTree(x, z, 0.9);
-
-    // Low planting strips and forecourts frame buildings without obstructing access.
-    for (const info of buildingInfo) {
-      const gardenZ = info.z + (info.z < 0 ? 1 : -1) * (info.d / 2 + 7);
-      addGarden(info.x, gardenZ, Math.min(info.w + 10, 42), 3.2);
-    }
 
     // -------------------------------------------------------------------------
     // INTERACTION: facility raycasting, touch orbit, pinch zoom and wheel zoom.
