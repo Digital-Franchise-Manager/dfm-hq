@@ -144,7 +144,6 @@ export default function FranchisePrecinct3D({
     const turf = mat("#397b3d");
     const outerGrass = mat("#557d4d");
     const road = mat("#303838");
-    const roadMarking = mat("#d9ded2");
     const pathMaterial = mat("#c5c9bd");
     const concrete = mat("#aeb8ad");
     const dark = mat("#202a28");
@@ -218,6 +217,9 @@ export default function FranchisePrecinct3D({
       0
     );
     field.userData.buildingId = "stadium";
+    const inGoalTurf = mat("#326d38");
+    addBox(scene, FIELD.inGoalLength, 0.02, FIELD.width - 0.4, inGoalTurf, -FIELD.tryLine - FIELD.inGoalLength / 2, 0.125, 0);
+    addBox(scene, FIELD.inGoalLength, 0.02, FIELD.width - 0.4, inGoalTurf, FIELD.tryLine + FIELD.inGoalLength / 2, 0.125, 0);
 
     // Touchlines, dead-ball lines, try lines, halfway and the 10 m interval markings.
     addBox(scene, FIELD.deadBallLine * 2, 0.045, 0.22, white, 0, 0.14, -FIELD.halfWidth);
