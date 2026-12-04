@@ -194,3 +194,6 @@
   .fd-precinct-map{grid-template-rows:repeat(4,minmax(76px,1fr));min-height:410px}
   .fd-extra-costs article{grid-template-columns:1fr}
 }
+
+.fd-staff-list article button{margin-top:10px;min-height:32px;padding:7px 9px;border:1px solid #c7ff0066;background:#c7ff000c;color:#c7ff00;font-size:7px;font-weight:900;letter-spacing:.08em}
+.fd-staff-list article button:disabled{border-color:#ffffff20;background:#ffffff06;color:#7f897b;opacity:1}
