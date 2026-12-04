@@ -24,7 +24,7 @@ const assetNames = ["Playing fields & stadium","Clubhouse & canteen","Training &
 const money = (n:number) => new Intl.NumberFormat("en-AU",{style:"currency",currency:"AUD",maximumFractionDigits:0}).format(n);
 
 export default function FranchiseDevelopment({ onBack }: { onBack: () => void }) {
-  const [section,setSection] = useState("Executive");
+  const [section,setSection] = useState("Overview");
   const [clubRank,setClubRank] = useState<ClubRank>("Grassroots Club");
   const [region,setRegion] = useState<Region>("Suburban");
   const [assetRank,setAssetRank] = useState<AssetRank>("Local");
@@ -56,13 +56,111 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
   const chosenRankIndex = ASSET_RANKS.indexOf(assetRank);
   const canUpgrade = chosenRankIndex <= maxRank;
   const setSafeRank = (next:AssetRank) => { if(ASSET_RANKS.indexOf(next)<=maxRank)setAssetRank(next); };
-  const nav = ["Executive","Staff & Recruitment","Club Progression","Asset Portfolio","Precinct Planning","Carpark Development","Regional Economics","Financial Management"];
+  const nav = [
+    { label: "Overview", target: "Overview", children: [] },
+    { label: "Staff", target: "Executive", children: [
+      { label: "Executive Management", target: "Executive" },
+      { label: "Departments & Positions", target: "Departments & Positions" },
+      { label: "Staff Directory", target: "Staff Directory" },
+      { label: "Recruitment & Hiring", target: "Staff & Recruitment" },
+      { label: "Professional Levels", target: "Professional Levels" },
+      { label: "Contracts & Wages", target: "Contracts & Wages" },
+      { label: "Staff Performance", target: "Staff Performance" }
+    ] },
+    { label: "Football Operations", target: "Football Department", children: [
+      { label: "Football Department", target: "Football Department" },
+      { label: "Coaching & Development", target: "Coaching & Development" },
+      { label: "Player Roster", target: "Player Roster" },
+      { label: "Recruitment & Scouting", target: "Recruitment & Scouting" },
+      { label: "Medical & Welfare", target: "Medical & Welfare" },
+      { label: "Performance & Analysis", target: "Performance & Analysis" },
+      { label: "Selection & Team Management", target: "Selection & Team Management" }
+    ] },
+    { label: "Club Development", target: "Club Progression", children: [
+      { label: "Club Progression", target: "Club Progression" },
+      { label: "Precinct Masterplan", target: "Precinct Planning" },
+      { label: "Buildings & Facilities", target: "Buildings & Facilities" },
+      { label: "Carpark Development", target: "Carpark Development" },
+      { label: "Asset Portfolio", target: "Asset Portfolio" },
+      { label: "Construction & Maintenance", target: "Construction & Maintenance" },
+      { label: "Regional Economics", target: "Regional Economics" }
+    ] },
+    { label: "Operations", target: "Transport & Fleet", children: [
+      { label: "Transport & Fleet", target: "Transport & Fleet" },
+      { label: "Travel & Accommodation", target: "Travel & Accommodation" },
+      { label: "Equipment & Inventory", target: "Equipment & Inventory" },
+      { label: "Match-Day Operations", target: "Match-Day Operations" },
+      { label: "Clubhouse Operations", target: "Clubhouse Operations" },
+      { label: "Contractors & Services", target: "Contractors & Services" },
+      { label: "Operational Maintenance", target: "Operational Maintenance" }
+    ] },
+    { label: "Finance & Commercial", target: "Financial Management", children: [
+      { label: "Financial Management", target: "Financial Management" },
+      { label: "Commercial Operations", target: "Commercial Operations" },
+      { label: "Business Portfolio", target: "Business Portfolio" },
+      { label: "Financial Reports", target: "Financial Reports" }
+    ] },
+    { label: "Governance & Approvals", target: "Pending Approvals", children: [
+      { label: "Pending Approvals", target: "Pending Approvals" },
+      { label: "Department Proposals", target: "Department Proposals" },
+      { label: "Executive Decisions", target: "Executive Decisions" },
+      { label: "Club Policies", target: "Club Policies" },
+      { label: "Reports & Submissions", target: "Reports & Submissions" },
+      { label: "Approval History", target: "Approval History" },
+      { label: "Audit & Activity Records", target: "Audit & Activity Records" }
+    ] }
+  ];
+  const activeNav = nav.find(group => group.target === section || group.children.some(item => item.target === section)) ?? nav[0];
+  const placeholderPages: Record<string,{eyebrow:string;title:string;text:string}> = {
+    "Departments & Positions": { eyebrow:"STAFF / ORGANISATIONAL STRUCTURE", title:"DEPARTMENTS & POSITIONS", text:"Define departmental structures, position descriptions, reporting relationships and approved vacancies." },
+    "Staff Directory": { eyebrow:"STAFF / EMPLOYEE RECORDS", title:"STAFF DIRECTORY", text:"A central directory for appointed employees, their roles, departments, professional levels and employment status." },
+    "Professional Levels": { eyebrow:"STAFF / PROFESSIONAL STANDARDS", title:"PROFESSIONAL LEVELS", text:"Manage Local, District, Regional, State, National, International and Elite professional standards." },
+    "Contracts & Wages": { eyebrow:"STAFF / EMPLOYMENT", title:"CONTRACTS & WAGES", text:"Manage employment terms, contract periods, wage commitments and employment costs." },
+    "Staff Performance": { eyebrow:"STAFF / PERFORMANCE", title:"STAFF PERFORMANCE", text:"Record staff assessments, performance history, development requirements and progression." },
+    "Football Department": { eyebrow:"FOOTBALL OPERATIONS", title:"FOOTBALL DEPARTMENT", text:"Manage the sporting department, its reporting structure and football staff." },
+    "Coaching & Development": { eyebrow:"FOOTBALL OPERATIONS", title:"COACHING & DEVELOPMENT", text:"Coordinate coaching appointments, training programs and player development." },
+    "Player Roster": { eyebrow:"FOOTBALL OPERATIONS", title:"PLAYER ROSTER", text:"Manage contracted players, positions, squad composition and player records." },
+    "Recruitment & Scouting": { eyebrow:"FOOTBALL OPERATIONS", title:"RECRUITMENT & SCOUTING", text:"Record recruitment targets, scouting reports and player acquisition recommendations." },
+    "Medical & Welfare": { eyebrow:"FOOTBALL OPERATIONS", title:"MEDICAL & WELFARE", text:"Manage player availability, injury records, rehabilitation and welfare information." },
+    "Performance & Analysis": { eyebrow:"FOOTBALL OPERATIONS", title:"PERFORMANCE & ANALYSIS", text:"Review player and team performance, analysis and sporting standards." },
+    "Selection & Team Management": { eyebrow:"FOOTBALL OPERATIONS", title:"SELECTION & TEAM MANAGEMENT", text:"Manage squad selection, team preparation and match-day football requirements." },
+    "Buildings & Facilities": { eyebrow:"CLUB DEVELOPMENT / FACILITY MANAGEMENT", title:"BUILDINGS & FACILITIES", text:"Manage the club's physical facilities, building catalogue, facility specifications and operational requirements." },
+    "Construction & Maintenance": { eyebrow:"CLUB DEVELOPMENT", title:"CONSTRUCTION & MAINTENANCE", text:"Track approved construction projects, delivery milestones, facility condition and maintenance requirements." },
+    "Transport & Fleet": { eyebrow:"OPERATIONS", title:"TRANSPORT & FLEET", text:"Manage club buses, vehicles, drivers, fuel, servicing and fleet costs." },
+    "Travel & Accommodation": { eyebrow:"OPERATIONS", title:"TRAVEL & ACCOMMODATION", text:"Coordinate team travel, accommodation bookings, itineraries and associated expenditure." },
+    "Equipment & Inventory": { eyebrow:"OPERATIONS", title:"EQUIPMENT & INVENTORY", text:"Track sporting equipment, uniforms, supplies, stock levels and inventory movements." },
+    "Match-Day Operations": { eyebrow:"OPERATIONS", title:"MATCH-DAY OPERATIONS", text:"Coordinate venue preparation, match-day staffing, checklists and operational requirements." },
+    "Clubhouse Operations": { eyebrow:"OPERATIONS", title:"CLUBHOUSE OPERATIONS", text:"Manage daily clubhouse activity, facilities and service requirements." },
+    "Contractors & Services": { eyebrow:"OPERATIONS", title:"CONTRACTORS & SERVICES", text:"Maintain records of external contractors, service agreements, scheduled work and costs." },
+    "Operational Maintenance": { eyebrow:"OPERATIONS", title:"OPERATIONAL MAINTENANCE", text:"Track routine servicing, repairs and outstanding operational issues." },
+    "Commercial Operations": { eyebrow:"FINANCE & COMMERCIAL", title:"COMMERCIAL OPERATIONS", text:"Manage memberships, sponsorship, merchandise, ticketing, hospitality and commercial revenue." },
+    "Business Portfolio": { eyebrow:"FINANCE & COMMERCIAL", title:"BUSINESS PORTFOLIO", text:"Manage franchise-owned businesses, their performance, staffing, maintenance and operating costs." },
+    "Financial Reports": { eyebrow:"FINANCE & COMMERCIAL", title:"FINANCIAL REPORTS", text:"Review financial statements, forecasts, budgets and departmental financial reporting." },
+    "Pending Approvals": { eyebrow:"GOVERNANCE & APPROVALS", title:"PENDING APPROVALS", text:"Review proposals awaiting the Franchise Owner's decision, including scope, costs, risks and recommendations." },
+    "Department Proposals": { eyebrow:"GOVERNANCE & APPROVALS", title:"DEPARTMENT PROPOSALS", text:"Review formal recommendations submitted by executive and departmental leaders." },
+    "Executive Decisions": { eyebrow:"GOVERNANCE & APPROVALS", title:"EXECUTIVE DECISIONS", text:"Record significant owner and executive decisions and their outcomes." },
+    "Club Policies": { eyebrow:"GOVERNANCE & APPROVALS", title:"CLUB POLICIES", text:"Maintain approved club policies, operating standards and governance requirements." },
+    "Reports & Submissions": { eyebrow:"GOVERNANCE & APPROVALS", title:"REPORTS & SUBMISSIONS", text:"Collect formal departmental reports, financial submissions and management briefings." },
+    "Approval History": { eyebrow:"GOVERNANCE & APPROVALS", title:"APPROVAL HISTORY", text:"Review approved, rejected, deferred and withdrawn proposals with their decision records." },
+    "Audit & Activity Records": { eyebrow:"GOVERNANCE & APPROVALS", title:"AUDIT & ACTIVITY RECORDS", text:"Maintain a chronological record of significant club activity, changes and authorisations." }
+  };
   return <main className="fd-shell">
     <header className="fd-header"><button onClick={onBack}>← DFM HQ</button><div><small>DFM / FRANCHISE HQ</small><strong>CLUB DEVELOPMENT & MANAGEMENT</strong></div><span>DESIGN FOUNDATION</span></header>
     <div className="fd-layout">
-      <aside className="fd-nav"><p>FRANCHISE MANAGEMENT</p>{nav.map(item=><button key={item} className={section===item?"active":""} onClick={()=>setSection(item)}>{item}</button>)}<div className="fd-nav-foot">OWNER APPROVAL REQUIRED<br/><b>NO LIVE ACCOUNT DATA</b></div></aside>
+      <aside className="fd-nav"><p>FRANCHISE MANAGEMENT</p>{nav.map((group,index)=><div className="fd-nav-group" key={group.label}><button className={activeNav.label===group.label?"fd-nav-main active":"fd-nav-main"} onClick={()=>setSection(group.target)}><span>{String(index+1).padStart(2,"0")}</span>{group.label}</button>{activeNav.label===group.label&&group.children.length>0&&<div className="fd-subnav-list">{group.children.map(item=><button key={item.label} className={section===item.target?"fd-subnav active":"fd-subnav"} onClick={()=>setSection(item.target)}>{item.label}</button>)}</div>}</div>)}<div className="fd-nav-foot">OWNER APPROVAL REQUIRED<br/><b>NO LIVE ACCOUNT DATA</b></div></aside>
       <section className="fd-main">
         <div className="fd-breadcrumb">DFM HQ / FRANCHISE HQ / {section.toUpperCase()}</div>
+        {section==="Overview" && <>
+          <Heading eyebrow="FRANCHISE HQ / CLUB SNAPSHOT" title="FRANCHISE OVERVIEW" text="Your club's four key indicators."/>
+          <div className="fd-overview-grid">
+            <article><small>RANK</small><strong>—</strong><p>Current club rank</p></article>
+            <article><small>$AUD</small><strong>—</strong><p>Available franchise funds</p></article>
+            <article><small>FANBASE</small><strong>—</strong><p>Club supporters</p></article>
+            <article><small>MEMBERS</small><strong>—</strong><p>Registered club members</p></article>
+          </div>
+          <p className="fd-overview-note">Franchise figures will appear when authorised club data is connected. The separate Classic Mode Roster Fund is excluded from franchise funds.</p>
+        </>}
+
         {section==="Executive" && <>
           <Heading eyebrow="FRANCHISE GOVERNANCE" title="EXECUTIVE STRUCTURE" text="Seven defined positions govern the franchise. Specialist heads report through Administration; the Franchise Owner retains final approval authority."/>
           <div className="fd-owner"><span>01 / FINAL AUTHORITY</span><strong>FRANCHISE OWNER</strong><p>Owns the franchise and makes final decisions on major expenditure, recruitment, construction, development and strategy.</p></div>
@@ -119,6 +217,7 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
           <div className="fd-note"><b>CONSTRUCTION WORKFORCE ECONOMIC STIMULUS</b><p>Visiting workers may generate gross revenue for franchise-owned accommodation, restaurants, Leagues Clubs, gaming operations and merchandise. Record actual captured revenue separately from construction costs, deduct the associated operating costs, and calculate net contribution. Never assume all worker spending is captured or that revenue guarantees project recovery. Gaming revenue is ledger-only; no pokies are displayed in the game.</p></div>
           <div className="fd-process"><h3>CONSTRUCTION WORKFORCE REVENUE ESTIMATOR</h3><div className="fd-control-row"><label>Visiting workers<input type="number" min="0" max="2000" value={constructionWorkers} onChange={e=>setConstructionWorkers(Math.max(0,Number(e.target.value)||0))}/></label><label>Days on site<input type="number" min="0" max="730" value={constructionDays} onChange={e=>setConstructionDays(Math.max(0,Number(e.target.value)||0))}/></label><label>Average daily spend (AUD)<input type="number" min="0" value={dailyWorkerSpend} onChange={e=>setDailyWorkerSpend(Math.max(0,Number(e.target.value)||0))}/></label></div><div className="fd-control-row"><label>Franchise revenue capture {(captureRate*100).toFixed(0)}%<input type="range" min="0" max="100" value={captureRate*100} onChange={e=>setCaptureRate(Number(e.target.value)/100)}/></label><label>Operating cost share {(operatingCostRate*100).toFixed(0)}%<input type="range" min="0" max="100" value={operatingCostRate*100} onChange={e=>setOperatingCostRate(Number(e.target.value)/100)}/></label></div><div className="fd-carpark-grid"><article><small>GROSS CAPTURED REVENUE</small><strong>{money(workforceImpact.grossCaptured)}</strong></article><article><small>OPERATING COSTS</small><strong>{money(workforceImpact.operatingCosts)}</strong></article><article><small>NET COMMERCIAL CONTRIBUTION</small><strong>{money(workforceImpact.netContribution)}</strong></article></div><p className="fd-table-footnote">Illustrative estimate only. Captured spend applies only to franchise-owned businesses; this is separate from construction CAPEX.</p></div>
         </>}
+        {placeholderPages[section] && <><Heading eyebrow={placeholderPages[section].eyebrow} title={placeholderPages[section].title} text={placeholderPages[section].text}/><div className="fd-placeholder"><span>SECTION MAPPED</span><p>This destination is included in the Franchise HQ navigation structure. Its dedicated management controls and live records are not connected in this UI redesign.</p><b>DESIGN FOUNDATION · NO LIVE DATA</b></div></>}
         <div className="fd-footer-note">DFM DESIGN IMPLEMENTATION · LOCAL PREVIEW STATE ONLY · LIVE JARVIS DATA AND PRODUCTION AUTHORITY NOT CONNECTED</div>
       </section>
     </div>
