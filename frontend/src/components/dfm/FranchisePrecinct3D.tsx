@@ -133,7 +133,8 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
       const crown=new Mesh(new ConeGeometry(1.5*scale,4.2*scale,7),treeMat);
       crown.position.set(x,3.9*scale,z);scene.add(crown);
     };
-    const treePositions:Array<[number,number]>=[[-54,-42],[-54,42],[54,-42],[54,42],[-48,-8],[48,12],[-18,48],[20,48],[-18,-49],[20,-49]];\n    for(const [x,z] of treePositions)addTree(x,z,.9);
+    const treePositions:Array<[number,number]>=[[-54,-42],[-54,42],[54,-42],[54,42],[-48,-8],[48,12],[-18,48],[20,48],[-18,-49],[20,-49]];
+    for(const [x,z] of treePositions)addTree(x,z,.9);
 
     const groups:Record<string,any>={};
     const buildingMaterials:Record<string,any>={};
@@ -159,7 +160,8 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
 
     // Site boundary markers make future expansion areas visible.
     const boundaryMat=mat("#e3e8d7");
-    const boundaryMarkers:Array<[number,number,number,number]>=[[-48,-34,1,.4],[48,-34,1,.4],[-48,34,1,.4],[48,34,1,.4]];\n    for(const [x,z,w,d] of boundaryMarkers){
+    const boundaryMarkers:Array<[number,number,number,number]>=[[-48,-34,1,.4],[48,-34,1,.4],[-48,34,1,.4],[48,34,1,.4]];
+    for(const [x,z,w,d] of boundaryMarkers){
       const marker=addBox(scene,w,1.4,d,boundaryMat,x,.7,z);
     }
     groupsRef.current=groups;
