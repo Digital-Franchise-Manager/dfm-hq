@@ -101,7 +101,7 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
     // Main rugby league field: green playing surface, white touchlines, halfway and 10 m lines.
     const field=addBox(scene,56,.16,34,turf,0,.02,0);field.userData.buildingId="stadium";
     const fieldLine=mat("#f4f5e9");
-    const fieldLines=[
+    const fieldLines:Array<[number,number,number,number,number,number]>=[
       [56,.035,.16,0,.13,-17],[56,.035,.16,0,.13,17],
       [.16,.035,34,-28,.13,0],[.16,.035,34,28,.13,0],
       [.16,.035,34,0,.14,0],
@@ -133,7 +133,7 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
       const crown=new Mesh(new ConeGeometry(1.5*scale,4.2*scale,7),treeMat);
       crown.position.set(x,3.9*scale,z);scene.add(crown);
     };
-    for(const [x,z] of [[-54,-42],[-54,42],[54,-42],[54,42],[-48,-8],[48,12],[-18,48],[20,48],[-18,-49],[20,-49]] as number[][])addTree(x,z,.9);
+    const treePositions:Array<[number,number]>=[[-54,-42],[-54,42],[54,-42],[54,42],[-48,-8],[48,12],[-18,48],[20,48],[-18,-49],[20,-49]];\n    for(const [x,z] of treePositions)addTree(x,z,.9);
 
     const groups:Record<string,any>={};
     const buildingMaterials:Record<string,any>={};
@@ -159,7 +159,7 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
 
     // Site boundary markers make future expansion areas visible.
     const boundaryMat=mat("#e3e8d7");
-    for(const [x,z,w,d] of [[-48,-34,1,.4],[48,-34,1,.4],[-48,34,1,.4],[48,34,1,.4]] as number[][]){
+    const boundaryMarkers:Array<[number,number,number,number]>=[[-48,-34,1,.4],[48,-34,1,.4],[-48,34,1,.4],[48,34,1,.4]];\n    for(const [x,z,w,d] of boundaryMarkers){
       const marker=addBox(scene,w,1.4,d,boundaryMat,x,.7,z);
     }
     groupsRef.current=groups;
@@ -189,7 +189,7 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
       canvas.setPointerCapture(event.pointerId);
       pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
       if(pointers.size===1){dragStart={x:event.clientX,y:event.clientY};previous={x:event.clientX,y:event.clientY};moved=false;}
-      if(pointers.size===2){const pts=[...pointers.values()];pinchDistance=distance(pts[0],pts[1]);}
+      if(pointers.size===2){const pts=[...pointers.values()];pinchDistance=distance(pts[0]!,pts[1]!);}
     };
     const onPointerMove=(event:PointerEvent)=>{
       if(!pointers.has(event.pointerId))return;
@@ -212,7 +212,7 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
       const point=pointers.get(event.pointerId);
       if(point&&dragStart&&!moved&&pointers.size===1)pick(event.clientX,event.clientY);
       pointers.delete(event.pointerId);
-      if(pointers.size===1){const remaining=[...pointers.values()][0];previous=remaining;dragStart=remaining;}
+      if(pointers.size===1){const remaining=[...pointers.values()][0]!;previous=remaining;dragStart=remaining;}
       else{previous=null;dragStart=null;}
       pinchDistance=0;
     };
