@@ -26,3 +26,141 @@
 .fd-placeholder span,.fd-placeholder b{color:#c7ff00;font-size:8px;font-weight:900;letter-spacing:.13em}
 .fd-placeholder p{max-width:650px;color:#aeb5a8;font-size:11px;line-height:1.7}
 @media(max-width:600px){.fd-nav{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:7px}.fd-nav-group{min-width:0}.fd-nav button.fd-nav-main{min-height:42px;padding:5px 6px;font-size:9px}.fd-subnav-list{margin-left:5px;padding-left:5px}.fd-nav button.fd-subnav{min-height:34px;padding:5px;font-size:8px}.fd-overview-grid{gap:8px}.fd-overview-grid article{min-height:120px;padding:13px}.fd-overview-grid p{font-size:9px}}
+
+
+/* Interactive sporting-complex Franchise HQ */
+.fd-complex-shell{background:#080b08}
+.fd-complex-main{max-width:1280px;padding-top:24px}
+.fd-overview-section{margin-bottom:30px}
+.fd-overview-title{display:flex;align-items:end;justify-content:space-between;gap:18px;padding-bottom:14px}
+.fd-overview-title>div>small,.fd-section-heading small{color:#c7ff00;font-size:8px;font-weight:900;letter-spacing:.16em}
+.fd-overview-title h1{margin:6px 0 4px;font-family:'Barlow Condensed',Impact,sans-serif;font-size:clamp(34px,5vw,54px);line-height:.95}
+.fd-overview-title p{margin:0;color:#aab1a4;font-size:10px}
+.fd-overview-title label{display:grid;gap:5px;color:#aab1a4;font-size:8px;font-weight:900;letter-spacing:.1em}
+.fd-overview-title select{min-width:160px;min-height:38px;padding:0 10px;border:1px solid #ffffff35;background:#0c100c;color:#f1f4eb}
+.fd-overview-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px}
+.fd-overview-grid article{min-height:112px;padding:15px}
+.fd-overview-grid strong{font-size:clamp(24px,3.4vw,39px)}
+.fd-complex-section,.fd-building-detail,.fd-development-section,.fd-proposal-section,.fd-construction-panel,.fd-history-panel{margin-top:22px;padding:18px;border:1px solid #ffffff20;background:#0d110d}
+.fd-section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.fd-section-heading h2{margin:5px 0 0;font-family:'Barlow Condensed',Impact,sans-serif;font-size:clamp(25px,4vw,38px);line-height:.95}
+.fd-section-heading>span{color:#8f998a;font-size:7px;font-weight:900;letter-spacing:.12em;text-align:right}
+.fd-precinct-map{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(112px,1fr));gap:12px;min-height:440px;padding:48px 16px;background:linear-gradient(135deg,#1b3823,#24472a 48%,#18351f);border:1px solid #49694b;overflow:hidden}
+.fd-precinct-map:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(0deg,transparent 0 43px,#ffffff08 44px 45px),repeating-linear-gradient(90deg,transparent 0 43px,#ffffff08 44px 45px)}
+.fd-precinct-map:after{content:"";position:absolute;z-index:-1;left:40%;top:0;bottom:0;width:16%;background:#343b37;border-left:3px solid #747b70;border-right:3px solid #747b70;opacity:.9}
+.fd-map-road{position:absolute;left:0;right:0;z-index:2;display:flex;align-items:center;justify-content:center;height:30px;background:#343b37;border-top:2px solid #7a8175;border-bottom:2px solid #7a8175;color:#d1d5cb;font-size:7px;font-weight:900;letter-spacing:.18em;pointer-events:none}
+.fd-road-top{top:7px}.fd-road-bottom{bottom:7px}
+.fd-map-building{position:relative;z-index:3;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-width:0;min-height:92px;padding:12px;border:1px solid #9ca796;background:linear-gradient(145deg,#38463a,#202a22);box-shadow:5px 6px 0 #101910;color:#f5f7f0;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s,background .15s}
+.fd-map-building b{font-family:'Barlow Condensed',Impact,sans-serif;font-size:clamp(12px,1.5vw,18px);line-height:1.05}
+.fd-map-building small{color:#c5d2c0;font-size:7px;font-weight:900;letter-spacing:.1em}
+.fd-map-building:hover,.fd-map-building.selected{border:2px solid #c7ff00;background:linear-gradient(145deg,#52633f,#263629);transform:translateY(-2px)}
+.fd-map-building.selected:after{content:"SELECTED";position:absolute;top:5px;right:6px;color:#c7ff00;font-size:6px;font-weight:900;letter-spacing:.1em}
+.fd-map-stadium{grid-column:2/4;grid-row:2/4;min-height:220px;align-items:center;justify-content:center;gap:10px;background:linear-gradient(145deg,#236b39,#164b2b);border:3px solid #d5dfd0;box-shadow:inset 0 0 0 5px #ffffff20,5px 6px 0 #101910}
+.fd-field-lines{position:relative;display:flex;align-items:center;justify-content:space-around;width:88%;height:70%;border:2px solid #d7e3d1;background:repeating-linear-gradient(90deg,#236b39 0 16%,#2a7842 16% 32%)}
+.fd-field-lines:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px solid #d7e3d1}
+.fd-field-lines:after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;border:2px solid #d7e3d1;border-radius:50%;transform:translate(-50%,-50%)}
+.fd-field-lines i{height:100%;border-left:1px solid #d7e3d1}
+.fd-map-stadium b{font-size:19px}
+.fd-map-clubhouse{grid-column:1;grid-row:1}.fd-map-training{grid-column:4;grid-row:1}
+.fd-map-medical{grid-column:1;grid-row:2}.fd-map-equipment{grid-column:4;grid-row:2}
+.fd-map-transport{grid-column:1;grid-row:3}.fd-map-hotel{grid-column:2;grid-row:1}
+.fd-map-merchandise{grid-column:3;grid-row:1}.fd-map-club{grid-column:4;grid-row:3}
+.fd-map-hq{grid-column:2/4;grid-row:3;min-height:76px;align-items:center;background:linear-gradient(145deg,#3a4138,#1b211b)}
+.fd-map-green{position:absolute;z-index:1;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle,#648b42 0 28%,#335a30 30% 60%,transparent 62%);opacity:.8;pointer-events:none}
+.fd-green-one{left:2%;bottom:34%}.fd-green-two{right:3%;top:33%}
+.fd-map-legend{display:flex;flex-wrap:wrap;gap:15px;margin-top:12px;color:#aab3a4;font-size:8px}
+.fd-map-legend span{display:flex;align-items:center;gap:6px}
+.fd-map-legend i{width:9px;height:9px;border:1px solid #c7ff00;background:#354d35}
+.fd-map-legend i.planned{border-color:#a9b3a5;background:#202820}
+.fd-map-legend i.locked{border-color:#777;background:#303330}
+.fd-building-description{margin:0 0 14px;color:#aeb7a9;font-size:10px;line-height:1.7}
+.fd-detail-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:10px}
+.fd-detail-grid article{padding:14px;border:1px solid #ffffff20;background:#111611}
+.fd-detail-grid article>small,.fd-staff-list small{color:#c7ff00;font-size:7px;font-weight:900;letter-spacing:.12em}
+.fd-detail-grid ul{margin:10px 0 0;padding-left:17px;color:#c1c9bd;font-size:9px;line-height:1.9}
+.fd-detail-grid article>strong{display:block;margin-top:10px;color:#f1f4ec;font-size:11px}
+.fd-detail-grid article>p{color:#a3ad9e;font-size:9px;line-height:1.6}
+.fd-injury-panel,.fd-hub-panel,.fd-transport-panel,.fd-lock-panel{margin-top:12px;padding:15px;border:1px solid #ffffff24;background:#111611}
+.fd-injury-panel>b,.fd-hub-panel>b,.fd-transport-panel>b,.fd-lock-panel>b,.fd-history-panel>b{color:#c7ff00;font-size:8px;font-weight:900;letter-spacing:.13em}
+.fd-injury-panel p,.fd-hub-panel p,.fd-transport-panel p,.fd-lock-panel p{color:#b1bbae;font-size:10px;line-height:1.7}
+.fd-injury-panel span{color:#8f9b8b;font-size:7px;font-weight:900;letter-spacing:.12em}
+.fd-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.fd-hub-grid article{padding:10px;border:1px solid #ffffff20;color:#c5cdbf;font-size:9px}
+.fd-staff-panel{margin-top:14px}
+.fd-tabs{display:flex;gap:7px;margin-bottom:10px}
+.fd-tabs button,.fd-transport-panel button,.fd-purchase-cta button,.fd-approval-rule button,.fd-construction-panel button{min-height:38px;padding:9px 12px;border:1px solid #ffffff30;background:#151b14;color:#dce4d6;font-size:8px;font-weight:900;letter-spacing:.08em}
+.fd-tabs button.active,.fd-purchase-cta button,.fd-approval-rule button:not(:disabled){border-color:#c7ff00;background:#c7ff0014;color:#c7ff00}
+.fd-staff-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fd-staff-list article{padding:12px;border:1px solid #ffffff20;background:#111611}
+.fd-staff-list article>b{display:block;color:#f0f4e9;font-size:10px}
+.fd-staff-list small{display:block;margin-top:5px}
+.fd-staff-list p{margin:7px 0 0;color:#aab4a5;font-size:9px;line-height:1.6}
+.fd-purchase-cta{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:14px;border:1px solid #c7ff0055;background:#c7ff000a}
+.fd-purchase-cta>div{flex:1}
+.fd-purchase-cta b{color:#c7ff00;font-size:8px;letter-spacing:.12em}
+.fd-purchase-cta p{margin:6px 0 0;color:#aab4a5;font-size:9px;line-height:1.6}
+.fd-purchase-cta button:disabled,.fd-approval-rule button:disabled{opacity:.35;cursor:not-allowed}
+.fd-catalogue-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fd-catalogue-grid button{display:grid;gap:8px;min-height:90px;padding:12px;border:1px solid #ffffff22;background:#111611;color:#f2f5ec;text-align:left}
+.fd-catalogue-grid button:hover{border-color:#c7ff00}
+.fd-catalogue-grid small{color:#c7ff00;font-size:7px;font-weight:900;letter-spacing:.12em}
+.fd-catalogue-grid b{font-family:'Barlow Condensed',Impact,sans-serif;font-size:19px}
+.fd-catalogue-grid span{color:#9da897;font-size:8px}
+.fd-proposal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.fd-proposal-card{padding:14px;border:1px solid #ffffff25;background:#111611;color:#edf1e8;text-align:left}
+.fd-proposal-card.selected{border:2px solid #c7ff00;background:#c7ff000c}
+.fd-proposal-card>small{color:#c7ff00;font-size:9px;font-weight:900}
+.fd-proposal-card>b{display:block;margin-top:8px;font-family:'Barlow Condensed',Impact,sans-serif;font-size:20px}
+.fd-proposal-card p,.fd-proposal-card li{color:#aeb7a8;font-size:9px;line-height:1.6}
+.fd-proposal-card ul{padding-left:15px}
+.fd-cost-breakdown{margin-top:14px;padding:15px;border:1px solid #ffffff25;background:#111611}
+.fd-cost-breakdown>b{color:#c7ff00;font-size:8px;letter-spacing:.12em}
+.fd-cost-breakdown>p{color:#aab4a5;font-size:9px;line-height:1.6}
+.fd-cost-breakdown>div{display:grid;gap:0}
+.fd-cost-breakdown article,.fd-cost-breakdown footer{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff16;color:#c4cdbf;font-size:9px}
+.fd-cost-breakdown article strong{color:#c7ff00;text-align:right;font-size:8px}
+.fd-cost-breakdown footer{margin-top:5px;border:0;color:#f2f5ec;font-weight:900}
+.fd-cost-breakdown footer strong{color:#c7ff00;text-align:right}
+.fd-approval-rule{display:grid;gap:9px;margin-top:12px;padding:15px;border:1px solid #c7ff0066;background:#c7ff000b}
+.fd-approval-rule>b{color:#c7ff00;font-size:8px;letter-spacing:.13em}
+.fd-approval-rule p,.fd-approval-rule small{margin:0;color:#b4bdae;font-size:9px;line-height:1.6}
+.fd-approval-rule button{justify-self:start}
+.fd-approval-rule button.fd-quote-confirm{border-color:#ffffff35;background:#151b14;color:#cbd4c6}
+.fd-text-button{border:1px solid #ffffff30;background:transparent;color:#cbd4c6;padding:8px 12px;font-size:8px;font-weight:900}
+.fd-construction-panel{border-color:#c7ff0066}
+.fd-construction-panel>b{color:#c7ff00;font-size:9px;letter-spacing:.12em}
+.fd-construction-panel p,.fd-history-panel p{color:#b1baad;font-size:10px;line-height:1.7}
+.fd-history-panel{padding:14px}
+.fd-history-panel p{margin:8px 0 0;font-size:9px}
+@media(max-width:760px){
+  .fd-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fd-precinct-map{grid-template-rows:repeat(3,minmax(94px,1fr));gap:7px;padding:46px 9px;min-height:380px}
+  .fd-map-building{min-height:82px;padding:8px}
+  .fd-map-building b{font-size:12px}
+  .fd-map-building small{font-size:6px}
+  .fd-map-stadium{min-height:190px}
+  .fd-map-hq{min-height:70px}
+  .fd-catalogue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fd-proposal-grid{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+  .fd-complex-main{padding:15px 10px 30px}
+  .fd-overview-title{align-items:flex-start;flex-direction:column}
+  .fd-overview-title select{width:100%}
+  .fd-complex-section,.fd-building-detail,.fd-development-section,.fd-proposal-section{padding:12px}
+  .fd-precinct-map{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(82px,1fr));gap:5px;min-height:315px;padding:42px 6px}
+  .fd-map-building{min-height:68px;padding:6px}
+  .fd-map-building b{font-size:9px;overflow-wrap:anywhere}
+  .fd-map-building small{font-size:5px;letter-spacing:.04em}
+  .fd-map-stadium{min-height:145px;border-width:2px}
+  .fd-field-lines{width:90%;height:68%}
+  .fd-field-lines:after{width:20px;height:20px}
+  .fd-map-hq{min-height:58px}
+  .fd-detail-grid,.fd-staff-list,.fd-hub-grid{grid-template-columns:1fr}
+  .fd-purchase-cta{align-items:stretch;flex-direction:column}
+  .fd-purchase-cta button{width:100%}
+  .fd-section-heading{align-items:flex-start}
+  .fd-section-heading>span{max-width:100px}
+  .fd-cost-breakdown article{align-items:flex-start;flex-direction:column;gap:4px}
+  .fd-cost-breakdown article strong{text-align:left}
+}
