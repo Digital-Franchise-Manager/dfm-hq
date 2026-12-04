@@ -255,7 +255,10 @@ export default function FranchisePrecinct3D({
     // No concourse, road, planting or furniture is inserted between the stands
     // and the marked exclusion boundary.
     // -------------------------------------------------------------------------
-    const addGrandstand = (z: number, facing: "NORTH" | "SOUTH", length: number) => {\n      if (!isOutsideFieldExclusion(0, z, length / 2 + 6, 8.5)) {\n        throw new Error("Grandstand intersects the protected rugby league field exclusion zone.");\n      }
+    const addGrandstand = (z: number, facing: "NORTH" | "SOUTH", length: number) => {
+      if (!isOutsideFieldExclusion(0, z, length / 2 + 6, 8.5)) {
+        throw new Error("Grandstand intersects the protected rugby league field exclusion zone.");
+      }
       const direction = facing === "NORTH" ? -1 : 1;
       addBox(scene, length + 8, 0.8, 17, concrete, 0, 0.4, z);
       const seatLight = mat("#d5ddd2");
@@ -279,13 +282,19 @@ export default function FranchisePrecinct3D({
 
     // Scoreboard and stadium light towers are placed outside the protected field zone.
     const scoreboard = new Group();
-    if (!isOutsideFieldExclusion(0, -103, 10, 5)) {\n      throw new Error("Scoreboard intersects the protected rugby league field exclusion zone.");\n    }\n    scoreboard.position.set(0, 0, -103);
+    if (!isOutsideFieldExclusion(0, -103, 10, 5)) {
+      throw new Error("Scoreboard intersects the protected rugby league field exclusion zone.");
+    }
+    scoreboard.position.set(0, 0, -103);
     addBox(scoreboard, 19, 8, 1.2, dark, 0, 12, 0);
     addBox(scoreboard, 17.6, 6.4, 0.2, mat("#18251e", 0.35), 0, 12, 0.72);
     addBox(scoreboard, 18.4, 0.35, 0.35, lime, 0, 16.2, 0.8);
     scene.add(scoreboard);
 
-    for (const [x, z] of [[-94, -68], [94, -68], [-94, 68], [94, 68]] as Array<[number, number]>) {\n      if (!isOutsideFieldExclusion(x, z, 1, 1)) {\n        throw new Error("Stadium light tower intersects the protected rugby league field exclusion zone.");\n      }
+    for (const [x, z] of [[-94, -68], [94, -68], [-94, 68], [94, 68]] as Array<[number, number]>) {
+      if (!isOutsideFieldExclusion(x, z, 1, 1)) {
+        throw new Error("Stadium light tower intersects the protected rugby league field exclusion zone.");
+      }
       const pole = new Mesh(new CylinderGeometry(0.28, 0.38, 25, 10), mat("#68736e"));
       pole.position.set(x, 12.5, z);
       scene.add(pole);
