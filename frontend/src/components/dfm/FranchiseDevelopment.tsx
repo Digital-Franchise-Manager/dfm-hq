@@ -79,7 +79,7 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
     { label: "Club Development", target: "Club Progression", children: [
       { label: "Club Progression", target: "Club Progression" },
       { label: "Precinct Masterplan", target: "Precinct Planning" },
-      { label: "Buildings & Facilities", target: "Asset Portfolio" },
+      { label: "Buildings & Facilities", target: "Buildings & Facilities" },
       { label: "Carpark Development", target: "Carpark Development" },
       { label: "Asset Portfolio", target: "Asset Portfolio" },
       { label: "Construction & Maintenance", target: "Construction & Maintenance" },
@@ -124,6 +124,7 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
     "Medical & Welfare": { eyebrow:"FOOTBALL OPERATIONS", title:"MEDICAL & WELFARE", text:"Manage player availability, injury records, rehabilitation and welfare information." },
     "Performance & Analysis": { eyebrow:"FOOTBALL OPERATIONS", title:"PERFORMANCE & ANALYSIS", text:"Review player and team performance, analysis and sporting standards." },
     "Selection & Team Management": { eyebrow:"FOOTBALL OPERATIONS", title:"SELECTION & TEAM MANAGEMENT", text:"Manage squad selection, team preparation and match-day football requirements." },
+    "Buildings & Facilities": { eyebrow:"CLUB DEVELOPMENT / FACILITY MANAGEMENT", title:"BUILDINGS & FACILITIES", text:"Manage the club's physical facilities, building catalogue, facility specifications and operational requirements." },
     "Construction & Maintenance": { eyebrow:"CLUB DEVELOPMENT", title:"CONSTRUCTION & MAINTENANCE", text:"Track approved construction projects, delivery milestones, facility condition and maintenance requirements." },
     "Transport & Fleet": { eyebrow:"OPERATIONS", title:"TRANSPORT & FLEET", text:"Manage club buses, vehicles, drivers, fuel, servicing and fleet costs." },
     "Travel & Accommodation": { eyebrow:"OPERATIONS", title:"TRAVEL & ACCOMMODATION", text:"Coordinate team travel, accommodation bookings, itineraries and associated expenditure." },
