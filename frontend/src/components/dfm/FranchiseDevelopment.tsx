@@ -54,6 +54,14 @@ const siteOptions = [
   { id: "C", title: "Option C · Future expansion area", summary: "Preserves room for future precinct growth and supporting infrastructure.", additional: ["Check whether new road access is required", "Check additional carparking demand", "Immediate landscaping and footpaths included"] }
 ];
 
+const extraCostItems = [
+  { key: "roads", label: "Additional road construction" },
+  { key: "parking", label: "Additional carparking" },
+  { key: "landscaping", label: "Precinct-wide landscaping" },
+  { key: "utilities", label: "Utility network extensions / other infrastructure" }
+] as const;
+type ExtraCostKey = (typeof extraCostItems)[number]["key"];
+
 const costLines = [
   { label: "Building purchase and construction", included: true },
   { label: "Building Planner service", included: true },
@@ -78,8 +86,8 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
   const [purchaseBuilding, setPurchaseBuilding] = useState<BuildingId>("medical");
   const [selectedProposal, setSelectedProposal] = useState("A");
   const [baseQuote, setBaseQuote] = useState("");
-  const [extraCosts, setExtraCosts] = useState<Record<string, string>>({ roads: "", parking: "", landscaping: "", utilities: "" });
-  const [extraNotRequired, setExtraNotRequired] = useState<Record<string, boolean>>({ roads: false, parking: false, landscaping: false, utilities: false });
+  const [extraCosts, setExtraCosts] = useState<Record<ExtraCostKey, string>>({ roads: "", parking: "", landscaping: "", utilities: "" });
+  const [extraNotRequired, setExtraNotRequired] = useState<Record<ExtraCostKey, boolean>>({ roads: false, parking: false, landscaping: false, utilities: false });
   const [projectStatus, setProjectStatus] = useState<"idle" | "proposals" | "construction">("idle");
   const [projectHistory, setProjectHistory] = useState<Array<{ building: string; proposal: string }>>([]);
   const [busOwned, setBusOwned] = useState(false);
@@ -87,11 +95,11 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
   const [hiredManagers, setHiredManagers] = useState<string[]>([]);
 
   const rankIsRegional = ["Regional", "State", "National", "International", "Elite"].includes(clubRank);
-  const selected = buildings.find((item) => item.id === selectedBuilding) ?? buildings[1];
+  const selected = buildings.find((item) => item.id === selectedBuilding) ?? buildings[0]!;
   const availableBuildings = buildings.filter((item) => !owned.includes(item.id) && !underConstruction.includes(item.id));
-  const selectedProposalData = siteOptions.find((item) => item.id === selectedProposal) ?? siteOptions[0];
-  const quoteComplete = baseQuote.trim() !== "" && Number.isFinite(Number(baseQuote)) && Number(baseQuote) >= 0 && Object.keys(extraCosts).every((key) => extraNotRequired[key] || extraCosts[key].trim() !== "");
-  const totalProjectQuote = Number(baseQuote || 0) + Object.entries(extraCosts).reduce((sum, [key, value]) => sum + (extraNotRequired[key] ? 0 : Number(value || 0)), 0);
+  const selectedProposalData = siteOptions.find((item) => item.id === selectedProposal) ?? siteOptions[0]!;
+  const quoteComplete = baseQuote.trim() !== "" && Number.isFinite(Number(baseQuote)) && Number(baseQuote) >= 0 && extraCostItems.every(({ key }) => extraNotRequired[key] || (extraCosts[key].trim() !== "" && Number.isFinite(Number(extraCosts[key])) && Number(extraCosts[key]) >= 0));
+  const totalProjectQuote = Number(baseQuote || 0) + extraCostItems.reduce((sum, { key }) => sum + (extraNotRequired[key] ? 0 : Number(extraCosts[key] || 0)), 0);
   const formatAUD = (value: number) => new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 }).format(value);
   const canPurchaseHQ = rankIsRegional;
 
@@ -207,7 +215,7 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
         <div className="fd-section-heading"><div><small>BUILDING PLANNER / SITE ASSESSMENT</small><h2>SELECT A SITE PROPOSAL</h2></div><button type="button" className="fd-text-button" onClick={() => setProjectStatus("idle")}>CLOSE</button></div>
         <p className="fd-building-description">Purchase: {buildings.find((item) => item.id === purchaseBuilding)?.name}. The purchase quotation includes the building, Building Planner service, immediate gardening, landscaping, footpaths and essential site works. The planner must disclose every additional infrastructure cost before approval.</p>
         <div className="fd-proposal-grid">{siteOptions.map((option) => <button key={option.id} className={selectedProposal === option.id ? "fd-proposal-card selected" : "fd-proposal-card"} onClick={() => setSelectedProposal(option.id)}><small>{option.id}</small><b>{option.title}</b><p>{option.summary}</p><ul>{option.additional.map((line) => <li key={line}>{line}</li>)}</ul></button>)}</div>
-        <div className="fd-cost-breakdown"><b>MANDATORY COST DISCLOSURE — {selectedProposalData.title}</b><p>Enter the planner's quoted amount for the complete building package. For each additional infrastructure item, enter its quoted cost or explicitly mark it as not required.</p><div className="fd-included-costs">{costLines.filter((line) => line.included).map((line) => <article key={line.label}><span>{line.label}</span><strong>Included in base package</strong></article>)}</div><label className="fd-base-quote">TOTAL BASE BUILDING PACKAGE (AUD)<input type="number" min="0" step="1" value={baseQuote} onChange={(event) => setBaseQuote(event.target.value)} placeholder="Enter planner's quoted amount"/></label><div className="fd-extra-costs">{[{ key: "roads", label: "Additional road construction" }, { key: "parking", label: "Additional carparking" }, { key: "landscaping", label: "Precinct-wide landscaping" }, { key: "utilities", label: "Utility network extensions / other infrastructure" }].map((item) => <article key={item.key}><div><b>{item.label}</b><label><input type="checkbox" checked={extraNotRequired[item.key]} onChange={(event) => setExtraNotRequired((current) => ({ ...current, [item.key]: event.target.checked }))}/> Not required</label></div><input aria-label={item.label + " quoted AUD cost"} type="number" min="0" step="1" disabled={extraNotRequired[item.key]} value={extraCosts[item.key]} onChange={(event) => setExtraCosts((current) => ({ ...current, [item.key]: event.target.value }))} placeholder="Enter quoted AUD cost"/></article>)}</div><footer><span>TOTAL PROJECT QUOTATION</span><strong>{quoteComplete ? formatAUD(totalProjectQuote) : "Complete all cost disclosures"}</strong></footer></div>
+        <div className="fd-cost-breakdown"><b>MANDATORY COST DISCLOSURE — {selectedProposalData.title}</b><p>Enter the planner's quoted amount for the complete building package. For each additional infrastructure item, enter its quoted cost or explicitly mark it as not required.</p><div className="fd-included-costs">{costLines.filter((line) => line.included).map((line) => <article key={line.label}><span>{line.label}</span><strong>Included in base package</strong></article>)}</div><label className="fd-base-quote">TOTAL BASE BUILDING PACKAGE (AUD)<input type="number" min="0" step="1" value={baseQuote} onChange={(event) => setBaseQuote(event.target.value)} placeholder="Enter planner's quoted amount"/></label><div className="fd-extra-costs">{extraCostItems.map((item) => <article key={item.key}><div><b>{item.label}</b><label><input type="checkbox" checked={extraNotRequired[item.key]} onChange={(event) => setExtraNotRequired((current) => ({ ...current, [item.key]: event.target.checked }))}/> Not required</label></div><input aria-label={item.label + " quoted AUD cost"} type="number" min="0" step="1" disabled={extraNotRequired[item.key]} value={extraCosts[item.key]} onChange={(event) => setExtraCosts((current) => ({ ...current, [item.key]: event.target.value }))} placeholder="Enter quoted AUD cost"/></article>)}</div><footer><span>TOTAL PROJECT QUOTATION</span><strong>{quoteComplete ? formatAUD(totalProjectQuote) : "Complete all cost disclosures"}</strong></footer></div>
         <div className="fd-approval-rule"><b>OWNER APPROVAL REQUIRED</b><p>Construction remains locked until the base package price is entered and every additional infrastructure item has either a quoted amount or is marked not required.</p><button type="button" disabled={!quoteComplete} onClick={startConstruction}>APPROVE PROPOSAL & START CONSTRUCTION</button><small>{quoteComplete ? "Complete quotation ready for the Franchise Owner's approval." : "Complete the planner's cost disclosure before approval."}</small></div>
       </section>}
 
