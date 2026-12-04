@@ -1,0 +1,23 @@
+declare module "three" {
+  export const ACESFilmicToneMapping: any;
+  export const BoxGeometry: any;
+  export const Color: any;
+  export const ConeGeometry: any;
+  export const CylinderGeometry: any;
+  export const DirectionalLight: any;
+  export const Fog: any;
+  export const Group: any;
+  export const HemisphereLight: any;
+  export const MathUtils: any;
+  export const Mesh: any;
+  export const MeshStandardMaterial: any;
+  export const PerspectiveCamera: any;
+  export const PlaneGeometry: any;
+  export const Raycaster: any;
+  export const Scene: any;
+  export const SRGBColorSpace: any;
+  export const TorusGeometry: any;
+  export const Vector2: any;
+  export const Vector3: any;
+  export const WebGLRenderer: any;
+}

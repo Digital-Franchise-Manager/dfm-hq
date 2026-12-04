@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import FranchisePrecinct3D from "./FranchisePrecinct3D";
 import "./FranchiseDevelopment.css";
 
 type BuildingId =
@@ -171,24 +172,7 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
 
       <section className="fd-complex-section">
         <div className="fd-section-heading"><div><small>INTERACTIVE FRANCHISE MENU</small><h2>SPORTING COMPLEX</h2></div><span>SELECT A BUILDING TO ENTER</span></div>
-        <div className="fd-precinct-map">
-          <div className="fd-map-road fd-road-top"><span>PRECINCT ACCESS ROAD</span></div>
-          <button className={selectedBuilding === "stadium" ? "fd-map-building fd-map-stadium selected" : "fd-map-building fd-map-stadium"} onClick={() => setSelectedBuilding("stadium")}>
-            <span className="fd-field-lines"><i/><i/><i/><i/></span><b>FIELD & STADIUM</b><small>{owned.includes("stadium") ? "OPERATIONAL" : underConstruction.includes("stadium") ? "UNDER CONSTRUCTION" : "NOT BUILT"}</small>
-          </button>
-          <button className={selectedBuilding === "clubhouse" ? "fd-map-building fd-map-clubhouse selected" : "fd-map-building fd-map-clubhouse"} onClick={() => setSelectedBuilding("clubhouse")}><b>CLUBHOUSE</b><small>{owned.includes("clubhouse") ? "OPERATIONAL" : underConstruction.includes("clubhouse") ? "UNDER CONSTRUCTION" : "NOT BUILT"}</small></button>
-          <button className={selectedBuilding === "training" ? "fd-map-building fd-map-training selected" : "fd-map-building fd-map-training"} onClick={() => setSelectedBuilding("training")}><b>TRAINING</b><small>{owned.includes("training") ? "OPERATIONAL" : underConstruction.includes("training") ? "UNDER CONSTRUCTION" : "NOT BUILT"}</small></button>
-          <button className={selectedBuilding === "medical" ? "fd-map-building fd-map-medical selected" : "fd-map-building fd-map-medical"} onClick={() => setSelectedBuilding("medical")}><b>MEDICAL CENTRE</b><small>{owned.includes("medical") ? "OPERATIONAL" : underConstruction.includes("medical") ? "UNDER CONSTRUCTION" : "NOT BUILT"}</small></button>
-          <button className={selectedBuilding === "equipment" ? "fd-map-building fd-map-equipment selected" : "fd-map-building fd-map-equipment"} onClick={() => setSelectedBuilding("equipment")}><b>EQUIPMENT SHED</b><small>{owned.includes("equipment") ? "OPERATIONAL" : underConstruction.includes("equipment") ? "UNDER CONSTRUCTION" : "NOT BUILT"}</small></button>
-          <button className={selectedBuilding === "transport" ? "fd-map-building fd-map-transport selected" : "fd-map-building fd-map-transport"} onClick={() => setSelectedBuilding("transport")}><b>TRANSPORT DEPOT</b><small>{owned.includes("transport") ? "OPERATIONAL" : underConstruction.includes("transport") ? "UNDER CONSTRUCTION" : "NOT BUILT"}</small></button>
-          <button className={selectedBuilding === "hotel" ? "fd-map-building fd-map-hotel selected" : "fd-map-building fd-map-hotel"} onClick={() => setSelectedBuilding("hotel")}><b>HOTEL</b><small>{owned.includes("hotel") ? "OPERATIONAL" : underConstruction.includes("hotel") ? "UNDER CONSTRUCTION" : "NOT BUILT"}</small></button>
-          <button className={selectedBuilding === "merchandise" ? "fd-map-building fd-map-merchandise selected" : "fd-map-building fd-map-merchandise"} onClick={() => setSelectedBuilding("merchandise")}><b>MERCH STORE</b><small>{owned.includes("merchandise") ? "OPERATIONAL" : underConstruction.includes("merchandise") ? "UNDER CONSTRUCTION" : "NOT BUILT"}</small></button>
-          <button className={selectedBuilding === "club" ? "fd-map-building fd-map-club selected" : "fd-map-building fd-map-club"} onClick={() => setSelectedBuilding("club")}><b>PUB / LEAGUES CLUB</b><small>{owned.includes("club") ? "OPERATIONAL" : underConstruction.includes("club") ? "UNDER CONSTRUCTION" : "NOT BUILT"}</small></button>
-          <button className={selectedBuilding === "franchise-hq" ? "fd-map-building fd-map-hq selected" : "fd-map-building fd-map-hq"} onClick={() => setSelectedBuilding("franchise-hq")}><b>FRANCHISE HQ</b><small>{owned.includes("franchise-hq") ? "OPERATIONAL" : underConstruction.includes("franchise-hq") ? "UNDER CONSTRUCTION" : rankIsRegional ? "AVAILABLE TO BUILD" : "REGIONAL RANK REQUIRED"}</small></button>
-          <div className="fd-map-green fd-green-one"/><div className="fd-map-green fd-green-two"/>
-          <div className="fd-map-road fd-road-bottom"><span>PEDESTRIAN WALKWAY</span></div>
-        </div>
-        <div className="fd-map-legend"><span><i className="owned"/> Owned / operational</span><span><i className="planned"/> Available to develop</span><span><i className="locked"/> Rank locked</span></div>
+        <FranchisePrecinct3D selectedBuilding={selectedBuilding} owned={owned} underConstruction={underConstruction} rankIsRegional={rankIsRegional} onSelect={setSelectedBuilding}/>
       </section>
 
       <section className="fd-building-detail">
