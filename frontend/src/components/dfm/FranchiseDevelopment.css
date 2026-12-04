@@ -164,3 +164,33 @@
   .fd-cost-breakdown article{align-items:flex-start;flex-direction:column;gap:4px}
   .fd-cost-breakdown article strong{text-align:left}
 }
+
+/* Precinct map layout correction and itemised planner quotation controls */
+.fd-precinct-map{grid-template-rows:repeat(4,minmax(105px,1fr));min-height:535px}
+.fd-map-stadium{grid-row:2/4}
+.fd-map-hq{grid-column:2/4;grid-row:4}
+.fd-map-clubhouse{grid-column:1;grid-row:1}
+.fd-map-training{grid-column:4;grid-row:1}
+.fd-map-medical{grid-column:1;grid-row:2}
+.fd-map-equipment{grid-column:4;grid-row:2}
+.fd-map-transport{grid-column:1;grid-row:3}
+.fd-map-hotel{grid-column:2;grid-row:1}
+.fd-map-merchandise{grid-column:3;grid-row:1}
+.fd-map-club{grid-column:4;grid-row:3}
+.fd-base-quote{display:grid;gap:7px;margin-top:12px;color:#c7ff00;font-size:8px;font-weight:900;letter-spacing:.1em}
+.fd-base-quote input,.fd-extra-costs input[type="number"]{width:100%;min-height:40px;padding:8px 10px;border:1px solid #ffffff35;background:#0b100b;color:#f1f4eb;font-size:10px;letter-spacing:normal}
+.fd-extra-costs{display:grid;gap:8px;margin-top:12px}
+.fd-extra-costs article{display:grid;grid-template-columns:1fr minmax(130px,.6fr);align-items:center;gap:12px;padding:10px;border:1px solid #ffffff1e;background:#0c110c}
+.fd-extra-costs article>div{display:grid;gap:8px}
+.fd-extra-costs article b{color:#dce4d7;font-size:9px}
+.fd-extra-costs article label{display:flex;align-items:center;gap:6px;color:#9eaa9a;font-size:8px}
+.fd-extra-costs article input[type="checkbox"]{accent-color:#c7ff00}
+.fd-extra-costs input:disabled{opacity:.3}
+.fd-included-costs article strong{color:#c7ff00}
+@media(max-width:760px){
+  .fd-precinct-map{grid-template-rows:repeat(4,minmax(94px,1fr));min-height:490px}
+}
+@media(max-width:520px){
+  .fd-precinct-map{grid-template-rows:repeat(4,minmax(76px,1fr));min-height:410px}
+  .fd-extra-costs article{grid-template-columns:1fr}
+}
