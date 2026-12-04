@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import * as THREE from "three";
+import { ACESFilmicToneMapping, BoxGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, Fog, Group, HemisphereLight, MathUtils, Mesh, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, SRGBColorSpace, TorusGeometry, Vector2, Vector3, WebGLRenderer } from "three";
 import "./FranchisePrecinct3D.css";
 
 export type PrecinctBuildingId =
@@ -41,16 +41,16 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
     if(!canvas)return;
     let renderer:any;
     try{
-      renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"high-performance"});
+      renderer=new WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"high-performance"});
     }catch{
       setWebglError(true);
       return;
     }
-    const scene=new THREE.Scene();
-    scene.background=new THREE.Color("#a9c2a2");
-    scene.fog=new THREE.Fog("#a9c2a2",105,190);
-    const camera=new THREE.PerspectiveCamera(42,1,.1,260);
-    const target=new THREE.Vector3(0,0,0);
+    const scene=new Scene();
+    scene.background=new Color("#a9c2a2");
+    scene.fog=new Fog("#a9c2a2",105,190);
+    const camera=new PerspectiveCamera(42,1,.1,260);
+    const target=new Vector3(0,0,0);
     let radius=116,azimuth=Math.PI/4,polar=1.02;
     const placeCamera=()=>{
       camera.position.set(
@@ -64,23 +64,23 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
     cameraPresetRef.current=(mode)=>{radius=mode==="GROUND"?67:116;polar=mode==="GROUND"?1.28:1.02;target.y=mode==="GROUND"?1:0;placeCamera();};
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
     renderer.shadowMap.enabled=false;
-    renderer.outputColorSpace=THREE.SRGBColorSpace;
-    renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    renderer.outputColorSpace=SRGBColorSpace;
+    renderer.toneMapping=ACESFilmicToneMapping;
     renderer.toneMappingExposure=1.12;
     sceneRef.current=scene;
 
-    scene.add(new THREE.HemisphereLight(0xeaf4e6,0x52634b,2.1));
-    const sun=new THREE.DirectionalLight(0xfff3d7,2.2);
+    scene.add(new HemisphereLight(0xeaf4e6,0x52634b,2.1));
+    const sun=new DirectionalLight(0xfff3d7,2.2);
     sun.position.set(-45,75,35);
     scene.add(sun);
 
-    const mat=(color:string,roughness=0.86)=>new THREE.MeshStandardMaterial({color,roughness});
+    const mat=(color:string,roughness=0.86)=>new MeshStandardMaterial({color,roughness});
     const grass=mat("#477d3e"), turf=mat("#397b3c"), road=mat("#343b3b"), line=mat("#edf2df"), concrete=mat("#aeb5a7"), dark=mat("#202a25"), roof=mat("#303a35"), glass=mat("#79a9a2",.3);
-    const ground=new THREE.Mesh(new THREE.PlaneGeometry(170,150),grass);
+    const ground=new Mesh(new PlaneGeometry(170,150),grass);
     ground.rotation.x=-Math.PI/2;ground.position.y=-.18;scene.add(ground);
 
     const addBox=(parent:any,w:number,h:number,d:number,material:any,x:number,y:number,z:number)=>{
-      const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+      const mesh=new Mesh(new BoxGeometry(w,h,d),material);
       mesh.position.set(x,y,z);parent.add(mesh);return mesh;
     };
     const addRoad=(x:number,z:number,w:number,d:number)=>{
@@ -99,7 +99,7 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
     addBox(scene,130,.08,1.3,concrete,0,.01,61);
 
     // Main rugby league field: green playing surface, white touchlines, halfway and 10 m lines.
-    const field=addBox(scene,56,.16,34,turf,0,.02,0);
+    const field=addBox(scene,56,.16,34,turf,0,.02,0);field.userData.buildingId="stadium";
     const fieldLine=mat("#f4f5e9");
     const fieldLines=[
       [56,.035,.16,0,.13,-17],[56,.035,.16,0,.13,17],
@@ -109,17 +109,17 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
       [.12,.035,34,9.3,.13,0],[.12,.035,34,18.7,.13,0]
     ];
     for(const [w,h,d,x,y,z] of fieldLines)addBox(scene,w,h,d,fieldLine,x,y,z);
-    const centreCircle=new THREE.Mesh(new THREE.TorusGeometry(3.1,.07,6,48),fieldLine);
+    const centreCircle=new Mesh(new TorusGeometry(3.1,.07,6,48),fieldLine);
     centreCircle.rotation.x=Math.PI/2;centreCircle.position.y=.15;scene.add(centreCircle);
     for(const x of [-28,28])for(const z of [-17,17]){
-      const post=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,6,8),mat("#f4f5e9"));
+      const post=new Mesh(new CylinderGeometry(.08,.08,6,8),mat("#f4f5e9"));
       post.position.set(x,3,z);scene.add(post);
     }
     // Small starter grandstand and four floodlight poles.
     addBox(scene,39,1.2,4,concrete,0,.72,-21.5);
     addBox(scene,39,.4,1.1,dark,0,1.5,-21.5);
     for(let i=0;i<4;i++){
-      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,13,8),mat("#8e9890"));
+      const pole=new Mesh(new CylinderGeometry(.13,.2,13,8),mat("#8e9890"));
       pole.position.set(i%2===0?-34:34,6.5,i<2?-22:22);scene.add(pole);
       const lamp=addBox(scene,1.5,.35,.7,mat("#fff0bd"),i%2===0?-34:34,13.1,i<2?-22:22);
     }
@@ -128,9 +128,9 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
     addRoad(-38,0,3,58);addRoad(38,0,3,58);
     const treeMat=mat("#285b32"),trunkMat=mat("#76543a");
     const addTree=(x:number,z:number,scale=1)=>{
-      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*scale,.34*scale,2.2*scale,7),trunkMat);
+      const trunk=new Mesh(new CylinderGeometry(.22*scale,.34*scale,2.2*scale,7),trunkMat);
       trunk.position.set(x,1.1*scale,z);scene.add(trunk);
-      const crown=new THREE.Mesh(new THREE.ConeGeometry(1.5*scale,4.2*scale,7),treeMat);
+      const crown=new Mesh(new ConeGeometry(1.5*scale,4.2*scale,7),treeMat);
       crown.position.set(x,3.9*scale,z);scene.add(crown);
     };
     for(const [x,z] of [[-54,-42],[-54,42],[54,-42],[54,42],[-48,-8],[48,12],[-18,48],[20,48],[-18,-49],[20,-49]] as number[][])addTree(x,z,.9);
@@ -138,7 +138,7 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
     const groups:Record<string,any>={};
     const buildingMaterials:Record<string,any>={};
     const makeBuilding=(info:typeof buildingInfo[number])=>{
-      const group=new THREE.Group();group.position.set(info.x,0,info.z);group.userData.buildingId=info.id;
+      const group=new Group();group.position.set(info.x,0,info.z);group.userData.buildingId=info.id;
       const foundation=addBox(group,info.w+1,.22,info.d+1,mat("#9ba58f"),0,.12,0);
       const body=addBox(group,info.w,info.h,info.d,mat("#879486"),0,info.h/2,0);
       const roofMesh=addBox(group,info.w+1,.65,info.d+1,roof,0,info.h+.3,0);
@@ -155,7 +155,7 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
     };
     for(const info of buildingInfo)makeBuilding(info);
     // Stadium manager's building is represented by the field and its modest starter grandstand.
-    const stadiumGroup=new THREE.Group();stadiumGroup.userData.buildingId="stadium";stadiumGroup.position.set(0,0,0);scene.add(stadiumGroup);groups.stadium=stadiumGroup;
+    const stadiumGroup=new Group();stadiumGroup.userData.buildingId="stadium";stadiumGroup.position.set(0,0,0);scene.add(stadiumGroup);groups.stadium=stadiumGroup;
 
     // Site boundary markers make future expansion areas visible.
     const boundaryMat=mat("#e3e8d7");
@@ -164,8 +164,8 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
     }
     groupsRef.current=groups;
 
-    const raycaster=new THREE.Raycaster();
-    const pointer=new THREE.Vector2();
+    const raycaster=new Raycaster();
+    const pointer=new Vector2();
     const pointers=new Map<number,{x:number;y:number}>();
     let dragStart:{x:number;y:number}|null=null;
     let previous:{x:number;y:number}|null=null;
@@ -197,13 +197,13 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
       pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
       if(pointers.size===2){
         const pts=[...pointers.values()],next=distance(pts[0],pts[1]);
-        if(pinchDistance>0)radius=THREE.MathUtils.clamp(radius+(pinchDistance-next)*.22,48,155);
+        if(pinchDistance>0)radius=MathUtils.clamp(radius+(pinchDistance-next)*.22,48,155);
         pinchDistance=next;moved=true;placeCamera();return;
       }
       if(previous){
         const dx=event.clientX-previous.x,dy=event.clientY-previous.y;
         if(Math.abs(dx)+Math.abs(dy)>2)moved=true;
-        azimuth-=dx*.006;polar=THREE.MathUtils.clamp(polar+dy*.005,.32,1.38);
+        azimuth-=dx*.006;polar=MathUtils.clamp(polar+dy*.005,.32,1.38);
         placeCamera();
       }
       previous={x:event.clientX,y:event.clientY};
@@ -216,7 +216,7 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
       else{previous=null;dragStart=null;}
       pinchDistance=0;
     };
-    const onWheel=(event:WheelEvent)=>{event.preventDefault();radius=THREE.MathUtils.clamp(radius+event.deltaY*.045,48,155);placeCamera();};
+    const onWheel=(event:WheelEvent)=>{event.preventDefault();radius=MathUtils.clamp(radius+event.deltaY*.045,48,155);placeCamera();};
     canvas.addEventListener("pointerdown",onPointerDown);
     canvas.addEventListener("pointermove",onPointerMove);
     canvas.addEventListener("pointerup",onPointerUp);
