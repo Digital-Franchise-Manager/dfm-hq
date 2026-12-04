@@ -83,6 +83,7 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
   const [projectHistory, setProjectHistory] = useState<Array<{ building: string; proposal: string }>>([]);
   const [busOwned, setBusOwned] = useState(false);
   const [staffTab, setStaffTab] = useState<"starting" | "facility">("starting");
+  const [hiredManagers, setHiredManagers] = useState<string[]>([]);
 
   const rankIsRegional = ["Regional", "State", "National", "International", "Elite"].includes(clubRank);
   const selected = buildings.find((item) => item.id === selectedBuilding) ?? buildings[1];
@@ -103,6 +104,18 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
     "Finance and expenditure",
     "Buildings, construction and asset portfolio"
   ], []);
+
+  const managerBuildingId = (role: string): BuildingId | null => {
+    const manager = managerStaff.find((item) => item.role === role);
+    if (!manager) return null;
+    return buildings.find((item) => item.name === manager.building)?.id ?? null;
+  };
+  const canHireManager = (role: string) => {
+    if (role === "Bus Driver") return busOwned;
+    if (role === "Club Development Manager") return rankIsRegional && owned.includes("franchise-hq");
+    const buildingId = managerBuildingId(role);
+    return buildingId !== null && owned.includes(buildingId);
+  };
 
   const beginPurchase = (id: BuildingId) => {
     setPurchaseBuilding(id);
@@ -179,7 +192,7 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
         </div>
         {selected.id === "medical" && owned.includes("medical") && <div className="fd-injury-panel"><b>INJURY & PLAYER WELFARE NEWS</b><p>Coaches can view published injury news, reported recovery estimates and availability updates only for players owned by their franchise. Private medical records are not displayed.</p><span>INJURY NEWS FEED NOT CONNECTED IN THIS PREVIEW</span></div>}
         {selected.id === "franchise-hq" && owned.includes("franchise-hq") && <div className="fd-hub-panel"><b>FRANCHISE-WIDE MANAGEMENT HUB</b><p>Central oversight for all operational buildings and franchise functions.</p><div className="fd-hub-grid">{centralAreas.map((area) => <article key={area}>{area}</article>)}</div></div>}
-        {selected.id === "clubhouse" && <div className="fd-staff-panel"><div className="fd-tabs"><button className={staffTab === "starting" ? "active" : ""} onClick={() => setStaffTab("starting")}>STARTING STAFF</button><button className={staffTab === "facility" ? "active" : ""} onClick={() => setStaffTab("facility")}>FACILITY MANAGERS</button></div>{staffTab === "starting" ? <div className="fd-staff-list">{startingStaff.map((person) => <article key={person.role}><b>{person.role}</b><small>{person.base}</small><p>{person.detail}</p></article>)}</div> : <div className="fd-staff-list">{managerStaff.map((person) => <article key={person.role}><b>{person.role}</b><small>{person.building}</small><p>{person.detail}</p></article>)}</div>}<p className="fd-table-footnote">The Building Planner is bundled into each building purchase quotation and is not a permanent starting employee. A Bus Driver is recruited only after a franchise-owned bus is purchased.</p></div>}
+        {selected.id === "clubhouse" && <div className="fd-staff-panel"><div className="fd-tabs"><button className={staffTab === "starting" ? "active" : ""} onClick={() => setStaffTab("starting")}>STARTING STAFF</button><button className={staffTab === "facility" ? "active" : ""} onClick={() => setStaffTab("facility")}>FACILITY MANAGERS</button></div>{staffTab === "starting" ? <div className="fd-staff-list">{startingStaff.map((person) => <article key={person.role}><b>{person.role}</b><small>{person.base}</small><p>{person.detail}</p></article>)}</div> : <div className="fd-staff-list">{managerStaff.map((person) => { const hired = hiredManagers.includes(person.role); const eligible = canHireManager(person.role); return <article key={person.role}><b>{person.role}</b><small>{person.building}</small><p>{person.detail}</p><button type="button" disabled={!eligible || hired} onClick={() => setHiredManagers((current) => current.includes(person.role) ? current : [...current, person.role])}>{hired ? "APPOINTED" : eligible ? "HIRE MANAGER" : person.role === "Club Development Manager" ? "REGIONAL RANK + HQ REQUIRED" : person.role === "Bus Driver" ? "BUS PURCHASE REQUIRED" : "BUILDING OWNERSHIP REQUIRED"}</button></article>; })}</div>}<p className="fd-table-footnote">The Building Planner is bundled into each building purchase quotation and is not a permanent starting employee. A Bus Driver is recruited only after a franchise-owned bus is purchased.</p></div>}
         {selected.id === "transport" && <div className="fd-transport-panel"><b>TRANSPORT ARRANGEMENT</b><p>{busOwned ? "A franchise-owned bus is recorded. The Bus Driver position becomes available, with wages, fuel and maintenance tracked as franchise expenditure." : "No franchise bus is owned. Transport is hired automatically when required and the hire expense is recorded automatically. No driver recruitment is required."}</p><button type="button" onClick={() => setBusOwned((value) => !value)}>{busOwned ? "PREVIEW: REMOVE BUS OWNERSHIP" : "PREVIEW: RECORD BUS PURCHASE"}</button></div>}
         {selected.id === "franchise-hq" && !owned.includes("franchise-hq") && <div className="fd-lock-panel"><b>FRANCHISE HQ UNLOCK</b><p>{canPurchaseHQ ? "Your club has reached Regional rank. The Franchise HQ can now be selected for development." : "The Franchise HQ becomes available at Regional rank. Until then, management remains based in the individual facilities and the clubhouse."}</p></div>}
         {!owned.includes(selected.id) && <div className="fd-purchase-cta"><div><b>DEVELOP THIS BUILDING</b><p>Building Planner services, immediate landscaping, gardening, footpaths and essential building-site works are included in the purchase quotation. Any additional roads, carparks or precinct-wide works must be separately disclosed.</p></div><button type="button" disabled={selected.id === "franchise-hq" && !canPurchaseHQ} onClick={() => beginPurchase(selected.id)}>VIEW SITE PROPOSALS</button></div>}
