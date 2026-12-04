@@ -19,7 +19,7 @@ type Building = {
 const buildings: Building[] = [
   { id: "stadium", name: "Field & Stadium", type: "SPORT", description: "The home playing field and stadium development area.", functions: ["Playing surface and field markings", "Floodlights and scoreboards", "Grandstands and seating", "Change rooms and match-day facilities", "Ticketing and stadium operations"], staff: "Stadium Manager (when appointed)", rank: "Grassroots field is included", ownedAtStart: true },
   { id: "clubhouse", name: "Clubhouse", type: "ADMINISTRATION", description: "The starting administrative base for the franchise.", functions: ["Administrator and Accountant workspaces", "Club records and correspondence", "Recruitment administration", "Franchise finances and approvals", "Clubhouse and canteen operations"], staff: "Administrator · Accountant", rank: "Grassroots", ownedAtStart: true },
-  { id: "training", name: "Training Facility", type: "FOOTBALL", description: "The coaching base for training, preparation and player development.", functions: ["Coaching staff workspace", "Training schedules and programs", "Player development", "Match preparation", "Football operations"], staff: "Assistant Coach · Recruitment Officer", rank: "Grassroots access; upgrades as the club grows", ownedAtStart: true },
+  { id: "training", name: "Training Facility", type: "FOOTBALL", description: "The coaching base for training, preparation and player development.", functions: ["Coaching staff workspace", "Training schedules and programs", "Player development", "Match preparation", "Football operations"], staff: "Assistant Coach · Recruitment Officer", rank: "Assistant Coach and Recruitment Officer initially operate from the playing field; dedicated facility can be purchased", ownedAtStart: false },
   { id: "medical", name: "Medical Centre", type: "PLAYER INFORMATION", description: "A facility for coaches to view injury news and availability updates for players owned by their franchise. It is not a franchise medical-records system.", functions: ["Injury news for owned players", "Reported injury updates", "Published recovery estimates", "Player availability notices", "Injury-news history"], staff: "Medical Facilities Manager (when appointed)", rank: "Available when facility is purchased" },
   { id: "equipment", name: "Equipment Shed", type: "OPERATIONS", description: "Storage and management of the franchise's playing, training and grounds equipment.", functions: ["Equipment inventory", "Uniforms and supplies", "Issue and return records", "Storage capacity", "Replacement requirements"], staff: "Groundskeeper supports field equipment", rank: "Grassroots starter facility", ownedAtStart: true },
   { id: "transport", name: "Transport Depot", type: "TRANSPORT", description: "The base for franchise-owned buses and other vehicles.", functions: ["Vehicle records", "Bus allocation and schedules", "Fuel and maintenance", "Driver assignment", "Travel planning"], staff: "Bus Driver (only after a bus is purchased)", rank: "Driver conditional on bus ownership" },
@@ -54,18 +54,17 @@ const siteOptions = [
   { id: "C", title: "Option C · Future expansion area", summary: "Preserves room for future precinct growth and supporting infrastructure.", additional: ["Check whether new road access is required", "Check additional carparking demand", "Immediate landscaping and footpaths included"] }
 ];
 
-const moneyPending = "Planner quote required";
 const costLines = [
-  "Building purchase and construction",
-  "Building Planner service (included)",
-  "Immediate landscaping and gardening (included)",
-  "Footpaths and building access (included)",
-  "Ground preparation and levelling",
-  "Drainage and utility connections",
-  "Additional roads, if required",
-  "Additional carparking, if required",
-  "Precinct-wide landscaping, if required",
-  "Other supporting infrastructure, if required"
+  { label: "Building purchase and construction", included: true },
+  { label: "Building Planner service", included: true },
+  { label: "Immediate gardening and landscaping", included: true },
+  { label: "Footpaths and building access", included: true },
+  { label: "Ground preparation and levelling", included: true },
+  { label: "Immediate site drainage and standard service connections", included: true },
+  { label: "Additional road construction, if required", included: false },
+  { label: "Additional carparking, if required", included: false },
+  { label: "Precinct-wide landscaping, if required", included: false },
+  { label: "Utility network extensions or other supporting infrastructure", included: false }
 ];
 
 export default function FranchiseDevelopment({ onBack }: { onBack: () => void }) {
@@ -73,10 +72,11 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
   const [availableFunds, setAvailableFunds] = useState("—");
   const [fanbase, setFanbase] = useState("—");
   const [members, setMembers] = useState("—");
-  const [owned, setOwned] = useState<BuildingId[]>(["stadium", "clubhouse", "training", "equipment"]);
+  const [owned, setOwned] = useState<BuildingId[]>(["stadium", "clubhouse", "equipment"]);
   const [selectedBuilding, setSelectedBuilding] = useState<BuildingId>("clubhouse");
   const [purchaseBuilding, setPurchaseBuilding] = useState<BuildingId>("medical");
   const [selectedProposal, setSelectedProposal] = useState("A");
+  const [quoteDisclosed, setQuoteDisclosed] = useState(false);
   const [projectStatus, setProjectStatus] = useState<"idle" | "proposals" | "construction">("idle");
   const [projectHistory, setProjectHistory] = useState<Array<{ building: string; proposal: string }>>([]);
   const [busOwned, setBusOwned] = useState(false);
@@ -102,6 +102,7 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
   const beginPurchase = (id: BuildingId) => {
     setPurchaseBuilding(id);
     setSelectedProposal("A");
+    setQuoteDisclosed(false);
     setProjectStatus("proposals");
   };
 
@@ -185,8 +186,8 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
         <div className="fd-section-heading"><div><small>BUILDING PLANNER / SITE ASSESSMENT</small><h2>SELECT A SITE PROPOSAL</h2></div><button type="button" className="fd-text-button" onClick={() => setProjectStatus("idle")}>CLOSE</button></div>
         <p className="fd-building-description">Purchase: {buildings.find((item) => item.id === purchaseBuilding)?.name}. The purchase quotation includes the building, Building Planner service, immediate gardening, landscaping, footpaths and essential site works. The planner must disclose every additional infrastructure cost before approval.</p>
         <div className="fd-proposal-grid">{siteOptions.map((option) => <button key={option.id} className={selectedProposal === option.id ? "fd-proposal-card selected" : "fd-proposal-card"} onClick={() => setSelectedProposal(option.id)}><small>{option.id}</small><b>{option.title}</b><p>{option.summary}</p><ul>{option.additional.map((line) => <li key={line}>{line}</li>)}</ul></button>)}</div>
-        <div className="fd-cost-breakdown"><b>MANDATORY COST DISCLOSURE — {selectedProposalData.title}</b><p>Actual AUD amounts must be supplied by the configured game pricing model. No estimated or invented prices are shown in this design preview.</p><div>{costLines.map((line) => <article key={line}><span>{line}</span><strong>{line.includes("(included)") ? "Included in building quote" : moneyPending}</strong></article>)}</div><footer><span>TOTAL PROJECT COST</span><strong>Awaiting complete planner quotation</strong></footer></div>
-        <div className="fd-approval-rule"><b>OWNER APPROVAL REQUIRED</b><p>Construction cannot start until the selected proposal includes a complete cost breakdown, all additional infrastructure costs are disclosed, and the Franchise Owner approves the final total.</p><button type="button" onClick={startConstruction}>PREVIEW: APPROVE PROPOSAL & START CONSTRUCTION</button></div>
+        <div className="fd-cost-breakdown"><b>MANDATORY COST DISCLOSURE — {selectedProposalData.title}</b><p>Actual AUD amounts must be supplied by the configured game pricing model. No estimated or invented prices are shown in this design preview.</p><div>{costLines.map((line) => <article key={line.label}><span>{line.label}</span><strong>{line.included ? "Included in building quote" : "Planner must disclose cost if required"}</strong></article>)}</div><footer><span>TOTAL PROJECT COST</span><strong>Awaiting complete planner quotation</strong></footer></div>
+        <div className="fd-approval-rule"><b>OWNER APPROVAL REQUIRED</b><p>Construction cannot start until the selected proposal includes a complete cost breakdown, all additional infrastructure costs are disclosed, and the Franchise Owner approves the final total. Actual AUD values await the configured game pricing model.</p><button type="button" className="fd-quote-confirm" onClick={() => setQuoteDisclosed(true)}>PREVIEW: MARK PLANNER COST DISCLOSURE COMPLETE</button><button type="button" disabled={!quoteDisclosed} onClick={startConstruction}>APPROVE PROPOSAL & START CONSTRUCTION</button><small>{quoteDisclosed ? "Cost disclosure marked complete in local preview." : "Approval is locked until the planner's cost disclosure is complete."}</small></div>
       </section>}
 
       {projectStatus === "construction" && <section className="fd-construction-panel"><b>CONSTRUCTION STARTED — LOCAL PREVIEW</b><p>{buildings.find((item) => item.id === purchaseBuilding)?.name} has been added to the local precinct preview using {selectedProposalData.title}. No real funds have been deducted and no live construction record has been created.</p><button type="button" onClick={() => setProjectStatus("idle")}>RETURN TO SPORTING COMPLEX</button></section>}
