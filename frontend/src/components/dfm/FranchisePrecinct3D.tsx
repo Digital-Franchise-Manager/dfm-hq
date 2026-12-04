@@ -106,11 +106,11 @@ export default function FranchisePrecinct3D({
     const scene = new Scene();
     scene.background = new Color("#b8c8bd");
     scene.fog = new Fog("#b8c8bd", 260, 520);
-    const camera = new PerspectiveCamera(43, 1, 0.1, 720);
+    const camera = new PerspectiveCamera(58, 1, 0.1, 900);
     const target = new Vector3(0, 0, 0);
-    let radius = 286;
-    let azimuth = Math.PI / 4;
-    let polar = 0.92;
+    let radius = 450;
+    let azimuth = 0.15;
+    let polar = 0.72;
 
     const placeCamera = () => {
       camera.position.set(
@@ -122,8 +122,8 @@ export default function FranchisePrecinct3D({
     };
     placeCamera();
     cameraPresetRef.current = (mode) => {
-      radius = mode === "GROUND" ? 178 : 286;
-      polar = mode === "GROUND" ? 1.24 : 0.92;
+      radius = mode === "GROUND" ? 185 : 450;
+      polar = mode === "GROUND" ? 1.24 : 0.72;
       target.y = mode === "GROUND" ? 2 : 0;
       placeCamera();
     };
@@ -255,7 +255,7 @@ export default function FranchisePrecinct3D({
     // No concourse, road, planting or furniture is inserted between the stands
     // and the marked exclusion boundary.
     // -------------------------------------------------------------------------
-    const addGrandstand = (z: number, facing: "NORTH" | "SOUTH", length: number) => {
+    const addGrandstand = (z: number, facing: "NORTH" | "SOUTH", length: number) => {\n      if (!isOutsideFieldExclusion(0, z, length / 2 + 6, 8.5)) {\n        throw new Error("Grandstand intersects the protected rugby league field exclusion zone.");\n      }
       const direction = facing === "NORTH" ? -1 : 1;
       addBox(scene, length + 8, 0.8, 17, concrete, 0, 0.4, z);
       const seatLight = mat("#d5ddd2");
@@ -279,13 +279,13 @@ export default function FranchisePrecinct3D({
 
     // Scoreboard and stadium light towers are placed outside the protected field zone.
     const scoreboard = new Group();
-    scoreboard.position.set(0, 0, -103);
+    if (!isOutsideFieldExclusion(0, -103, 10, 5)) {\n      throw new Error("Scoreboard intersects the protected rugby league field exclusion zone.");\n    }\n    scoreboard.position.set(0, 0, -103);
     addBox(scoreboard, 19, 8, 1.2, dark, 0, 12, 0);
     addBox(scoreboard, 17.6, 6.4, 0.2, mat("#18251e", 0.35), 0, 12, 0.72);
     addBox(scoreboard, 18.4, 0.35, 0.35, lime, 0, 16.2, 0.8);
     scene.add(scoreboard);
 
-    for (const [x, z] of [[-94, -68], [94, -68], [-94, 68], [94, 68]] as Array<[number, number]>) {
+    for (const [x, z] of [[-94, -68], [94, -68], [-94, 68], [94, 68]] as Array<[number, number]>) {\n      if (!isOutsideFieldExclusion(x, z, 1, 1)) {\n        throw new Error("Stadium light tower intersects the protected rugby league field exclusion zone.");\n      }
       const pole = new Mesh(new CylinderGeometry(0.28, 0.38, 25, 10), mat("#68736e"));
       pole.position.set(x, 12.5, z);
       scene.add(pole);
@@ -503,7 +503,7 @@ export default function FranchisePrecinct3D({
         const points = [...pointers.values()];
         const nextDistance = distance(points[0]!, points[1]!);
         if (pinchDistance > 0) {
-          radius = MathUtils.clamp(radius + (pinchDistance - nextDistance) * 0.34, 120, 350);
+          radius = MathUtils.clamp(radius + (pinchDistance - nextDistance) * 0.34, 130, 500);
         }
         pinchDistance = nextDistance;
         moved = true;
@@ -540,7 +540,7 @@ export default function FranchisePrecinct3D({
 
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
-      radius = MathUtils.clamp(radius + event.deltaY * 0.065, 120, 350);
+      radius = MathUtils.clamp(radius + event.deltaY * 0.065, 130, 500);
       placeCamera();
     };
 
