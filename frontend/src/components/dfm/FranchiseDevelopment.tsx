@@ -1,226 +1,229 @@
 import { useMemo, useState } from "react";
 import "./FranchiseDevelopment.css";
 
-import { CLUB_RANKS, ASSET_RANKS, STAFF_LEVELS, REGIONS, REGIONAL_COSTS, CARPARK_METHODS, MAX_ASSET_RANK_INDEX_BY_CLUB, STAFF_UNLOCK_INDEX_BY_CLUB, calculateCarparkCosts, calculateEmploymentCost, calculateWorkforceCommercialImpact, type ClubRank, type AssetRank, type Region, type CarparkMethod } from "../../dfm/franchise-hq/development-model";
-const advisors = [
-  ["Franchise Owner","Final authority; approves major spending, recruitment, construction, asset purchases and strategic decisions."],
-  ["Administration","Coordinates reports, records, notifications, deadlines, objectives and weekly management briefings."],
-  ["Financial Advisor","Advises on income, expenditure, wages, CAPEX, OPEX, maintenance, forecasts and asset investment."],
-  ["Head of Performance & Standards","Coordinates coaching, recruitment, medical, high-performance, player availability and sporting standards."],
-  ["Head of Club Development","Leads stadiums, facilities, precinct construction, asset upgrades, maintenance planning and the masterplan."],
-  ["Head of Operations & Logistics","Coordinates transport, buses, vehicles, fuel, equipment, uniforms, accommodation and match-day logistics."],
-  ["Head of Community & Commercial Operations","Leads supporters, memberships, sponsorship, merchandise, ticketing, marketing, hospitality and community engagement."]
-] as const;
-const staffCapabilities = [
-  "Basic tasks, practical reporting and volunteer support",
-  "Team coordination and routine departmental administration",
-  "Department management and operational supervision",
-  "Advanced planning, analysis and specialist coordination",
-  "Strategic management and complex financial or operational advice",
-  "International specialist knowledge and advanced strategy",
-  "Elite-level expertise, executive intelligence and high-confidence decision support"
+type BuildingId =
+  | "stadium" | "clubhouse" | "training" | "medical" | "equipment"
+  | "transport" | "hotel" | "merchandise" | "club" | "franchise-hq";
+
+type Building = {
+  id: BuildingId;
+  name: string;
+  type: string;
+  description: string;
+  functions: string[];
+  staff: string;
+  rank: string;
+  ownedAtStart?: boolean;
+};
+
+const buildings: Building[] = [
+  { id: "stadium", name: "Field & Stadium", type: "SPORT", description: "The home playing field and stadium development area.", functions: ["Playing surface and field markings", "Floodlights and scoreboards", "Grandstands and seating", "Change rooms and match-day facilities", "Ticketing and stadium operations"], staff: "Stadium Manager (when appointed)", rank: "Grassroots field is included", ownedAtStart: true },
+  { id: "clubhouse", name: "Clubhouse", type: "ADMINISTRATION", description: "The starting administrative base for the franchise.", functions: ["Administrator and Accountant workspaces", "Club records and correspondence", "Recruitment administration", "Franchise finances and approvals", "Clubhouse and canteen operations"], staff: "Administrator · Accountant", rank: "Grassroots", ownedAtStart: true },
+  { id: "training", name: "Training Facility", type: "FOOTBALL", description: "The coaching base for training, preparation and player development.", functions: ["Coaching staff workspace", "Training schedules and programs", "Player development", "Match preparation", "Football operations"], staff: "Assistant Coach · Recruitment Officer", rank: "Assistant Coach and Recruitment Officer initially operate from the playing field; dedicated facility can be purchased", ownedAtStart: false },
+  { id: "medical", name: "Medical Centre", type: "PLAYER INFORMATION", description: "A facility for coaches to view injury news and availability updates for players owned by their franchise. It is not a franchise medical-records system.", functions: ["Injury news for owned players", "Reported injury updates", "Published recovery estimates", "Player availability notices", "Injury-news history"], staff: "Medical Facilities Manager (when appointed)", rank: "Available when facility is purchased" },
+  { id: "equipment", name: "Equipment Shed", type: "OPERATIONS", description: "Storage and management of the franchise's playing, training and grounds equipment.", functions: ["Equipment inventory", "Uniforms and supplies", "Issue and return records", "Storage capacity", "Replacement requirements"], staff: "Groundskeeper supports field equipment", rank: "Grassroots starter facility", ownedAtStart: true },
+  { id: "transport", name: "Transport Depot", type: "TRANSPORT", description: "The base for franchise-owned buses and other vehicles.", functions: ["Vehicle records", "Bus allocation and schedules", "Fuel and maintenance", "Driver assignment", "Travel planning"], staff: "Bus Driver (only after a bus is purchased)", rank: "Driver conditional on bus ownership" },
+  { id: "hotel", name: "Hotel", type: "COMMERCIAL", description: "A franchise-owned accommodation business.", functions: ["Bookings and room occupancy", "Guest services", "Hotel staffing", "Operating costs", "Revenue and profitability"], staff: "Hotel Manager", rank: "Requires hotel ownership" },
+  { id: "merchandise", name: "Merchandise Store", type: "COMMERCIAL", description: "A retail business selling franchise merchandise.", functions: ["Merchandise inventory", "Retail sales", "Suppliers and stock", "Store operating costs", "Revenue and profitability"], staff: "Merchandise Store Manager", rank: "Requires store ownership" },
+  { id: "club", name: "Pub / Leagues Club", type: "COMMERCIAL", description: "A franchise-owned hospitality and community business.", functions: ["Hospitality operations", "Food and beverage services", "Memberships and events", "Staffing and operating costs", "Revenue and profitability"], staff: "Pub / Leagues Club Manager", rank: "Requires business ownership" },
+  { id: "franchise-hq", name: "Franchise HQ", type: "CENTRAL MANAGEMENT", description: "The central management hub for all franchise buildings, staff, finances and operations.", functions: ["Centralised building management", "Staff and wage overview", "Finance and commercial reporting", "Development and construction oversight", "Franchise-wide operations"], staff: "Club Development Manager becomes recruitable at Regional rank", rank: "Regional rank and completed HQ building" }
 ];
-const assetNames = ["Playing fields & stadium","Clubhouse & canteen","Training & academy","Gym & high performance","Medical & recovery","Hospitality / Leagues Club","Hotel & accommodation","Merchandise store","Carpark","Transport fleet","Administration / Franchise HQ","Residential apartments"];
-const money = (n:number) => new Intl.NumberFormat("en-AU",{style:"currency",currency:"AUD",maximumFractionDigits:0}).format(n);
+
+const startingStaff = [
+  { role: "Franchise Owner", base: "Clubhouse", detail: "Owns the franchise and retains final authority over major decisions, approvals and expenditure." },
+  { role: "Assistant Coach", base: "Training Facility / Field", detail: "Assists with coaching, training sessions, player development and match preparation." },
+  { role: "Recruitment Officer", base: "Clubhouse / Training Facility", detail: "Identifies potential players, monitors recruitment targets and coordinates player acquisition activity." },
+  { role: "Administrator", base: "Clubhouse", detail: "Maintains club records, registrations, correspondence and general administration." },
+  { role: "Accountant", base: "Clubhouse", detail: "Records income and expenditure, tracks wages and prepares franchise financial reports." },
+  { role: "Groundskeeper", base: "Playing Field / Equipment Shed", detail: "Maintains the playing surface, grass, irrigation, field markings and field preparation." }
+];
+
+const managerStaff = [
+  { role: "Stadium Manager", building: "Field & Stadium", detail: "Manages stadium readiness, facilities, match-day operations, maintenance and venue performance." },
+  { role: "Medical Facilities Manager", building: "Medical Centre", detail: "Manages the medical building, facility equipment, upkeep and operating costs. Coaches' injury-news access remains limited to their own players." },
+  { role: "Hotel Manager", building: "Hotel", detail: "Manages accommodation, bookings, guests, staffing, operating costs and hotel profitability." },
+  { role: "Merchandise Store Manager", building: "Merchandise Store", detail: "Manages retail operations, merchandise stock, sales, suppliers and store profitability." },
+  { role: "Pub / Leagues Club Manager", building: "Pub / Leagues Club", detail: "Manages hospitality operations, staff, food and beverage services, memberships and business performance." },
+  { role: "Bus Driver", building: "Transport Depot", detail: "Drives the franchise-owned bus and follows authorised travel schedules. Only recruited after a bus is purchased." },
+  { role: "Club Development Manager", building: "Franchise HQ", detail: "From Regional rank, oversees precinct development, building projects, upgrades, contractors and construction budgets." }
+];
+
+const siteOptions = [
+  { id: "A", title: "Option A · Near existing access", summary: "Prioritises connection to existing roads and pedestrian routes.", additional: ["Check existing road capacity", "Check utility connection distances", "Immediate landscaping and footpaths included"] },
+  { id: "B", title: "Option B · Central precinct position", summary: "Prioritises proximity to the clubhouse and current sporting facilities.", additional: ["Check pedestrian circulation and emergency access", "Check conflicts with existing assets", "Immediate landscaping and footpaths included"] },
+  { id: "C", title: "Option C · Future expansion area", summary: "Preserves room for future precinct growth and supporting infrastructure.", additional: ["Check whether new road access is required", "Check additional carparking demand", "Immediate landscaping and footpaths included"] }
+];
+
+const extraCostItems = [
+  { key: "roads", label: "Additional road construction" },
+  { key: "parking", label: "Additional carparking" },
+  { key: "landscaping", label: "Precinct-wide landscaping" },
+  { key: "utilities", label: "Utility network extensions / other infrastructure" }
+] as const;
+type ExtraCostKey = (typeof extraCostItems)[number]["key"];
+
+const costLines = [
+  { label: "Building purchase and construction", included: true },
+  { label: "Building Planner service", included: true },
+  { label: "Immediate gardening and landscaping", included: true },
+  { label: "Footpaths and building access", included: true },
+  { label: "Ground preparation and levelling", included: true },
+  { label: "Immediate site drainage and standard service connections", included: true },
+  { label: "Additional road construction, if required", included: false },
+  { label: "Additional carparking, if required", included: false },
+  { label: "Precinct-wide landscaping, if required", included: false },
+  { label: "Utility network extensions or other supporting infrastructure", included: false }
+];
 
 export default function FranchiseDevelopment({ onBack }: { onBack: () => void }) {
-  const [section,setSection] = useState("Overview");
-  const [clubRank,setClubRank] = useState<ClubRank>("Grassroots Club");
-  const [region,setRegion] = useState<Region>("Suburban");
-  const [assetRank,setAssetRank] = useState<AssetRank>("Local");
-  const [assetName,setAssetName] = useState("Carpark");
-  const [carparkMethod,setCarparkMethod] = useState<CarparkMethod>("Surface");
-  const [capacity,setCapacity] = useState(120);
-  const [floors,setFloors] = useState(1);
-  const baseConstruction = 1800000;
-  const [baseSalary,setBaseSalary] = useState(85000);
-  const [staffType,setStaffType] = useState<"General"|"Specialist">("General");
-  const [selectedStaffRole,setSelectedStaffRole] = useState("Design Advisory Officer");
-  const [selectedStaffLevel,setSelectedStaffLevel] = useState("Local");
-  const [candidateSalary,setCandidateSalary] = useState(85000);
-  const [staffRoster,setStaffRoster] = useState<Array<{id:number;role:string;level:string;annualWage:number}>>([]);
-  const [constructionWorkers,setConstructionWorkers] = useState(65);
-  const [constructionDays,setConstructionDays] = useState(90);
-  const [dailyWorkerSpend,setDailyWorkerSpend] = useState(75);
-  const [captureRate,setCaptureRate] = useState(0.35);
-  const [operatingCostRate,setOperatingCostRate] = useState(0.62);
-  const clubIndex = CLUB_RANKS.indexOf(clubRank);
-  const maxRank = MAX_ASSET_RANK_INDEX_BY_CLUB[clubIndex] ?? 1;
-  const unlockedStaff = STAFF_UNLOCK_INDEX_BY_CLUB[clubIndex] ?? 0;
-  const factors = REGIONAL_COSTS[region];
-  const costEstimate = useMemo(()=>calculateCarparkCosts({method:carparkMethod,levels:floors as 1|2|3|4,capacity,region,assetRank,baseCost:baseConstruction}),[assetRank,baseConstruction,capacity,carparkMethod,floors,region]);
-  const wage = calculateEmploymentCost(baseSalary,region,staffType);
-  const candidateEligible = STAFF_LEVELS.indexOf(selectedStaffLevel as typeof STAFF_LEVELS[number])<=unlockedStaff;
-  const candidateWage = selectedStaffLevel==="Local"?0:calculateEmploymentCost(candidateSalary,region,"Specialist");
-  const workforceImpact = useMemo(()=>calculateWorkforceCommercialImpact({workers:constructionWorkers,days:constructionDays,averageDailySpend:dailyWorkerSpend,captureRate,operatingCostRate}),[constructionWorkers,constructionDays,dailyWorkerSpend,captureRate,operatingCostRate]);
-  const chosenRankIndex = ASSET_RANKS.indexOf(assetRank);
-  const canUpgrade = chosenRankIndex <= maxRank;
-  const setSafeRank = (next:AssetRank) => { if(ASSET_RANKS.indexOf(next)<=maxRank)setAssetRank(next); };
-  const nav = [
-    { label: "Overview", target: "Overview", children: [] },
-    { label: "Staff", target: "Executive", children: [
-      { label: "Executive Management", target: "Executive" },
-      { label: "Departments & Positions", target: "Departments & Positions" },
-      { label: "Staff Directory", target: "Staff Directory" },
-      { label: "Recruitment & Hiring", target: "Staff & Recruitment" },
-      { label: "Professional Levels", target: "Professional Levels" },
-      { label: "Contracts & Wages", target: "Contracts & Wages" },
-      { label: "Staff Performance", target: "Staff Performance" }
-    ] },
-    { label: "Football Operations", target: "Football Department", children: [
-      { label: "Football Department", target: "Football Department" },
-      { label: "Coaching & Development", target: "Coaching & Development" },
-      { label: "Player Roster", target: "Player Roster" },
-      { label: "Recruitment & Scouting", target: "Recruitment & Scouting" },
-      { label: "Medical & Welfare", target: "Medical & Welfare" },
-      { label: "Performance & Analysis", target: "Performance & Analysis" },
-      { label: "Selection & Team Management", target: "Selection & Team Management" }
-    ] },
-    { label: "Club Development", target: "Club Progression", children: [
-      { label: "Club Progression", target: "Club Progression" },
-      { label: "Precinct Masterplan", target: "Precinct Planning" },
-      { label: "Buildings & Facilities", target: "Buildings & Facilities" },
-      { label: "Carpark Development", target: "Carpark Development" },
-      { label: "Asset Portfolio", target: "Asset Portfolio" },
-      { label: "Construction & Maintenance", target: "Construction & Maintenance" },
-      { label: "Regional Economics", target: "Regional Economics" }
-    ] },
-    { label: "Operations", target: "Transport & Fleet", children: [
-      { label: "Transport & Fleet", target: "Transport & Fleet" },
-      { label: "Travel & Accommodation", target: "Travel & Accommodation" },
-      { label: "Equipment & Inventory", target: "Equipment & Inventory" },
-      { label: "Match-Day Operations", target: "Match-Day Operations" },
-      { label: "Clubhouse Operations", target: "Clubhouse Operations" },
-      { label: "Contractors & Services", target: "Contractors & Services" },
-      { label: "Operational Maintenance", target: "Operational Maintenance" }
-    ] },
-    { label: "Finance & Commercial", target: "Financial Management", children: [
-      { label: "Financial Management", target: "Financial Management" },
-      { label: "Commercial Operations", target: "Commercial Operations" },
-      { label: "Business Portfolio", target: "Business Portfolio" },
-      { label: "Financial Reports", target: "Financial Reports" }
-    ] },
-    { label: "Governance & Approvals", target: "Pending Approvals", children: [
-      { label: "Pending Approvals", target: "Pending Approvals" },
-      { label: "Department Proposals", target: "Department Proposals" },
-      { label: "Executive Decisions", target: "Executive Decisions" },
-      { label: "Club Policies", target: "Club Policies" },
-      { label: "Reports & Submissions", target: "Reports & Submissions" },
-      { label: "Approval History", target: "Approval History" },
-      { label: "Audit & Activity Records", target: "Audit & Activity Records" }
-    ] }
-  ];
-  const activeNav = nav.find(group => group.target === section || group.children.some(item => item.target === section)) ?? nav[0];
-  const placeholderPages: Record<string,{eyebrow:string;title:string;text:string}> = {
-    "Departments & Positions": { eyebrow:"STAFF / ORGANISATIONAL STRUCTURE", title:"DEPARTMENTS & POSITIONS", text:"Define departmental structures, position descriptions, reporting relationships and approved vacancies." },
-    "Staff Directory": { eyebrow:"STAFF / EMPLOYEE RECORDS", title:"STAFF DIRECTORY", text:"A central directory for appointed employees, their roles, departments, professional levels and employment status." },
-    "Professional Levels": { eyebrow:"STAFF / PROFESSIONAL STANDARDS", title:"PROFESSIONAL LEVELS", text:"Manage Local, District, Regional, State, National, International and Elite professional standards." },
-    "Contracts & Wages": { eyebrow:"STAFF / EMPLOYMENT", title:"CONTRACTS & WAGES", text:"Manage employment terms, contract periods, wage commitments and employment costs." },
-    "Staff Performance": { eyebrow:"STAFF / PERFORMANCE", title:"STAFF PERFORMANCE", text:"Record staff assessments, performance history, development requirements and progression." },
-    "Football Department": { eyebrow:"FOOTBALL OPERATIONS", title:"FOOTBALL DEPARTMENT", text:"Manage the sporting department, its reporting structure and football staff." },
-    "Coaching & Development": { eyebrow:"FOOTBALL OPERATIONS", title:"COACHING & DEVELOPMENT", text:"Coordinate coaching appointments, training programs and player development." },
-    "Player Roster": { eyebrow:"FOOTBALL OPERATIONS", title:"PLAYER ROSTER", text:"Manage contracted players, positions, squad composition and player records." },
-    "Recruitment & Scouting": { eyebrow:"FOOTBALL OPERATIONS", title:"RECRUITMENT & SCOUTING", text:"Record recruitment targets, scouting reports and player acquisition recommendations." },
-    "Medical & Welfare": { eyebrow:"FOOTBALL OPERATIONS", title:"MEDICAL & WELFARE", text:"Manage player availability, injury records, rehabilitation and welfare information." },
-    "Performance & Analysis": { eyebrow:"FOOTBALL OPERATIONS", title:"PERFORMANCE & ANALYSIS", text:"Review player and team performance, analysis and sporting standards." },
-    "Selection & Team Management": { eyebrow:"FOOTBALL OPERATIONS", title:"SELECTION & TEAM MANAGEMENT", text:"Manage squad selection, team preparation and match-day football requirements." },
-    "Buildings & Facilities": { eyebrow:"CLUB DEVELOPMENT / FACILITY MANAGEMENT", title:"BUILDINGS & FACILITIES", text:"Manage the club's physical facilities, building catalogue, facility specifications and operational requirements." },
-    "Construction & Maintenance": { eyebrow:"CLUB DEVELOPMENT", title:"CONSTRUCTION & MAINTENANCE", text:"Track approved construction projects, delivery milestones, facility condition and maintenance requirements." },
-    "Transport & Fleet": { eyebrow:"OPERATIONS", title:"TRANSPORT & FLEET", text:"Manage club buses, vehicles, drivers, fuel, servicing and fleet costs." },
-    "Travel & Accommodation": { eyebrow:"OPERATIONS", title:"TRAVEL & ACCOMMODATION", text:"Coordinate team travel, accommodation bookings, itineraries and associated expenditure." },
-    "Equipment & Inventory": { eyebrow:"OPERATIONS", title:"EQUIPMENT & INVENTORY", text:"Track sporting equipment, uniforms, supplies, stock levels and inventory movements." },
-    "Match-Day Operations": { eyebrow:"OPERATIONS", title:"MATCH-DAY OPERATIONS", text:"Coordinate venue preparation, match-day staffing, checklists and operational requirements." },
-    "Clubhouse Operations": { eyebrow:"OPERATIONS", title:"CLUBHOUSE OPERATIONS", text:"Manage daily clubhouse activity, facilities and service requirements." },
-    "Contractors & Services": { eyebrow:"OPERATIONS", title:"CONTRACTORS & SERVICES", text:"Maintain records of external contractors, service agreements, scheduled work and costs." },
-    "Operational Maintenance": { eyebrow:"OPERATIONS", title:"OPERATIONAL MAINTENANCE", text:"Track routine servicing, repairs and outstanding operational issues." },
-    "Commercial Operations": { eyebrow:"FINANCE & COMMERCIAL", title:"COMMERCIAL OPERATIONS", text:"Manage memberships, sponsorship, merchandise, ticketing, hospitality and commercial revenue." },
-    "Business Portfolio": { eyebrow:"FINANCE & COMMERCIAL", title:"BUSINESS PORTFOLIO", text:"Manage franchise-owned businesses, their performance, staffing, maintenance and operating costs." },
-    "Financial Reports": { eyebrow:"FINANCE & COMMERCIAL", title:"FINANCIAL REPORTS", text:"Review financial statements, forecasts, budgets and departmental financial reporting." },
-    "Pending Approvals": { eyebrow:"GOVERNANCE & APPROVALS", title:"PENDING APPROVALS", text:"Review proposals awaiting the Franchise Owner's decision, including scope, costs, risks and recommendations." },
-    "Department Proposals": { eyebrow:"GOVERNANCE & APPROVALS", title:"DEPARTMENT PROPOSALS", text:"Review formal recommendations submitted by executive and departmental leaders." },
-    "Executive Decisions": { eyebrow:"GOVERNANCE & APPROVALS", title:"EXECUTIVE DECISIONS", text:"Record significant owner and executive decisions and their outcomes." },
-    "Club Policies": { eyebrow:"GOVERNANCE & APPROVALS", title:"CLUB POLICIES", text:"Maintain approved club policies, operating standards and governance requirements." },
-    "Reports & Submissions": { eyebrow:"GOVERNANCE & APPROVALS", title:"REPORTS & SUBMISSIONS", text:"Collect formal departmental reports, financial submissions and management briefings." },
-    "Approval History": { eyebrow:"GOVERNANCE & APPROVALS", title:"APPROVAL HISTORY", text:"Review approved, rejected, deferred and withdrawn proposals with their decision records." },
-    "Audit & Activity Records": { eyebrow:"GOVERNANCE & APPROVALS", title:"AUDIT & ACTIVITY RECORDS", text:"Maintain a chronological record of significant club activity, changes and authorisations." }
-  };
-  return <main className="fd-shell">
-    <header className="fd-header"><button onClick={onBack}>← DFM HQ</button><div><small>DFM / FRANCHISE HQ</small><strong>CLUB DEVELOPMENT & MANAGEMENT</strong></div><span>DESIGN FOUNDATION</span></header>
-    <div className="fd-layout">
-      <aside className="fd-nav"><p>FRANCHISE MANAGEMENT</p>{nav.map((group,index)=><div className="fd-nav-group" key={group.label}><button className={activeNav.label===group.label?"fd-nav-main active":"fd-nav-main"} onClick={()=>setSection(group.target)}><span>{String(index+1).padStart(2,"0")}</span>{group.label}</button>{activeNav.label===group.label&&group.children.length>0&&<div className="fd-subnav-list">{group.children.map(item=><button key={item.label} className={section===item.target?"fd-subnav active":"fd-subnav"} onClick={()=>setSection(item.target)}>{item.label}</button>)}</div>}</div>)}<div className="fd-nav-foot">OWNER APPROVAL REQUIRED<br/><b>NO LIVE ACCOUNT DATA</b></div></aside>
-      <section className="fd-main">
-        <div className="fd-breadcrumb">DFM HQ / FRANCHISE HQ / {section.toUpperCase()}</div>
-        {section==="Overview" && <>
-          <Heading eyebrow="FRANCHISE HQ / CLUB SNAPSHOT" title="FRANCHISE OVERVIEW" text="Your club's four key indicators."/>
-          <div className="fd-overview-grid">
-            <article><small>RANK</small><strong>—</strong><p>Current club rank</p></article>
-            <article><small>$AUD</small><strong>—</strong><p>Available franchise funds</p></article>
-            <article><small>FANBASE</small><strong>—</strong><p>Club supporters</p></article>
-            <article><small>MEMBERS</small><strong>—</strong><p>Registered club members</p></article>
-          </div>
-          <p className="fd-overview-note">Franchise figures will appear when authorised club data is connected. The separate Classic Mode Roster Fund is excluded from franchise funds.</p>
-        </>}
+  const [clubRank, setClubRank] = useState("Grassroots");
+  const availableFunds = "—";
+  const fanbase = "—";
+  const members = "—";
+  const [owned, setOwned] = useState<BuildingId[]>(["stadium", "clubhouse", "equipment"]);
+  const [underConstruction, setUnderConstruction] = useState<BuildingId[]>([]);
+  const [selectedBuilding, setSelectedBuilding] = useState<BuildingId>("clubhouse");
+  const [purchaseBuilding, setPurchaseBuilding] = useState<BuildingId>("medical");
+  const [selectedProposal, setSelectedProposal] = useState("A");
+  const [baseQuote, setBaseQuote] = useState("");
+  const [extraCosts, setExtraCosts] = useState<Record<ExtraCostKey, string>>({ roads: "", parking: "", landscaping: "", utilities: "" });
+  const [extraNotRequired, setExtraNotRequired] = useState<Record<ExtraCostKey, boolean>>({ roads: false, parking: false, landscaping: false, utilities: false });
+  const [projectStatus, setProjectStatus] = useState<"idle" | "proposals" | "construction">("idle");
+  const [projectHistory, setProjectHistory] = useState<Array<{ building: string; proposal: string }>>([]);
+  const [busOwned, setBusOwned] = useState(false);
+  const [staffTab, setStaffTab] = useState<"starting" | "facility">("starting");
+  const [hiredManagers, setHiredManagers] = useState<string[]>([]);
 
-        {section==="Executive" && <>
-          <Heading eyebrow="FRANCHISE GOVERNANCE" title="EXECUTIVE STRUCTURE" text="Seven defined positions govern the franchise. Specialist heads report through Administration; the Franchise Owner retains final approval authority."/>
-          <div className="fd-owner"><span>01 / FINAL AUTHORITY</span><strong>FRANCHISE OWNER</strong><p>Owns the franchise and makes final decisions on major expenditure, recruitment, construction, development and strategy.</p></div>
-          <div className="fd-report-line">CENTRAL COORDINATION & REPORTING</div>
-          <div className="fd-admin"><span>02 / CENTRAL COORDINATION</span><strong>ADMINISTRATION</strong><p>Receives and consolidates advisor reports, maintains records, tracks deadlines and decisions, sends reminders, and prepares weekly management briefings. Urgent matters are escalated immediately.</p></div>
-          <div className="fd-advisor-grid">{advisors.slice(2).map(([name,description],i)=><article key={name}><small>0{i+3} / SPECIALIST HEAD</small><h3>{name}</h3><p>{description}</p></article>)}</div>
-          <div className="fd-note"><b>DESIGN ADVISORY OFFICER</b><p>A specialist employee within Head of Club Development's operation, not an eighth executive seat. Works with the Financial Advisor to assess land, precinct layouts, building footprints, access, design options and development feasibility.</p></div>
-        </>}
-        {section==="Staff & Recruitment" && <>
-          <Heading eyebrow="WORKFORCE / PROFESSIONAL LEVELS" title="STAFF & RECRUITMENT" text="Professional level determines capability and wage expectations. Level 1 is volunteer-only; District and above are paid employment levels."/>
-          <div className="fd-control-row"><label>Current club rank<select value={clubRank} onChange={e=>setClubRank(e.target.value as ClubRank)}>{CLUB_RANKS.map(r=><option key={r}>{r}</option>)}</select></label><label>Regional labour market<select value={region} onChange={e=>setRegion(e.target.value as Region)}>{REGIONS.map(r=><option key={r}>{r}</option>)}</select></label></div>
-          <div className="fd-level-list">{STAFF_LEVELS.map((rank,i)=><article key={rank} className={i<=unlockedStaff?"unlocked":"locked"}><span>LEVEL 0{i+1}</span><div><h3>{rank}</h3><p>{staffCapabilities[i]}</p></div><b>{i===0?"VOLUNTEER":i<=unlockedStaff?"RECRUITMENT UNLOCKED":"LOCKED"}</b></article>)}</div>
-          <div className="fd-note"><b>STAFF PROFILE REQUIREMENTS</b><p>Track qualifications, experience, specialist attributes, leadership, reliability, reputation, morale, availability, contract, wages, performance and career potential. Professional level and current performance rating remain separate measurements. Promotion does not automatically occur.</p></div>
-          <div className="fd-note"><b>DESIGN ADVISORY OFFICER</b><p>Recruitable as a specialist within Club Development, with an independent professional level, qualifications, salary, attributes and performance profile.</p></div>
-          <div className="fd-process"><h3>RECRUITMENT PREVIEW</h3><div className="fd-control-row"><label>Position<select value={selectedStaffRole} onChange={e=>setSelectedStaffRole(e.target.value)}>{["Design Advisory Officer","Financial Analyst","Head Coach","Assistant Coach","Recruitment Officer","Physiotherapist","Groundskeeper","Equipment Manager","Transport Coordinator","Volunteer Administrator","Canteen Worker"].map(role=><option key={role}>{role}</option>)}</select></label><label>Professional level<select value={selectedStaffLevel} onChange={e=>setSelectedStaffLevel(e.target.value)}>{STAFF_LEVELS.map((level,i)=><option key={level} value={level} disabled={i>unlockedStaff}>{level}{i>unlockedStaff?" — locked":""}</option>)}</select></label><label>Base annual salary (AUD)<input type="number" min="0" value={candidateSalary} onChange={e=>setCandidateSalary(Math.max(0,Number(e.target.value)||0))}/></label></div><div className="fd-ceiling"><div><small>RECRUITMENT STATUS</small><strong>{candidateEligible?"ELIGIBLE":"LEVEL LOCKED"}</strong></div><div><small>ANNUAL EMPLOYMENT WAGE</small><strong>{selectedStaffLevel==="Local"?"$0 — VOLUNTEER":money(candidateWage)}</strong></div><button type="button" disabled={!candidateEligible} onClick={()=>setStaffRoster(current=>[...current,{id:current.length?Math.max(...current.map(x=>x.id))+1:1,role:selectedStaffRole,level:selectedStaffLevel,annualWage:candidateWage}])}>ADD TO PREVIEW ROSTER</button></div><div className="fd-level-list">{staffRoster.length?staffRoster.map(person=><article key={person.id}><span>#{String(person.id).padStart(2,"0")}</span><div><h3>{person.role}</h3><p>{person.level} · {person.level==="Local"?"Volunteer":money(person.annualWage)+" annual wage"}</p></div><button type="button" onClick={()=>setStaffRoster(current=>current.filter(x=>x.id!==person.id))}>REMOVE</button></article>):<p className="fd-table-footnote">No candidates added to this temporary preview roster.</p>}</div><p className="fd-table-footnote">Temporary local preview only. No employment contracts, payments or live franchise records are created.</p></div>
-        </>}
-        {section==="Club Progression" && <>
-          <Heading eyebrow="ORGANISATIONAL DEVELOPMENT" title="EIGHT CLUB RANKS" text="Club rank measures overall organisational development. It is independent of geography, employee professional level and individual asset rank."/>
-          <div className="fd-control-row"><label>Preview club rank<select value={clubRank} onChange={e=>setClubRank(e.target.value as ClubRank)}>{CLUB_RANKS.map(r=><option key={r}>{r}</option>)}</select></label></div>
-          <div className="fd-rank-list">{CLUB_RANKS.map((rank,i)=><article key={rank} className={i===clubIndex?"current":i<clubIndex?"passed":""}><span>0{i+1}</span><div><h3>{rank}</h3><p>{["Community-based volunteer club and grassroots facilities.","First paid employees and improved community facilities.","Expanded sporting infrastructure and growing operations.","Professional facilities, transport and hospitality capability.","Multiple revenue streams, professional staffing, academy and medical services.","Major infrastructure and commercial operations.","Advanced professional capabilities and international opportunities.","Comprehensive elite professional organisation."][i]}</p></div>{i===clubIndex&&<b>CURRENT</b>}</article>)}</div>
-          <div className="fd-note"><b>PROMOTION ASSESSMENT</b><p>Sporting performance, infrastructure, commercial performance, financial health, staffing and community standing. Promotion requires a minimum development score plus mandatory conditions. Numeric thresholds remain configurable and are not fabricated in this preview.</p></div>
-        </>}
-        {section==="Asset Portfolio" && <>
-          <Heading eyebrow="PROPERTY / FACILITIES / COMMERCIAL" title="INDEPENDENT ASSET RANKS" text="Every asset has its own upgrade path. A club's rank sets the maximum eligible asset tier; assets never upgrade automatically when the club progresses."/>
-          <div className="fd-control-row"><label>Club rank<select value={clubRank} onChange={e=>setClubRank(e.target.value as ClubRank)}>{CLUB_RANKS.map(r=><option key={r}>{r}</option>)}</select></label><label>Asset<select value={assetName} onChange={e=>setAssetName(e.target.value)}>{assetNames.map(a=><option key={a}>{a}</option>)}</select></label><label>Asset rank<select value={assetRank} onChange={e=>setSafeRank(e.target.value as AssetRank)}>{ASSET_RANKS.map((r,i)=><option key={r} value={r} disabled={i>maxRank}>{r}{i>maxRank?" — locked":""}</option>)}</select></label></div>
-          <div className="fd-ceiling"><div><small>CLUB DEVELOPMENT CEILING</small><strong>{ASSET_RANKS[maxRank]}</strong></div><div><small>SELECTED ASSET RANK</small><strong>{assetRank}</strong></div><span>{canUpgrade?"ELIGIBLE WITH CONDITIONS":"RANK LOCKED"}</span></div>
-          <div className="fd-rank-track">{ASSET_RANKS.map((r,i)=><div key={r} className={i<=maxRank?"available":"unavailable"}><span>0{i+1}</span><b>{r}</b></div>)}</div>
-          <div className="fd-note"><b>UPGRADE CONDITIONS</b><p>Club rank eligibility, available funds, land suitability, capacity, utilities, staffing, safety, planning and asset-specific supporting infrastructure must all be satisfied. Existing assets remain at their current rank until the owner approves and funds an upgrade.</p></div>
-        </>}
-        {section==="Precinct Planning" && <>
-          <Heading eyebrow="HEAD OF CLUB DEVELOPMENT / SITE DESIGN" title="INTEGRATED PRECINCT PLANNING" text="The Design Advisory Officer assesses actual site conditions and proposes practical, visually integrated building placements. Empty land is not a reason to place an unsuitable building."/>
-          <div className="fd-planning-grid">{["Land dimensions & footprint","Vehicle and service access","Pedestrian circulation","Emergency vehicle access","Parking and loading","Utilities and infrastructure","Building spacing & orientation","Landscape and sightlines","Existing asset impacts","Future expansion & masterplan"].map((x,i)=><article key={x}><span>0{i+1}</span><b>{x}</b></article>)}</div>
-          <div className="fd-process"><h3>PROPERTY DEVELOPMENT APPROVAL WORKFLOW</h3><ol><li>Financial Advisor identifies the opportunity and prepares a preliminary investment assessment.</li><li>Design Advisory Officer inspects the precinct and identifies genuinely viable locations.</li><li>Design Advisory Officer prepares practical placement and design options, with footprints, access, costs and expansion impacts.</li><li>Financial Advisor compares the financial viability of the options.</li><li>Administration consolidates the proposal and sends it to the Franchise Owner.</li><li>Owner approves one option, requests changes or rejects all options.</li><li>Head of Club Development coordinates delivery only after approval.</li></ol></div>
-          <div className="fd-note"><b>MANDATORY BUILDER VALIDATION</b><p>Reject overlapping buildings, boundary violations, blocked emergency access, obstructed roads or walkways, infrastructure conflicts, invalid orientation, missing required services and unapproved asset removal.</p></div>
-        </>}
-        {section==="Carpark Development" && <>
-          <Heading eyebrow="ASSET DEVELOPMENT / SITE ENGINEERING" title="CARPARK CONSTRUCTION" text="Carpark rank describes capability and quality, not storey count. Construction method adapts to land availability, geology, capacity, location and site constraints."/>
-          <div className="fd-control-row"><label>Regional location<select value={region} onChange={e=>setRegion(e.target.value as Region)}>{REGIONS.map(r=><option key={r}>{r}</option>)}</select></label><label>Construction method<select value={carparkMethod} onChange={e=>{const method=e.target.value as CarparkMethod;setCarparkMethod(method);if(method==="Surface")setFloors(1);}}>{CARPARK_METHODS.map(m=><option key={m}>{m}</option>)}</select></label><label>Asset rank<select value={assetRank} onChange={e=>setSafeRank(e.target.value as AssetRank)}>{ASSET_RANKS.map((r,i)=><option key={r} value={r} disabled={i>maxRank}>{r}{i>maxRank?" — locked":""}</option>)}</select></label><label>Parking capacity<select value={capacity} onChange={e=>setCapacity(Number(e.target.value))}>{[60,120,240,480,720,960].map(n=><option key={n} value={n}>{n} spaces</option>)}</select></label><label>Levels / storeys<select disabled={carparkMethod==="Surface"} value={floors} onChange={e=>setFloors(Number(e.target.value))}>{[1,2,3,4].map(n=><option key={n} value={n}>{n} {n===1?"level":"levels"}</option>)}</select></label></div>
-          <div className="fd-carpark-grid"><article><small>ESTIMATED CONSTRUCTION COST</small><strong>{money(costEstimate.cost)}</strong><p>Illustrative model output only; not a supplier quote.</p></article><article><small>ANNUAL MAINTENANCE MODEL</small><strong>{money(costEstimate.annualMaintenance)}</strong><p>Indicative recurring maintenance allowance.</p></article></div>
-          <div className="fd-methods">{(["Surface","Above-ground multi-storey","Underground"] as CarparkMethod[]).map(method=><article key={method} className={carparkMethod===method?"selected":""}><h3>{method}</h3><p>{method==="Surface"?"Land preparation, levelling, drainage, pavement, markings, lighting and landscaping.":method==="Above-ground multi-storey"?"Structural concrete or steel decks, ramps, vehicle circulation, lifts, lighting, access control and fire systems.":"Excavation, possible rock removal, retaining structures, waterproofing, groundwater management, ventilation, fire systems and basement access."}</p></article>)}</div>
-          <div className="fd-note"><b>LOCATION-SPECIFIC DESIGN LOGIC</b><p>Metro CBD may have no practical surface-land option and may require expensive underground excavation or constrained vertical construction. Remote locations may have room for a large three- or four-level above-ground facility, avoiding rock excavation. Remote freight, contractors, materials and mobilisation still add costs. The Design Advisory Officer must assess geology, groundwater, access, land and safety before recommending a method.</p></div>
-        </>}
-        {section==="Regional Economics" && <>
-          <Heading eyebrow="GEOGRAPHICAL COST MODEL" title="REGIONAL ECONOMIC CONDITIONS" text="Costs are calculated where each employee, asset or operation is located. A regional franchise operating a Sydney CBD hotel still incurs CBD-related costs for that asset."/>
-          <div className="fd-control-row"><label>Selected region<select value={region} onChange={e=>setRegion(e.target.value as Region)}>{REGIONS.map(r=><option key={r}>{r}</option>)}</select></label><label>Employee category<select value={staffType} onChange={e=>setStaffType(e.target.value as "General"|"Specialist")}><option>General</option><option>Specialist</option></select></label><label>Base annual salary<select value={baseSalary} onChange={e=>setBaseSalary(Number(e.target.value))}>{[55000,65000,75000,85000,100000,125000,150000,200000].map(n=><option key={n} value={n}>{money(n)}</option>)}</select></label></div>
-          <div className="fd-carpark-grid"><article><small>ILLUSTRATIVE ADJUSTED SALARY</small><strong>{money(wage)}</strong><p>Base salary × {staffType.toLowerCase()} wage multiplier ({factors[staffType==="General"?"general":"specialist"].toFixed(2)}).</p></article><article><small>RECRUITMENT CONTEXT</small><strong>{region==="Remote"||region==="Rural"?"HARDER TO SOURCE":"LOCAL MARKET"}</strong><p>Specialist availability, relocation, accommodation and travel allowances may apply.</p></article></div>
-          <div className="fd-table-wrap"><table><thead><tr><th>Location</th><th>General wages</th><th>Specialist wages</th><th>Construction</th><th>Maintenance</th><th>Freight</th><th>Duration</th></tr></thead><tbody>{REGIONS.map(r=><tr key={r} className={r===region?"chosen":""}><td>{r}</td><td>{REGIONAL_COSTS[r].general.toFixed(2)}×</td><td>{REGIONAL_COSTS[r].specialist.toFixed(2)}×</td><td>{REGIONAL_COSTS[r].construction.toFixed(2)}×</td><td>{REGIONAL_COSTS[r].maintenance.toFixed(2)}×</td><td>{REGIONAL_COSTS[r].freight.toFixed(2)}×</td><td>{REGIONAL_COSTS[r].duration.toFixed(2)}×</td></tr>)}</tbody></table></div>
-          <div className="fd-note"><b>MODEL STATUS</b><p>These are configurable game-balancing assumptions, not verified real-world wage or construction indices. Asset-specific factors such as coastal corrosion, remote freight and specialist workforce scarcity are applied separately.</p></div>
-        </>}
-        {section==="Financial Management" && <>
-          <Heading eyebrow="FINANCIAL ADVISOR / TREASURY" title="FRANCHISE FINANCIAL MODEL" text="Track capital expenditure, operating expenditure, maintenance, revenue, depreciation and asset value without mixing the franchise treasury with the separate player Roster Fund."/>
-          <div className="fd-finance-grid">{[["CAPEX","Acquisition, construction and upgrades"],["OPEX","Wages, utilities, insurance, stock and operations"],["MAINTENANCE","Repairs, servicing and asset preservation"],["REVENUE","Ticketing, memberships, hospitality, accommodation, merchandise and other owned businesses"],["DEPRECIATION","Asset value reduction over useful life"],["RESALE VALUE","Estimated recoverable asset value"]].map(([name,desc])=><article key={name}><b>{name}</b><p>{desc}</p></article>)}</div>
-          <div className="fd-note"><b>ROSTER FUND SEPARATION</b><p>The $9,400,000 Classic squad Roster Fund is allocated to the 21-player squad and cannot fund construction or ordinary franchise operations. Only the agreed end-of-season player-market profit transfer moves to franchise funds.</p></div>
-          <div className="fd-note"><b>CONSTRUCTION WORKFORCE ECONOMIC STIMULUS</b><p>Visiting workers may generate gross revenue for franchise-owned accommodation, restaurants, Leagues Clubs, gaming operations and merchandise. Record actual captured revenue separately from construction costs, deduct the associated operating costs, and calculate net contribution. Never assume all worker spending is captured or that revenue guarantees project recovery. Gaming revenue is ledger-only; no pokies are displayed in the game.</p></div>
-          <div className="fd-process"><h3>CONSTRUCTION WORKFORCE REVENUE ESTIMATOR</h3><div className="fd-control-row"><label>Visiting workers<input type="number" min="0" max="2000" value={constructionWorkers} onChange={e=>setConstructionWorkers(Math.max(0,Number(e.target.value)||0))}/></label><label>Days on site<input type="number" min="0" max="730" value={constructionDays} onChange={e=>setConstructionDays(Math.max(0,Number(e.target.value)||0))}/></label><label>Average daily spend (AUD)<input type="number" min="0" value={dailyWorkerSpend} onChange={e=>setDailyWorkerSpend(Math.max(0,Number(e.target.value)||0))}/></label></div><div className="fd-control-row"><label>Franchise revenue capture {(captureRate*100).toFixed(0)}%<input type="range" min="0" max="100" value={captureRate*100} onChange={e=>setCaptureRate(Number(e.target.value)/100)}/></label><label>Operating cost share {(operatingCostRate*100).toFixed(0)}%<input type="range" min="0" max="100" value={operatingCostRate*100} onChange={e=>setOperatingCostRate(Number(e.target.value)/100)}/></label></div><div className="fd-carpark-grid"><article><small>GROSS CAPTURED REVENUE</small><strong>{money(workforceImpact.grossCaptured)}</strong></article><article><small>OPERATING COSTS</small><strong>{money(workforceImpact.operatingCosts)}</strong></article><article><small>NET COMMERCIAL CONTRIBUTION</small><strong>{money(workforceImpact.netContribution)}</strong></article></div><p className="fd-table-footnote">Illustrative estimate only. Captured spend applies only to franchise-owned businesses; this is separate from construction CAPEX.</p></div>
-        </>}
-        {placeholderPages[section] && <><Heading eyebrow={placeholderPages[section].eyebrow} title={placeholderPages[section].title} text={placeholderPages[section].text}/><div className="fd-placeholder"><span>SECTION MAPPED</span><p>This destination is included in the Franchise HQ navigation structure. Its dedicated management controls and live records are not connected in this UI redesign.</p><b>DESIGN FOUNDATION · NO LIVE DATA</b></div></>}
-        <div className="fd-footer-note">DFM DESIGN IMPLEMENTATION · LOCAL PREVIEW STATE ONLY · LIVE JARVIS DATA AND PRODUCTION AUTHORITY NOT CONNECTED</div>
+  const rankIsRegional = ["Regional", "State", "National", "International", "Elite"].includes(clubRank);
+  const selected = buildings.find((item) => item.id === selectedBuilding) ?? buildings[0]!;
+  const availableBuildings = buildings.filter((item) => !owned.includes(item.id) && !underConstruction.includes(item.id));
+  const selectedProposalData = siteOptions.find((item) => item.id === selectedProposal) ?? siteOptions[0]!;
+  const quoteComplete = baseQuote.trim() !== "" && Number.isFinite(Number(baseQuote)) && Number(baseQuote) >= 0 && extraCostItems.every(({ key }) => extraNotRequired[key] || (extraCosts[key].trim() !== "" && Number.isFinite(Number(extraCosts[key])) && Number(extraCosts[key]) >= 0));
+  const totalProjectQuote = Number(baseQuote || 0) + extraCostItems.reduce((sum, { key }) => sum + (extraNotRequired[key] ? 0 : Number(extraCosts[key] || 0)), 0);
+  const formatAUD = (value: number) => new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 }).format(value);
+  const canPurchaseHQ = rankIsRegional;
+
+  const centralAreas = useMemo(() => [
+    "Staff and wage overview",
+    "Football operations and coaching",
+    "Stadium and grounds",
+    "Medical facility and injury-news access",
+    "Transport and fleet",
+    "Commercial businesses",
+    "Finance and expenditure",
+    "Buildings, construction and asset portfolio"
+  ], []);
+
+  const managerBuildingId = (role: string): BuildingId | null => {
+    const manager = managerStaff.find((item) => item.role === role);
+    if (!manager) return null;
+    return buildings.find((item) => item.name === manager.building)?.id ?? null;
+  };
+  const canHireManager = (role: string) => {
+    if (role === "Bus Driver") return busOwned && owned.includes("transport");
+    if (role === "Club Development Manager") return rankIsRegional && owned.includes("franchise-hq");
+    const buildingId = managerBuildingId(role);
+    return buildingId !== null && owned.includes(buildingId);
+  };
+
+  const beginPurchase = (id: BuildingId) => {
+    setPurchaseBuilding(id);
+    setSelectedProposal("A");
+    setBaseQuote("");
+    setExtraCosts({ roads: "", parking: "", landscaping: "", utilities: "" });
+    setExtraNotRequired({ roads: false, parking: false, landscaping: false, utilities: false });
+    setProjectStatus("proposals");
+  };
+
+  const startConstruction = () => {
+    if (!quoteComplete) return;
+    const building = buildings.find((item) => item.id === purchaseBuilding);
+    if (!building) return;
+    setUnderConstruction((current) => current.includes(purchaseBuilding) ? current : [...current, purchaseBuilding]);
+    setProjectHistory((current) => [...current, { building: building.name, proposal: selectedProposalData.title }]);
+    setProjectStatus("construction");
+    setSelectedBuilding(purchaseBuilding);
+  };
+
+  return <main className="fd-shell fd-complex-shell">
+    <header className="fd-header">
+      <button onClick={onBack}>← DFM HQ</button>
+      <div><small>DFM / FRANCHISE HQ</small><strong>SPORTING COMPLEX</strong></div>
+      <span>LOCAL DESIGN PREVIEW</span>
+    </header>
+
+    <div className="fd-main fd-complex-main">
+      <div className="fd-breadcrumb">DFM HQ / FRANCHISE HQ / SPORTING COMPLEX</div>
+
+      <section className="fd-overview-section">
+        <div className="fd-overview-title">
+          <div><small>FRANCHISE OVERVIEW</small><h1>YOUR CLUB</h1><p>Franchise performance and available resources.</p></div>
+          <label>Preview club rank<select value={clubRank} onChange={(event) => setClubRank(event.target.value)}>{["Grassroots", "Community", "District", "Regional", "State", "National", "International", "Elite"].map((rank) => <option key={rank}>{rank}</option>)}</select></label>
+        </div>
+        <div className="fd-overview-grid">
+          <article><small>RANK</small><strong>{clubRank}</strong><p>Current club rank</p></article>
+          <article><small>$AUD</small><strong>{availableFunds}</strong><p>Available franchise funds</p></article>
+          <article><small>FANBASE</small><strong>{fanbase}</strong><p>Club supporters</p></article>
+          <article><small>MEMBERS</small><strong>{members}</strong><p>Registered club members</p></article>
+        </div>
+        <p className="fd-overview-note">The Classic Mode Roster Fund is separate from available franchise funds. Live franchise figures are not connected in this preview.</p>
       </section>
+
+      <section className="fd-complex-section">
+        <div className="fd-section-heading"><div><small>INTERACTIVE FRANCHISE MENU</small><h2>SPORTING COMPLEX</h2></div><span>SELECT A BUILDING TO ENTER</span></div>
+        <div className="fd-precinct-map">
+          <div className="fd-map-road fd-road-top"><span>PRECINCT ACCESS ROAD</span></div>
+          <button className={selectedBuilding === "stadium" ? "fd-map-building fd-map-stadium selected" : "fd-map-building fd-map-stadium"} onClick={() => setSelectedBuilding("stadium")}>
+            <span className="fd-field-lines"><i/><i/><i/><i/></span><b>FIELD & STADIUM</b><small>{owned.includes("stadium") ? "OPERATIONAL" : underConstruction.includes("stadium") ? "UNDER CONSTRUCTION" : "NOT BUILT"}</small>
+          </button>
+          <button className={selectedBuilding === "clubhouse" ? "fd-map-building fd-map-clubhouse selected" : "fd-map-building fd-map-clubhouse"} onClick={() => setSelectedBuilding("clubhouse")}><b>CLUBHOUSE</b><small>{owned.includes("clubhouse") ? "OPERATIONAL" : underConstruction.includes("clubhouse") ? "UNDER CONSTRUCTION" : "NOT BUILT"}</small></button>
+          <button className={selectedBuilding === "training" ? "fd-map-building fd-map-training selected" : "fd-map-building fd-map-training"} onClick={() => setSelectedBuilding("training")}><b>TRAINING</b><small>{owned.includes("training") ? "OPERATIONAL" : underConstruction.includes("training") ? "UNDER CONSTRUCTION" : "NOT BUILT"}</small></button>
+          <button className={selectedBuilding === "medical" ? "fd-map-building fd-map-medical selected" : "fd-map-building fd-map-medical"} onClick={() => setSelectedBuilding("medical")}><b>MEDICAL CENTRE</b><small>{owned.includes("medical") ? "OPERATIONAL" : underConstruction.includes("medical") ? "UNDER CONSTRUCTION" : "NOT BUILT"}</small></button>
+          <button className={selectedBuilding === "equipment" ? "fd-map-building fd-map-equipment selected" : "fd-map-building fd-map-equipment"} onClick={() => setSelectedBuilding("equipment")}><b>EQUIPMENT SHED</b><small>{owned.includes("equipment") ? "OPERATIONAL" : underConstruction.includes("equipment") ? "UNDER CONSTRUCTION" : "NOT BUILT"}</small></button>
+          <button className={selectedBuilding === "transport" ? "fd-map-building fd-map-transport selected" : "fd-map-building fd-map-transport"} onClick={() => setSelectedBuilding("transport")}><b>TRANSPORT DEPOT</b><small>{owned.includes("transport") ? "OPERATIONAL" : underConstruction.includes("transport") ? "UNDER CONSTRUCTION" : "NOT BUILT"}</small></button>
+          <button className={selectedBuilding === "hotel" ? "fd-map-building fd-map-hotel selected" : "fd-map-building fd-map-hotel"} onClick={() => setSelectedBuilding("hotel")}><b>HOTEL</b><small>{owned.includes("hotel") ? "OPERATIONAL" : underConstruction.includes("hotel") ? "UNDER CONSTRUCTION" : "NOT BUILT"}</small></button>
+          <button className={selectedBuilding === "merchandise" ? "fd-map-building fd-map-merchandise selected" : "fd-map-building fd-map-merchandise"} onClick={() => setSelectedBuilding("merchandise")}><b>MERCH STORE</b><small>{owned.includes("merchandise") ? "OPERATIONAL" : underConstruction.includes("merchandise") ? "UNDER CONSTRUCTION" : "NOT BUILT"}</small></button>
+          <button className={selectedBuilding === "club" ? "fd-map-building fd-map-club selected" : "fd-map-building fd-map-club"} onClick={() => setSelectedBuilding("club")}><b>PUB / LEAGUES CLUB</b><small>{owned.includes("club") ? "OPERATIONAL" : underConstruction.includes("club") ? "UNDER CONSTRUCTION" : "NOT BUILT"}</small></button>
+          <button className={selectedBuilding === "franchise-hq" ? "fd-map-building fd-map-hq selected" : "fd-map-building fd-map-hq"} onClick={() => setSelectedBuilding("franchise-hq")}><b>FRANCHISE HQ</b><small>{owned.includes("franchise-hq") ? "OPERATIONAL" : underConstruction.includes("franchise-hq") ? "UNDER CONSTRUCTION" : rankIsRegional ? "AVAILABLE TO BUILD" : "REGIONAL RANK REQUIRED"}</small></button>
+          <div className="fd-map-green fd-green-one"/><div className="fd-map-green fd-green-two"/>
+          <div className="fd-map-road fd-road-bottom"><span>PEDESTRIAN WALKWAY</span></div>
+        </div>
+        <div className="fd-map-legend"><span><i className="owned"/> Owned / operational</span><span><i className="planned"/> Available to develop</span><span><i className="locked"/> Rank locked</span></div>
+      </section>
+
+      <section className="fd-building-detail">
+        <div className="fd-section-heading"><div><small>{selected.type}</small><h2>{selected.name}</h2></div><span>{owned.includes(selected.id) ? "OWNED FACILITY" : underConstruction.includes(selected.id) ? "UNDER CONSTRUCTION" : "DEVELOPMENT OPPORTUNITY"}</span></div>
+        <p className="fd-building-description">{selected.description}</p>
+        <div className="fd-detail-grid">
+          <article><small>FACILITY FUNCTIONS</small><ul>{selected.functions.map((item) => <li key={item}>{item}</li>)}</ul></article>
+          <article><small>STAFF ALLOCATION</small><strong>{selected.staff}</strong><p>{selected.rank}</p></article>
+        </div>
+        {selected.id === "medical" && owned.includes("medical") && <div className="fd-injury-panel"><b>INJURY & PLAYER WELFARE NEWS</b><p>Coaches can view published injury news, reported recovery estimates and availability updates only for players owned by their franchise. Private medical records are not displayed.</p><span>INJURY NEWS FEED NOT CONNECTED IN THIS PREVIEW</span></div>}
+        {selected.id === "franchise-hq" && owned.includes("franchise-hq") && <div className="fd-hub-panel"><b>FRANCHISE-WIDE MANAGEMENT HUB</b><p>Central oversight for all operational buildings and franchise functions.</p><div className="fd-hub-grid">{centralAreas.map((area) => <article key={area}>{area}</article>)}</div></div>}
+        {selected.id === "clubhouse" && <div className="fd-staff-panel"><div className="fd-tabs"><button className={staffTab === "starting" ? "active" : ""} onClick={() => setStaffTab("starting")}>STARTING STAFF</button><button className={staffTab === "facility" ? "active" : ""} onClick={() => setStaffTab("facility")}>FACILITY MANAGERS</button></div>{staffTab === "starting" ? <div className="fd-staff-list">{startingStaff.map((person) => <article key={person.role}><b>{person.role}</b><small>{person.base}</small><p>{person.detail}</p></article>)}</div> : <div className="fd-staff-list">{managerStaff.map((person) => { const hired = hiredManagers.includes(person.role); const eligible = canHireManager(person.role); return <article key={person.role}><b>{person.role}</b><small>{person.building}</small><p>{person.detail}</p><button type="button" disabled={!eligible || hired} onClick={() => setHiredManagers((current) => current.includes(person.role) ? current : [...current, person.role])}>{hired ? "APPOINTED" : eligible ? "HIRE MANAGER" : person.role === "Club Development Manager" ? "REGIONAL RANK + HQ REQUIRED" : person.role === "Bus Driver" ? "BUS PURCHASE REQUIRED" : "BUILDING OWNERSHIP REQUIRED"}</button></article>; })}</div>}<p className="fd-table-footnote">The Building Planner is bundled into each building purchase quotation and is not a permanent starting employee. A Bus Driver is recruited only after a franchise-owned bus is purchased.</p></div>}
+        {selected.id === "transport" && owned.includes("transport") && <div className="fd-transport-panel"><b>TRANSPORT ARRANGEMENT</b><p>{busOwned ? "A franchise-owned bus is recorded. The Bus Driver position becomes available, with wages, fuel and maintenance tracked as franchise expenditure." : "No franchise bus is owned. Transport is hired automatically when required and the hire expense is recorded automatically. No driver recruitment is required."}</p><button type="button" disabled={busOwned} onClick={() => setBusOwned(true)}>{busOwned ? "BUS PURCHASED — DRIVER CAN BE HIRED" : "PREVIEW: PURCHASE FRANCHISE BUS"}</button></div>}
+        {selected.id === "franchise-hq" && !owned.includes("franchise-hq") && <div className="fd-lock-panel"><b>FRANCHISE HQ UNLOCK</b><p>{canPurchaseHQ ? "Your club has reached Regional rank. The Franchise HQ can now be selected for development." : "The Franchise HQ becomes available at Regional rank. Until then, management remains based in the individual facilities and the clubhouse."}</p></div>}
+        {!owned.includes(selected.id) && !underConstruction.includes(selected.id) && <div className="fd-purchase-cta"><div><b>DEVELOP THIS BUILDING</b><p>Building Planner services, immediate landscaping, gardening, footpaths and essential building-site works are included in the purchase quotation. Any additional roads, carparks or precinct-wide works must be separately disclosed.</p></div><button type="button" disabled={selected.id === "franchise-hq" && !canPurchaseHQ} onClick={() => beginPurchase(selected.id)}>VIEW SITE PROPOSALS</button></div>}
+      </section>
+
+      <section className="fd-development-section">
+        <div className="fd-section-heading"><div><small>BUILDING CATALOGUE</small><h2>DEVELOP THE PRECINCT</h2></div><span>{availableBuildings.length} FACILITIES NOT YET OWNED</span></div>
+        <div className="fd-catalogue-grid">{availableBuildings.map((item) => <button key={item.id} onClick={() => { setSelectedBuilding(item.id); setPurchaseBuilding(item.id); }}><small>{item.type}</small><b>{item.name}</b><span>{item.rank}</span></button>)}</div>
+      </section>
+
+      {projectStatus === "proposals" && <section className="fd-proposal-section">
+        <div className="fd-section-heading"><div><small>BUILDING PLANNER / SITE ASSESSMENT</small><h2>SELECT A SITE PROPOSAL</h2></div><button type="button" className="fd-text-button" onClick={() => setProjectStatus("idle")}>CLOSE</button></div>
+        <p className="fd-building-description">Purchase: {buildings.find((item) => item.id === purchaseBuilding)?.name}. The purchase quotation includes the building, Building Planner service, immediate gardening, landscaping, footpaths and essential site works. The planner must disclose every additional infrastructure cost before approval.</p>
+        <div className="fd-proposal-grid">{siteOptions.map((option) => <button key={option.id} className={selectedProposal === option.id ? "fd-proposal-card selected" : "fd-proposal-card"} onClick={() => setSelectedProposal(option.id)}><small>{option.id}</small><b>{option.title}</b><p>{option.summary}</p><ul>{option.additional.map((line) => <li key={line}>{line}</li>)}</ul></button>)}</div>
+        <div className="fd-cost-breakdown"><b>MANDATORY COST DISCLOSURE — {selectedProposalData.title}</b><p>Enter the planner's quoted amount for the complete building package. For each additional infrastructure item, enter its quoted cost or explicitly mark it as not required.</p><div className="fd-included-costs">{costLines.filter((line) => line.included).map((line) => <article key={line.label}><span>{line.label}</span><strong>Included in base package</strong></article>)}</div><label className="fd-base-quote">TOTAL BASE BUILDING PACKAGE (AUD)<input type="number" min="0" step="1" value={baseQuote} onChange={(event) => setBaseQuote(event.target.value)} placeholder="Enter planner's quoted amount"/></label><div className="fd-extra-costs">{extraCostItems.map((item) => <article key={item.key}><div><b>{item.label}</b><label><input type="checkbox" checked={extraNotRequired[item.key]} onChange={(event) => setExtraNotRequired((current) => ({ ...current, [item.key]: event.target.checked }))}/> Not required</label></div><input aria-label={item.label + " quoted AUD cost"} type="number" min="0" step="1" disabled={extraNotRequired[item.key]} value={extraCosts[item.key]} onChange={(event) => setExtraCosts((current) => ({ ...current, [item.key]: event.target.value }))} placeholder="Enter quoted AUD cost"/></article>)}</div><footer><span>TOTAL PROJECT QUOTATION</span><strong>{quoteComplete ? formatAUD(totalProjectQuote) : "Complete all cost disclosures"}</strong></footer></div>
+        <div className="fd-approval-rule"><b>OWNER APPROVAL REQUIRED</b><p>Construction remains locked until the base package price is entered and every additional infrastructure item has either a quoted amount or is marked not required.</p><button type="button" disabled={!quoteComplete} onClick={startConstruction}>APPROVE PROPOSAL & START CONSTRUCTION</button><small>{quoteComplete ? "Complete quotation ready for the Franchise Owner's approval." : "Complete the planner's cost disclosure before approval."}</small></div>
+      </section>}
+
+      {projectStatus === "construction" && <section className="fd-construction-panel"><b>CONSTRUCTION STARTED — LOCAL PREVIEW</b><p>{buildings.find((item) => item.id === purchaseBuilding)?.name} is now shown as under construction using {selectedProposalData.title}. No real funds have been deducted and no live construction record has been created.</p><button type="button" onClick={() => { setOwned((current) => current.includes(purchaseBuilding) ? current : [...current, purchaseBuilding]); setUnderConstruction((current) => current.filter((id) => id !== purchaseBuilding)); setProjectStatus("idle"); }}>COMPLETE CONSTRUCTION (PREVIEW)</button><button type="button" onClick={() => setProjectStatus("idle")}>RETURN TO COMPLEX</button></section>}
+
+      {projectHistory.length > 0 && <section className="fd-history-panel"><b>LOCAL DEVELOPMENT PREVIEW HISTORY</b>{projectHistory.map((project, index) => <p key={index}>{project.building} · {project.proposal} · Preview construction started</p>)}</section>}
+
+      <div className="fd-footer-note">DFM FRANCHISE HQ · SPORTING COMPLEX NAVIGATION · LOCAL PREVIEW STATE ONLY · NO LIVE JARVIS DATA OR PRODUCTION ACTIONS</div>
     </div>
   </main>;
 }
-function Heading({eyebrow,title,text}:{eyebrow:string;title:string;text:string}) { return <div className="fd-heading"><small>{eyebrow}</small><h1>{title}</h1><p>{text}</p></div>; }

@@ -27,13 +27,16 @@ export function assetRankCostFactor(assetRank:AssetRank):number{return 1+ASSET_R
 
 export function maximumAssetRank(clubRank:ClubRank):AssetRank{
  const clubIndex=CLUB_RANKS.indexOf(clubRank);
- return ASSET_RANKS[MAX_ASSET_RANK_INDEX_BY_CLUB[clubIndex]] ?? "District";
+ const assetRankIndex=MAX_ASSET_RANK_INDEX_BY_CLUB[clubIndex] ?? 1;
+ return ASSET_RANKS[assetRankIndex] ?? "District";
 }
 export function isAssetRankEligible(clubRank:ClubRank,assetRank:AssetRank):boolean{
  return ASSET_RANKS.indexOf(assetRank)<=(MAX_ASSET_RANK_INDEX_BY_CLUB[CLUB_RANKS.indexOf(clubRank)] ?? 1);
 }
 export function highestRecruitableStaffLevel(clubRank:ClubRank):StaffLevel{
- return STAFF_LEVELS[STAFF_UNLOCK_INDEX_BY_CLUB[CLUB_RANKS.indexOf(clubRank)]] ?? "Local";
+ const clubIndex=CLUB_RANKS.indexOf(clubRank);
+ const staffLevelIndex=STAFF_UNLOCK_INDEX_BY_CLUB[clubIndex] ?? 0;
+ return STAFF_LEVELS[staffLevelIndex] ?? "Local";
 }
 export function calculateEmploymentCost(baseSalary:number,region:Region,staffType:"General"|"Specialist",allowances=0):number{
  const factor=staffType==="General"?REGIONAL_COSTS[region].general:REGIONAL_COSTS[region].specialist;
