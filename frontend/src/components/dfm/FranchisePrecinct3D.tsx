@@ -31,6 +31,7 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
   const sceneRef=useRef<any>(null);
   const groupsRef=useRef<Record<string,any>>({});
   const onSelectRef=useRef(onSelect);
+  const cameraPresetRef=useRef<((mode:"AERIAL"|"GROUND")=>void)|null>(null);
   const [webglError,setWebglError]=useState(false);
   const [cameraMode,setCameraMode]=useState<"AERIAL"|"GROUND">("AERIAL");
   onSelectRef.current=onSelect;
@@ -60,6 +61,7 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
       camera.lookAt(target);
     };
     placeCamera();
+    cameraPresetRef.current=(mode)=>{radius=mode==="GROUND"?67:116;polar=mode==="GROUND"?1.28:1.02;target.y=mode==="GROUND"?1:0;placeCamera();};
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
     renderer.shadowMap.enabled=false;
     renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -137,6 +139,7 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
     const buildingMaterials:Record<string,any>={};
     const makeBuilding=(info:typeof buildingInfo[number])=>{
       const group=new THREE.Group();group.position.set(info.x,0,info.z);group.userData.buildingId=info.id;
+      const foundation=addBox(group,info.w+1,.22,info.d+1,mat("#9ba58f"),0,.12,0);
       const body=addBox(group,info.w,info.h,info.d,mat("#879486"),0,info.h/2,0);
       const roofMesh=addBox(group,info.w+1,.65,info.d+1,roof,0,info.h+.3,0);
       addBox(group,info.w*.42,info.h*.44,.12,glass,0,info.h*.47,info.d/2+.07);
@@ -146,7 +149,7 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
       addBox(group,info.w*.48,.2,1.3,concrete,0,.1,info.d/2+1.3);
       // Roof trim and visible facility marker.
       addBox(group,info.w*.22,.25,.18,mat("#c7ff00"),0,info.h+.72,info.d/2+.1);
-      group.userData.body=body;group.userData.roof=roofMesh;
+      group.userData.body=body;group.userData.roof=roofMesh;group.userData.foundation=foundation;
       scene.add(group);groups[info.id]=group;
       buildingMaterials[info.id]={body,roofMesh};
     };
@@ -233,7 +236,7 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
       canvas.removeEventListener("pointerup",onPointerUp);canvas.removeEventListener("pointercancel",onPointerUp);
       canvas.removeEventListener("wheel",onWheel);
       scene.traverse((object:any)=>{object.geometry?.dispose?.();if(Array.isArray(object.material))object.material.forEach((m:any)=>m.dispose?.());else object.material?.dispose?.();});
-      renderer.dispose();sceneRef.current=null;groupsRef.current={};
+      renderer.dispose();sceneRef.current=null;groupsRef.current={};cameraPresetRef.current=null;
     };
   },[]);
 
@@ -249,6 +252,7 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
       group.visible=true;
       group.traverse((object:any)=>{
         if(!object.isMesh)return;
+        object.visible=ownedNow||underConstruction.includes(id as PrecinctBuildingId)||object===group.userData.foundation;
         if(object.material?.color){
           if(object===group.userData.body)object.material.color.set(ownedNow?"#879486":underConstruction.includes(id as PrecinctBuildingId)?"#9c9a72":"#68736b");
           if(object===group.userData.roof)object.material.color.set(selectedNow?"#c7ff00":ownedNow?"#303a35":underConstruction.includes(id as PrecinctBuildingId)?"#827b55":"#48534c");
@@ -259,18 +263,12 @@ export default function FranchisePrecinct3D({selectedBuilding,owned,underConstru
     }
   },[selectedBuilding,owned,underConstruction]);
 
-  const focusCamera=(mode:"AERIAL"|"GROUND")=>{
-    setCameraMode(mode);
-    const camera=sceneRef.current?.userData?.camera;
-    if(camera)camera.position.y=mode==="GROUND"?25:105;
-  };
-
   return <section className="fd-3d-precinct" aria-label="Interactive three-dimensional franchise sporting precinct">
     <div className="fd-3d-toolbar">
       <div><small>INTERACTIVE 3D ENVIRONMENT</small><strong>FRANCHISE PRECINCT</strong></div>
       <div className="fd-3d-actions">
-        <button type="button" className={cameraMode==="AERIAL"?"active":""} onClick={()=>setCameraMode("AERIAL")}>AERIAL</button>
-        <button type="button" className={cameraMode==="GROUND"?"active":""} onClick={()=>setCameraMode("GROUND")}>GROUND VIEW</button>
+        <button type="button" className={cameraMode==="AERIAL"?"active":""} onClick={()=>{setCameraMode("AERIAL");cameraPresetRef.current?.("AERIAL");}}>AERIAL</button>
+        <button type="button" className={cameraMode==="GROUND"?"active":""} onClick={()=>{setCameraMode("GROUND");cameraPresetRef.current?.("GROUND");}}>GROUND VIEW</button>
       </div>
     </div>
     {webglError?<div className="fd-3d-fallback"><b>3D GRAPHICS UNAVAILABLE</b><p>This browser or device could not start WebGL. Try enabling hardware acceleration or using a current browser.</p></div>:<div className="fd-3d-canvas-wrap">
