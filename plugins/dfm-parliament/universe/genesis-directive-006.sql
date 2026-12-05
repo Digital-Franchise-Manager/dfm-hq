@@ -1,1 +1,0 @@
-alter table dfm_universe.world add column genesis_demographics jsonb; update dfm_universe.world set genesis_demographics='{"tribalDistribution":"random","malePercent":50,"femalePercent":50,"ageDistribution":"natural","nativePopulation":80000,"survivors":10000,"total":90000}'::jsonb where id=1 and simulation_status='paused';
