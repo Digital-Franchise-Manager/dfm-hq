@@ -1,0 +1,1 @@
+alter table dfm_universe.world add column genesis_natural_laws jsonb; update dfm_universe.world set genesis_natural_laws='{"hoursPerDay":24,"daysPerYear":365,"months":12,"seasons":4,"earthGravityPercent":100,"climate":"dynamic","wildlife":"original","resources":"random","disasters":"natural"}'::jsonb where id=1 and simulation_status='paused';
