@@ -1,6 +1,6 @@
 # Digital Franchise Manager HQ
 
-Digital Franchise Manager (DFM) is a multi-sport fantasy platform. Digital Rugby League (DRL) is the first sport domain.
+Digital Franchise Manager (DFM) is an NRL fantasy and fictional franchise stadium-building game. The original MVP prioritises salary-cap Classic, 2D stadium construction and virtual progression. Draft, DRLW and advanced commercial features are retained for later releases. See docs/PHASE_0.md.
 
 ## Repository structure
 
