@@ -32,3 +32,5 @@ export interface FranchisePublicProfile {
   wordmark_logo_url: string;
   simplified_logo_url: string;
 }
+
+export type { AchievementCardCode, PlayerFeed, PlayerProfile, PlayerStats } from "./drl-player-profile";

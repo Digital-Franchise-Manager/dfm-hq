@@ -2,22 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../utils/supabaseClient";
 import "./DRLPlayerProfiles.css";
 
-type PlayerStats = {
-  appearances: number | null; tries: number | null; try_assists: number | null;
-  points: number | null; tackles: number | null; tackle_efficiency: number | null;
-  metres_gained: number | null; line_breaks: number | null; errors: number | null;
-  penalties_conceded: number | null;
-};
-type AchievementCardCode = "state_of_origin_blue" | "state_of_origin_burgundy" | "gold" | "silver" | "bronze";
-type PlayerProfile = {
-  drl_player_id: number; first_name: string; last_name: string;
-  team_name: string | null; position: string | null; photo_url: string | null;
-  photo_alt: string | null; photo_kind?: "verified_action_photo" | null;
-  career_appearances: number | null;
-  achievement_cards: AchievementCardCode[];
-  stats: PlayerStats | null;
-};
-type PlayerFeed = { season: number; players: PlayerProfile[]; source_status: "connected" | "unavailable" };
+import type { AchievementCardCode, PlayerFeed, PlayerProfile, PlayerStats } from "@dfm/contracts";
+
 type SortKey = "points" | "tries" | "try_assists" | "tackles" | "metres_gained" | "line_breaks" | "appearances";
 const statLabels: Array<{ key: keyof PlayerStats; label: string; suffix?: string }> = [
   { key: "appearances", label: "Season appearances" }, { key: "tries", label: "Tries" },

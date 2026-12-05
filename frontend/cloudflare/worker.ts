@@ -1,17 +1,11 @@
+import { parsePlayerProfileRows } from "./drl-player-profile-rpc";
+import type { PlayerFeed, PlayerProfile } from "../../packages/contracts/src/drl-player-profile";
+
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
-}
-interface ProfileRow {
-  drl_player_id: number; first_name: string; last_name: string;
-  appearances: number | null; tries: number | null; try_assists: number | null;
-  points: number | null; tackles: number | null; tackle_efficiency: number | null;
-  metres_gained: number | null; line_breaks: number | null; errors: number | null;
-  penalties_conceded: number | null; storage_object_path: string | null; photo_alt: string | null;
-  current_club_name: string | null; current_squad_id: number | null;
-  career_appearances: number | null; achievement_cards: string[] | null;
 }
 const json = (body: unknown, status = 200): Response => new Response(JSON.stringify(body), {
   status,
@@ -41,7 +35,7 @@ async function handlePlayerProfiles(request: Request, env: Env): Promise<Respons
   if (!isSameOrigin(request)) return json({ error: "Forbidden" }, 403);
   const token = request.headers.get("Authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token || token.length > 8192) return json({ error: "Unauthorized" }, 401);
-  const supabaseUrl = env.SUPABASE_URL.replace(/\/$/, "");
+  const supabaseUrl = (env.SUPABASE_URL ?? "").replace(/\/$/, "");
   if (!/^https:\/\/[a-z0-9.-]+$/i.test(supabaseUrl) || !env.SUPABASE_ANON_KEY || !env.SUPABASE_SERVICE_ROLE_KEY) {
     return json({ error: "Player service unavailable" }, 503);
   }
@@ -68,9 +62,11 @@ async function handlePlayerProfiles(request: Request, env: Env): Promise<Respons
     });
   } catch { return json({ error: "Player service unavailable" }, 503); }
   if (!dataResponse.ok) return json({ error: "Player service unavailable" }, 503);
-  const rows = await dataResponse.json() as ProfileRow[];
-  if (!Array.isArray(rows) || rows.length > 1000) return json({ error: "Player service unavailable" }, 503);
-  const players = await Promise.all(rows.map(async (row) => {
+  let rows: ReturnType<typeof parsePlayerProfileRows>;
+  try { rows = parsePlayerProfileRows(await dataResponse.json()); }
+  catch { rows = null; }
+  if (!rows) return json({ error: "Player service unavailable" }, 503);
+  const players = await Promise.all(rows.map(async (row): Promise<PlayerProfile> => {
     let photoUrl: string | null = null;
     const storagePath = row.storage_object_path;
     if (storagePath && isSafeStoragePath(storagePath)) {
@@ -100,16 +96,11 @@ async function handlePlayerProfiles(request: Request, env: Env): Promise<Respons
       photo_alt: photoUrl ? row.photo_alt : null,
       photo_kind: photoUrl ? "verified_action_photo" : null,
       career_appearances: row.career_appearances,
-      achievement_cards: Array.isArray(row.achievement_cards) ? row.achievement_cards : [],
-      stats: {
-        appearances: row.appearances, tries: row.tries, try_assists: row.try_assists,
-        points: row.points, tackles: row.tackles, tackle_efficiency: row.tackle_efficiency,
-        metres_gained: row.metres_gained, line_breaks: row.line_breaks, errors: row.errors,
-        penalties_conceded: row.penalties_conceded
-      }
+      achievement_cards: row.achievement_cards,
+      stats: row.stats
     };
   }));
-  return json({ season: 2026, source_status: "connected", players });
+  return json({ season: 2026, source_status: "connected", players } satisfies PlayerFeed);
 }
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {

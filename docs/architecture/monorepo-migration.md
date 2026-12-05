@@ -6,7 +6,8 @@ Establish a shared TypeScript workspace for the Digital Franchise Manager platfo
 
 ## Workspace boundaries
 
-- `apps/web`: React and Vite browser application.
+- `frontend/`: sole React/Vite workspace (`@dfm/web`). `frontend/src/main.tsx` mounts the application and `frontend/src/App.tsx` owns top-level navigation. Vite emits `frontend/dist/`. The blueprint's proposed `apps/web/` does not exist and is not a second workspace.
+- `frontend/cloudflare/`: Worker entry point (`worker.ts`) and Wrangler config (`wrangler.jsonc`). The Worker dispatches `/api/drl/nrl/players` and serves the SPA from the built `frontend/dist/` assets binding.
 - `apps/api`: authenticated TypeScript request-handler boundary. The scaffold requires an injected JWT authenticator and intentionally returns no application routes; it is not deployed.
 - `packages/contracts`: shared domain contracts and DTO types.
 - `packages/platform-core`: shared identity, franchise, league and platform-level contracts.
@@ -27,17 +28,17 @@ Authentication, user identity, franchise ownership and league identity remain sh
 
 ## API security boundary
 
-The API handler accepts an injected authentication function. A production adapter must validate the Supabase JWT and derive the principal from verified claims; never trust a client-supplied user ID or user-editable metadata. No application route is enabled and no API function is deployed by this foundation.
+The API handler accepts an injected authentication function. A production adapter must validate the Supabase JWT and derive the principal from verified claims; never trust a client-supplied user ID or user-editable metadata. No application route is enabled by this scaffold. The Worker is the current runtime entry point; when a shared application API is ready, the Worker should delegate to it rather than duplicating its routes. No account, hosting or deployment configuration is changed by this document.
 
 ## Preservation rule
 
-The existing `frontend/` and `backend/` trees are intentionally retained. No existing route, service, model, identity asset or API implementation is removed or redirected as part of this foundation. Port modules incrementally, with parity tests and an explicit cutover only after the replacement is verified.
+Keep `frontend/` and `backend/` canonical for the code they own today. Add features there rather than copying the app into the blueprint's illustrative `apps/web/` path. Move only one bounded module at a time, update imports and build configuration together, and verify parity before retiring the old path. The [Blueprint V2 delivery checklist](blueprint-v2-delivery.md) records the remaining boundaries and release gates.
 
 ## Runtime and package policy
 
-- Node.js 26 LTS is the CI runtime; Node.js 22.12 or newer is required for local development.
+- GitHub Actions uses Node.js 24; the root package accepts Node.js >=22.17.0 and <25.
 - npm is pinned to 12.2.2.
-- Direct dependencies are exact-version pinned in workspace manifests.
+- Workspace manifests declare direct dependencies; CI resolves them from the committed lockfile.
 - The exact `package-lock.json` is committed. CI installs with `npm ci` against the committed lockfile.
 - No paid services, hosted build products or paid dependencies are introduced.
 
@@ -55,7 +56,7 @@ The private `dfm_private` schema is deliberately excluded from the Data API sche
 ## Development commands
 
 ```sh
-npm install
+npm ci
 npm run dev
 npm run typecheck
 npm test
