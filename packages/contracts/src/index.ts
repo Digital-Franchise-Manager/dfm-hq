@@ -32,3 +32,7 @@ export interface FranchisePublicProfile {
   wordmark_logo_url: string;
   simplified_logo_url: string;
 }
+
+export type { AchievementCardCode, PlayerFeed, PlayerProfile, PlayerStats } from "./drl-player-profile";
+export { parseStarterFranchise, parseStarterIdentity, starterRegions, starterMascots, starterLogos, isFranchiseUuid } from "./starter-franchise";
+export type { StarterFranchise, StarterIdentity } from "./starter-franchise";

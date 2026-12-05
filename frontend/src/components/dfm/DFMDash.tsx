@@ -147,6 +147,9 @@ export default function DFMDash({ onEnterFranchiseHQ, onEnterDigitalRugbyLeague,
         </section>
 
         <section className="dfmd-destination-list" aria-label="DFM Dash destinations">
+          <a className="dfmd-destination dfmd-franchise" href="/onboarding/franchise">
+            <span className="dfmd-destination-index">01 / ONBOARDING</span><strong>CREATE OR VIEW YOUR CLUB</strong><small>Set up your club, community ground and virtual wallet.</small><b>FRANCHISE SETUP ↗</b>
+          </a>
           <button className="dfmd-destination dfmd-franchise" onClick={onEnterFranchiseHQ}>
             <span className="dfmd-destination-index">02 / YOUR ORGANISATION</span><strong>FRANCHISE HQ</strong><small>Manage your facilities, staff, treasury and development.</small><b>ENTER HEADQUARTERS ↗</b>
           </button>
