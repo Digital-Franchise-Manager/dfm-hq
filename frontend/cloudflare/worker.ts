@@ -1,3 +1,5 @@
+import { createAuthenticatedApiHandler } from "../../apps/api/src/index";
+import { authenticateSupabaseSession, getSupabaseUrl } from "./supabase-session";
 import { parsePlayerProfileRows } from "./drl-player-profile-rpc";
 import type { PlayerFeed, PlayerProfile } from "../../packages/contracts/src/drl-player-profile";
 
@@ -31,21 +33,17 @@ function isSafeStoragePath(path: string): boolean {
   );
 }
 async function handlePlayerProfiles(request: Request, env: Env): Promise<Response> {
-  if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
-  if (!isSameOrigin(request)) return json({ error: "Forbidden" }, 403);
-  const token = request.headers.get("Authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
-  if (!token || token.length > 8192) return json({ error: "Unauthorized" }, 401);
-  const supabaseUrl = (env.SUPABASE_URL ?? "").replace(/\/$/, "");
-  if (!/^https:\/\/[a-z0-9.-]+$/i.test(supabaseUrl) || !env.SUPABASE_ANON_KEY || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    return json({ error: "Player service unavailable" }, 503);
+  if (request.method !== "GET") {
+    const response = json({ error: "Method not allowed" }, 405);
+    response.headers.set("Allow", "GET");
+    return response;
   }
-  let authResponse: Response;
+  if (!isSameOrigin(request)) return json({ error: "Forbidden" }, 403);
   try {
-    authResponse = await fetch(supabaseUrl + "/auth/v1/user", {
-      headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: "Bearer " + token }
-    });
+    if (!await authenticateSupabaseSession(request, env)) return json({ error: "Unauthorized" }, 401);
   } catch { return json({ error: "Authentication service unavailable" }, 503); }
-  if (!authResponse.ok) return json({ error: "Unauthorized" }, 401);
+  const supabaseUrl = getSupabaseUrl(env);
+  if (!env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: "Player service unavailable" }, 503);
   const seasonValue = new URL(request.url).searchParams.get("season") ?? "2026";
   if (seasonValue !== "2026") return json({ error: "Season unavailable" }, 400);
   let dataResponse: Response;
@@ -58,7 +56,9 @@ async function handlePlayerProfiles(request: Request, env: Env): Promise<Respons
         "Content-Type": "application/json",
         Accept: "application/json"
       },
-      body: JSON.stringify({ p_season: 2026 })
+      body: JSON.stringify({ p_season: 2026 }),
+      signal: AbortSignal.timeout(5000),
+      redirect: "error"
     });
   } catch { return json({ error: "Player service unavailable" }, 503); }
   if (!dataResponse.ok) return json({ error: "Player service unavailable" }, 503);
@@ -81,7 +81,9 @@ async function handlePlayerProfiles(request: Request, env: Env): Promise<Respons
               Authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
               "Content-Type": "application/json"
             },
-            body: JSON.stringify({ expiresIn: 300 })
+            body: JSON.stringify({ expiresIn: 300 }),
+            signal: AbortSignal.timeout(5000),
+            redirect: "error"
           }
         );
         if (signedResponse.ok) {
@@ -105,7 +107,12 @@ async function handlePlayerProfiles(request: Request, env: Env): Promise<Respons
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname === "/api/drl/nrl/players") return handlePlayerProfiles(request, env);
+    if (url.pathname === "/api/drl/nrl/players" || url.pathname === "/api/v1/nrl/players") {
+      return handlePlayerProfiles(request, env);
+    }
+    if (url.pathname === "/api/v1" || url.pathname.startsWith("/api/v1/")) {
+      return createAuthenticatedApiHandler((incoming) => authenticateSupabaseSession(incoming, env))(request);
+    }
     if (url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
     return env.ASSETS.fetch(request);
   }

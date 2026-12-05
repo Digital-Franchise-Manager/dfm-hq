@@ -6,7 +6,7 @@ Digital Franchise Manager (DFM) combines fictional franchise ownership, stadium 
 
 - `frontend/` — canonical React/Vite app (`@dfm/web`); browser entry: `frontend/src/main.tsx`.
 - `frontend/cloudflare/worker.ts` — Cloudflare runtime for static assets and the current authenticated player feed; configuration: `frontend/cloudflare/wrangler.jsonc`.
-- `apps/api/` — future shared application API; currently an undeployed scaffold, not the Worker entry point.
+- `apps/api/` — shared application API handler for verified session identity; Cloudflare remains the runtime entry point.
 - `packages/contracts/` — shared domain contracts and DTO types.
 - `packages/platform-core/` — shared identity, franchise and league boundaries.
 - `backend/dfm/sports/drl/classic/core/` — independent Classic Odds, Awards, Newsroom and Ladder engines.

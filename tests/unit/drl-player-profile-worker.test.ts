@@ -13,11 +13,12 @@ const row = {
   tackle_efficiency: 75.5, metres_gained: null, line_breaks: null,
   errors: null, penalties_conceded: null, storage_object_path: null, photo_alt: null
 };
-const url = "https://dfm.test/api/drl/nrl/players?season=2026";
+const url = "https://dfm.test/api/v1/nrl/players?season=2026";
+const testUserId = "11111111-2222-4333-8444-555555555555";
 const req = () => new Request(url, { headers: { Authorization: "Bearer test-session" } });
 function mockUpstream(rpc: Response) {
   const fetch = vi.fn()
-    .mockResolvedValueOnce(Response.json({ id: "synthetic-user" }))
+    .mockResolvedValueOnce(Response.json({ id: testUserId }))
     .mockResolvedValueOnce(rpc);
   vi.stubGlobal("fetch", fetch);
   return fetch;
@@ -31,6 +32,34 @@ describe("DRL player profile Worker contract", () => {
     const response = await worker.fetch(new Request(url), env);
     expect(response.status).toBe(401);
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("routes the legacy player feed to the same authenticated handler", async () => {
+    mockUpstream(Response.json([]));
+    const response = await worker.fetch(
+      new Request(url.replace("/api/v1/nrl/", "/api/drl/nrl/"), {
+        headers: { Authorization: "Bearer test-session" }
+      }), env
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ players: [] });
+  });
+
+  it("dispatches the versioned profile route through Supabase Auth, never the service key", async () => {
+    const fetch = vi.fn().mockResolvedValue(Response.json({
+      id: testUserId, email: "synthetic@example.invalid", user_metadata: { role: "ceo" }
+    }));
+    vi.stubGlobal("fetch", fetch);
+    const response = await worker.fetch(new Request("https://dfm.test/api/v1/profile", {
+      headers: { Authorization: "Bearer test-session" }
+    }), env);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ data: { user_id: testUserId } });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledWith("https://supabase.test/auth/v1/user",
+      expect.objectContaining({
+        headers: { apikey: "publishable-test-key", Authorization: "Bearer test-session" }
+      }));
   });
 
   it("preserves zero and nulls and supplies explicit fallbacks for older RPC versions", async () => {

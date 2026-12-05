@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
-import FranchisePrecinct3D from "./FranchisePrecinct3D";
+import { lazy, Suspense, useMemo, useState } from "react";
 import "./FranchiseDevelopment.css";
+
+const FranchisePrecinct3D = lazy(() => import("./FranchisePrecinct3D"));
 
 type BuildingId =
   | "stadium" | "clubhouse" | "training" | "medical" | "equipment"
@@ -172,7 +173,9 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
 
       <section className="fd-complex-section">
         <div className="fd-section-heading"><div><small>INTERACTIVE FRANCHISE MENU</small><h2>SPORTING COMPLEX</h2></div><span>SELECT A BUILDING TO ENTER</span></div>
-        <FranchisePrecinct3D selectedBuilding={selectedBuilding} owned={owned} underConstruction={underConstruction} rankIsRegional={rankIsRegional} onSelect={setSelectedBuilding}/>
+        <Suspense fallback={<p role="status">Loading the 3D precinct…</p>}>
+          <FranchisePrecinct3D selectedBuilding={selectedBuilding} owned={owned} underConstruction={underConstruction} rankIsRegional={rankIsRegional} onSelect={setSelectedBuilding}/>
+        </Suspense>
       </section>
 
       <section className="fd-building-detail">

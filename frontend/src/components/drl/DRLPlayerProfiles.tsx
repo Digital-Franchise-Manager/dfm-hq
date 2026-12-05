@@ -72,7 +72,7 @@ export default function DRLPlayerProfiles() {
         if (!supabase) throw new Error("Secure sign-in is not configured on this environment.");
         const { data: { session }, error: sessionError } = await supabase.auth.getSession();
         if (sessionError || !session?.access_token) throw new Error("Sign in to view player profiles.");
-        const response = await fetch(`/api/drl/nrl/players?season=${encodeURIComponent(season)}`, {
+        const response = await fetch(`/api/v1/nrl/players?season=${encodeURIComponent(season)}`, {
           method: "GET", credentials: "same-origin",
           headers: { Accept: "application/json", Authorization: `Bearer ${session.access_token}` },
           signal: controller.signal

@@ -8,7 +8,7 @@ Establish a shared TypeScript workspace for the Digital Franchise Manager platfo
 
 - `frontend/`: sole React/Vite workspace (`@dfm/web`). `frontend/src/main.tsx` mounts the application and `frontend/src/App.tsx` owns top-level navigation. Vite emits `frontend/dist/`. The blueprint's proposed `apps/web/` does not exist and is not a second workspace.
 - `frontend/cloudflare/`: Worker entry point (`worker.ts`) and Wrangler config (`wrangler.jsonc`). The Worker dispatches `/api/drl/nrl/players` and serves the SPA from the built `frontend/dist/` assets binding.
-- `apps/api`: authenticated TypeScript request-handler boundary. The scaffold requires an injected JWT authenticator and intentionally returns no application routes; it is not deployed.
+- `apps/api`: authenticated TypeScript request-handler boundary. The Worker delegates versioned application requests to the handler; the first route exposes only authenticated session identity.
 - `packages/contracts`: shared domain contracts and DTO types.
 - `packages/platform-core`: shared identity, franchise, league and platform-level contracts.
 - `backend/dfm/sports/drl/classic/core`: Classic-specific backend logic.
@@ -28,7 +28,7 @@ Authentication, user identity, franchise ownership and league identity remain sh
 
 ## API security boundary
 
-The API handler accepts an injected authentication function. A production adapter must validate the Supabase JWT and derive the principal from verified claims; never trust a client-supplied user ID or user-editable metadata. No application route is enabled by this scaffold. The Worker is the current runtime entry point; when a shared application API is ready, the Worker should delegate to it rather than duplicating its routes. No account, hosting or deployment configuration is changed by this document.
+The API handler accepts an injected authentication function. A production adapter must validate the Supabase JWT and derive the principal from verified claims; never trust a client-supplied user ID or user-editable metadata. The Worker delegates `/api/v1/profile` and unknown versioned application paths to this handler. It serves `/api/v1/nrl/players` through the existing DRL player adapter, retaining the legacy URL. These are repository changes only; no account, hosting or deployment configuration is changed.
 
 ## Preservation rule
 
