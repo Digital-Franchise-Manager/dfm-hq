@@ -1,1 +1,0 @@
-alter table dfm_universe.world add column genesis_geography jsonb; update dfm_universe.world set genesis_geography='{"continents":10,"oceans":7,"moons":2,"waterPercent":70,"landPercent":30,"earthSurfaceRatio":2,"surfaceKm2":1020200000}'::jsonb where id=1 and simulation_status='paused';
