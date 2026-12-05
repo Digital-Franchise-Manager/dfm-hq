@@ -1,1 +1,0 @@
-update dfm_universe.world set genesis_autonomy_policy=genesis_autonomy_policy || '{"sport":"natural","rugbyFoundationYear":1908,"rugbyPopularityGuaranteed":false,"otherSportsDevelopment":"natural","sportPopularity":"emergent"}'::jsonb where id=1 and simulation_status='paused';
