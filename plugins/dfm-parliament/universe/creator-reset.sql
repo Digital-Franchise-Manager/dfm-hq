@@ -1,0 +1,8 @@
+alter table dfm_universe.world add column simulation_status text not null default 'paused' check(simulation_status in ('paused','running')), add column history_status text not null default 'development_only', add column setup_population bigint not null default 1000000;
+update dfm_universe.world set calendar_year=1,day=1,simulation_status='paused',history_status='development_only' where id=1;
+create function dfm_universe.guard_simulation() returns trigger language plpgsql security invoker set search_path='' as $$ begin if exists(select 1 from dfm_universe.world where id=1 and simulation_status='paused') then raise exception 'Aurelia is paused for Creator setup'; end if; return new; end $$;
+create trigger pause_fixture before update on dfm_universe.fixture for each row execute function dfm_universe.guard_simulation();
+create function dfm_universe.guard_clock() returns trigger language plpgsql security invoker set search_path='' as $$ begin if old.simulation_status='paused' and (new.day<>old.day or new.calendar_year<>old.calendar_year) then raise exception 'Aurelia clock is paused'; end if; return new; end $$;
+create trigger pause_clock before update on dfm_universe.world for each row execute function dfm_universe.guard_clock();
+revoke all on function dfm_universe.guard_simulation(),dfm_universe.guard_clock() from public,anon,authenticated;
+insert into dfm_universe.event(day,kind,payload) values(1,'creator_reset', '{"year":1,"status":"paused","previous_history":"development_only"}');
