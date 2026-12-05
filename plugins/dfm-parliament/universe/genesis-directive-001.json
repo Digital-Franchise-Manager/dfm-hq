@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "status": "proposed_genesis_paused",
+  "calendar": {
+    "year": 1,
+    "day": 1
+  },
+  "nativeCivilisations": [
+    {
+      "name": "Murray",
+      "appearance": "dark pigmentation",
+      "language": "distinct fictional language",
+      "culture": "distinct fictional culture"
+    },
+    {
+      "name": "Koori",
+      "appearance": "dark pigmentation",
+      "language": "distinct fictional language",
+      "culture": "distinct fictional culture"
+    },
+    {
+      "name": "Noonga",
+      "appearance": "dark pigmentation",
+      "language": "distinct fictional language",
+      "culture": "distinct fictional culture"
+    },
+    {
+      "name": "Rasta",
+      "appearance": "dark pigmentation",
+      "language": "distinct fictional language",
+      "culture": "distinct fictional culture"
+    },
+    {
+      "name": "Hakka",
+      "appearance": "dark pigmentation",
+      "language": "distinct fictional language",
+      "culture": "distinct fictional culture"
+    },
+    {
+      "name": "Singh",
+      "appearance": "dark pigmentation",
+      "language": "distinct fictional language",
+      "culture": "distinct fictional culture"
+    },
+    {
+      "name": "Khan",
+      "appearance": "dark pigmentation",
+      "language": "distinct fictional language",
+      "culture": "distinct fictional culture"
+    },
+    {
+      "name": "Zulu",
+      "appearance": "dark pigmentation",
+      "language": "distinct fictional language",
+      "culture": "distinct fictional culture"
+    }
+  ],
+  "indo": {
+    "members": [
+      "Murray",
+      "Koori",
+      "Noonga"
+    ],
+    "isolation": true,
+    "neighbor": "Hakka",
+    "externalContactWindow": [
+      1870,
+      1899
+    ]
+  },
+  "hakka": {
+    "islandCivilisation": true,
+    "isolation": true,
+    "externalContactWindow": [
+      1870,
+      1899
+    ]
+  },
+  "arrival": {
+    "year": 1,
+    "day": 1,
+    "survivors": 10000,
+    "appearance": "light pigmentation",
+    "origin": "fictional planet destroyed by war",
+    "wreck": "permanently concealed under snow and ice",
+    "knowledgeTransmission": "oral and written intergenerational transmission",
+    "overseerAccess": true
+  },
+  "attributes": {
+    "individualVariation": true,
+    "noPigmentationBasedAbility": true,
+    "culturalSkillsLearned": true
+  },
+  "rugby": {
+    "foundationYear": 1908,
+    "foundingClubs": 100,
+    "oneTimeGrant": 20000000,
+    "history": "simulate outcomes, careers, competitions, finances and club lifecycle"
+  },
+  "unresolved": [
+    "native population",
+    "planet geography",
+    "survivor age distribution",
+    "technology retained",
+    "isolation contact dates"
+  ],
+  "simulationPaused": true
+}
