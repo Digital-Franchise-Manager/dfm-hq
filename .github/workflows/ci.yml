@@ -71,6 +71,16 @@ jobs:
       - name: Run DRL league membership isolation tests
         run: psql -v ON_ERROR_STOP=1 -f supabase/dfm/sports/drl/test/drl_league_membership_integration.sql
 
+      - name: Apply franchise migration chain with disposable Auth fixtures
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/database/franchise_onboarding_auth_fixture.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261117024400_create_franchises_and_public_profiles.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261117194130_security_baseline_lockdown.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261117194151_public_franchise_profiles_projection.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261205205000_create_atomic_franchise_onboarding.sql
+      - name: Verify owner isolation and transactional franchise onboarding
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/database/franchise_onboarding.sql
+
   drl-mode-engines:
     name: DRL Classic and Draft engine unit tests
     runs-on: ubuntu-latest
