@@ -1,0 +1,1 @@
+alter table dfm_universe.world add column genesis_resident_policy jsonb; update dfm_universe.world set genesis_resident_policy='{"identities":"unique","attributes":"developmental","relationships":"mixed","lifeExpectancy":"earthlike","decisionMaking":"autonomous","beliefs":"evolving"}'::jsonb where id=1 and simulation_status='paused';
