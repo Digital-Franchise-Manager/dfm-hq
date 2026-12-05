@@ -1,0 +1,1 @@
+alter table dfm_universe.world add column genesis_territories jsonb; update dfm_universe.world set genesis_territories='{"naming":"aion","tribalTerritories":"random","exploration":"natural","crashLocation":"polar","wreckRediscovery":false,"indoHakkaAdjacent":true,"indoHakkaIsolationUntil":[1870,1899]}'::jsonb where id=1 and simulation_status='paused';
