@@ -1,0 +1,1 @@
+alter table dfm_universe.world add column real_seconds_per_world_day integer not null default 86400 check(real_seconds_per_world_day>0); update dfm_universe.world set real_seconds_per_world_day=86400 where id=1 and simulation_status='paused';
