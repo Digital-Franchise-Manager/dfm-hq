@@ -1,4 +1,4 @@
-interface Env { SUPABASE_URL?: string; SUPABASE_PUBLISHABLE_KEY?: string; ALLOWED_ORIGIN?: string }
+interface Env { RATE_LIMIT?: {limit(input:{key:string}):Promise<{success:boolean}>}; SUPABASE_URL?: string; SUPABASE_PUBLISHABLE_KEY?: string; ALLOWED_ORIGIN?: string }
 export default {
  async fetch(request: Request, env: Env): Promise<Response> {
   const id = crypto.randomUUID();
@@ -12,6 +12,8 @@ export default {
   if(request.method!=="GET") return reply(405,{error:"Method not allowed"});
   if(path==="/api/v1/health") return reply(200,{status:"ok",authConfigured:!!(env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY)});
   if(path!=="/api/v1/session") return reply(404,{error:"Not found"});
+  if(!env.RATE_LIMIT) return reply(503,{error:"Rate limiting unavailable"});
+  try {const result=await env.RATE_LIMIT.limit({key:request.headers.get("CF-Connecting-IP") || "unknown"});if(!result.success){headers.set("Retry-After","60");return reply(429,{error:"Too many requests"});}} catch {return reply(503,{error:"Rate limiting unavailable"});}
   const token=request.headers.get("Authorization");
   if(!token || !/^Bearer [^\s]+$/.test(token)) return reply(401,{error:"Unauthorized"});
   if(!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) return reply(503,{error:"Authentication unavailable"});
