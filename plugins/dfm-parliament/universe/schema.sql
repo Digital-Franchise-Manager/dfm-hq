@@ -1,0 +1,11 @@
+create schema dfm_universe;
+revoke all on schema dfm_universe from public, anon, authenticated;
+create table dfm_universe.world(id int primary key check(id=1), name text not null, day int not null default 0, created_at timestamptz default now());
+create table dfm_universe.settlement(id int primary key, name text unique not null, region int check(region between 1 and 5), kind text not null, temperature numeric default 20, rainfall numeric default 0);
+create table dfm_universe.club(id int primary key references dfm_universe.settlement(id), mascot text not null, division int check(division between 1 and 5), funds bigint default 20000000 check(funds>=0));
+create table dfm_universe.resident(id bigint primary key, first_name text not null,last_name text not null, settlement_id int references dfm_universe.settlement(id), age int not null, occupation text not null, personality text not null, savings bigint default 0, hobby text default 'Rugby league');
+create table dfm_universe.player(id int primary key, resident_id bigint unique references dfm_universe.resident(id), club_id int references dfm_universe.club(id), position text not null, rating int default 40 check(rating between 0 and 100), attributes jsonb not null, value bigint default 100000);
+create table dfm_universe.event(id bigint generated always as identity primary key, day int not null, kind text not null, payload jsonb not null, created_at timestamptz default now());
+create table dfm_universe.staff(id int primary key, first_name text not null,last_name text not null, department text not null, role text not null, sex text check(sex in ('Male','Female')), team text check(team in ('BLUE','MAROON')), personality text not null, shift_offset int check(shift_offset in (0,10)));
+do $$ declare t text; begin foreach t in array array['world','settlement','club','resident','player','event','staff'] loop execute format('alter table dfm_universe.%I enable row level security',t); execute format('revoke all on dfm_universe.%I from public, anon, authenticated',t); end loop; end $$;
+insert into dfm_universe.world(id,name) values(1,'Aurelia');
