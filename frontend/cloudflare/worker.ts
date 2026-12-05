@@ -1,3 +1,4 @@
+import { createSupabaseFranchiseRepository } from "./starter-franchises";
 import { createAuthenticatedApiHandler } from "../../apps/api/src/index";
 import { authenticateSupabaseSession, getSupabaseUrl } from "./supabase-session";
 import { parsePlayerProfileRows } from "./drl-player-profile-rpc";
@@ -111,7 +112,9 @@ export default {
       return handlePlayerProfiles(request, env);
     }
     if (url.pathname === "/api/v1" || url.pathname.startsWith("/api/v1/")) {
-      return createAuthenticatedApiHandler((incoming) => authenticateSupabaseSession(incoming, env))(request);
+      return createAuthenticatedApiHandler(
+        (incoming) => authenticateSupabaseSession(incoming, env), createSupabaseFranchiseRepository(env)
+      )(request);
     }
     if (url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
     return env.ASSETS.fetch(request);

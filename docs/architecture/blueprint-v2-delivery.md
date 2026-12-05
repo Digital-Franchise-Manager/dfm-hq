@@ -33,3 +33,10 @@ The latest checked-in SQL contract is `supabase/migrations/20261123130000_add_dr
 - Franchise reads/writes, per-user rate limits, atomic starter state and a disposable Supabase integration check remain open. Do not treat this as completion of Issue 03.
 
 The 3D precinct loads on demand rather than shipping its rendering engine in the first page bundle. Measure mobile interaction, accessibility and loading performance on staging; build sizes alone are not a performance gate.
+
+## Starter franchise vertical slice (stacked draft)
+
+- Browser entry: `/onboarding/franchise` from DFM HQ. It uses an existing Supabase session or requests an email sign-in link for an existing account. Production account registration, recovery, and identity regeneration are out of scope.
+- Application API: `POST /api/v1/franchises` accepts only the fictional identity plus a UUID `Idempotency-Key`. `GET /api/v1/franchises` and `GET /api/v1/franchises/:id` read only the verified caller's starter state. The Worker authenticates then calls Supabase with that same user JWT, never the service key.
+- Persistence: `supabase/migrations/20261205205000_create_atomic_franchise_onboarding.sql` uses the existing franchise owner constraint and public branding trigger. It initializes a community ground (24 × 16), virtual wallet with a single opening entry (1,000 non-cash DFM credits, provisional), and level-one progression. Matching retries return the same franchise; users cannot issue their own balance, grants or ownership values.
+- Compatibility: the migration does not backfill historic clubs or replace the existing precinct preview. Existing clubs without starter state receive a conflict and require a separately reviewed reconciliation. The cutover revokes ordinary direct franchise insert/delete to prevent bypassing the atomic entry point; verify legacy writers and account cleanup in staging. Release remains gated on hosted migration-ledger review, an approved Supabase auth redirect, staging end-to-end verification, and separate production approval.

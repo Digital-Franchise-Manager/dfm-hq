@@ -1,0 +1,8 @@
+.dfm-starter { max-width: 42rem; margin: 2rem auto; padding: 1.25rem; background: #121820; color: #f8fafc; border-radius: 0.75rem; }
+.dfm-starter a { color: #dfff76; }
+.dfm-starter form, .dfm-starter fieldset, .dfm-starter label { display: grid; gap: 0.75rem; }
+.dfm-starter fieldset { margin: 0; min-width: 0; padding: 1rem; }
+.dfm-starter input, .dfm-starter select, .dfm-starter button { min-height: 44px; min-width: 0; font: inherit; }
+.dfm-starter input, .dfm-starter select { max-width: 100%; color: #111827; background: white; }
+.dfm-starter button { padding: 0.5rem 1rem; color: #111827; background: #dfff76; border: 1px solid currentColor; }
+.dfm-starter :focus-visible { outline: 3px solid #58c7ff; outline-offset: 3px; }

@@ -34,3 +34,5 @@ export interface FranchisePublicProfile {
 }
 
 export type { AchievementCardCode, PlayerFeed, PlayerProfile, PlayerStats } from "./drl-player-profile";
+export { parseStarterFranchise, parseStarterIdentity, starterRegions, starterMascots, starterLogos, isFranchiseUuid } from "./starter-franchise";
+export type { StarterFranchise, StarterIdentity } from "./starter-franchise";
