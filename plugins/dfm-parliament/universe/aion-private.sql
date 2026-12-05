@@ -1,0 +1,11 @@
+create schema aion_private;
+revoke all on schema aion_private from public,anon,authenticated;
+create function aion_private.report(p_topic text,p_limit int default 20) returns jsonb language plpgsql stable security invoker set search_path='' as $$ declare result jsonb; n int:=least(100,greatest(1,coalesce(p_limit,20))); begin perform dfm_genesis.assert_creator(); case p_topic
+when 'status' then select jsonb_build_object('year',calendar_year,'day',day,'status',simulation_status,'history_quality',history_status,'living_residents',(select count(*) from dfm_genesis.current_resident where alive),'wildlife',(select sum(population) from dfm_genesis.species),'daily_records',(select count(*) from dfm_genesis.daily_history)) into result from dfm_universe.world where id=1;
+when 'civilisations' then select jsonb_agg(to_jsonb(t)) into result from (select c.name,count(r.id) filter(where r.alive) population from dfm_genesis.civilisation c left join dfm_genesis.current_resident r on r.civilisation_id=c.id group by c.id,c.name order by c.id) t;
+when 'history' then select jsonb_agg(to_jsonb(t)) into result from (select year,day,kind,payload from dfm_genesis.event order by id desc limit n) t;
+when 'millennium' then select jsonb_agg(to_jsonb(t)) into result from (select year,sum(population) population,sum(births) births,sum(deaths) deaths from dfm_genesis.millennium_history group by year order by year desc limit n) t;
+when 'wildlife' then select jsonb_agg(to_jsonb(t)) into result from (select name,continent_id,population from dfm_genesis.species order by id limit n) t;
+when 'sports' then select jsonb_agg(to_jsonb(t)) into result from (select name,foundation_year,popularity from dfm_genesis.sport order by foundation_year,id limit n) t;
+else raise exception 'Unsupported report topic'; end case; return jsonb_build_object('topic',p_topic,'source','dfm_genesis','data',coalesce(result,'[]'::jsonb),'provenance','Recorded database state; millennium history is aggregate and resident identities reconstructed'); end $$;
+revoke all on function aion_private.report(text,int) from public,anon,authenticated;
