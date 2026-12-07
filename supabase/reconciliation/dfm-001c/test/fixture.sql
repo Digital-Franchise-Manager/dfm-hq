@@ -16,6 +16,11 @@ CREATE TABLE dfm_private.drl_nrl_player_master (
 CREATE TABLE dfm_private.drl_nrl_players_2026 (
   drl_player_2026_id bigint PRIMARY KEY,drl_player_id bigint REFERENCES dfm_private.drl_nrl_player_master
 );
+CREATE TABLE dfm_private.drl_nrl_player_source_map (
+  season smallint NOT NULL, season_player_id bigint NOT NULL,
+  drl_player_id bigint NOT NULL REFERENCES dfm_private.drl_nrl_player_master,
+  identity_status text NOT NULL, PRIMARY KEY (season,season_player_id)
+);
 CREATE FUNCTION public.drl_register_player_photo_asset(p_asset jsonb)
 RETURNS uuid LANGUAGE sql AS $$ SELECT NULL::uuid $$;
 REVOKE ALL ON FUNCTION public.drl_register_player_photo_asset(jsonb) FROM PUBLIC,anon,authenticated;
