@@ -31,6 +31,9 @@
     },
     {
       "path": "../backend/dfm/sports/drl/packages/fantasy-engine"
+    },
+    {
+      "path": "../backend/dfm/assets/identity"
     }
   ]
 }
