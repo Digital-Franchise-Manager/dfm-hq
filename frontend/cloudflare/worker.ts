@@ -1,5 +1,8 @@
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
+  DFM_API?: { fetch(request: Request): Promise<Response> };
+  DFM_GIT_SHA?: string;
+  CF_VERSION_METADATA?: { id: string };
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
@@ -41,7 +44,7 @@ async function handlePlayerProfiles(request: Request, env: Env): Promise<Respons
   if (!isSameOrigin(request)) return json({ error: "Forbidden" }, 403);
   const token = request.headers.get("Authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token || token.length > 8192) return json({ error: "Unauthorized" }, 401);
-  const supabaseUrl = env.SUPABASE_URL.replace(/\/$/, "");
+  const supabaseUrl = (env.SUPABASE_URL ?? "").replace(/\/$/, "");
   if (!/^https:\/\/[a-z0-9.-]+$/i.test(supabaseUrl) || !env.SUPABASE_ANON_KEY || !env.SUPABASE_SERVICE_ROLE_KEY) {
     return json({ error: "Player service unavailable" }, 503);
   }
@@ -111,11 +114,48 @@ async function handlePlayerProfiles(request: Request, env: Env): Promise<Respons
   }));
   return json({ season: 2026, source_status: "connected", players });
 }
+// Only the approved Phase 0 routes are forwarded. The legacy player-profile
+// endpoint is deliberately unchanged until its RPC grants and media rights are reviewed.
+const gatewayPaths = new Set(["/api/v1/health", "/api/v1/session"]);
+
+async function forwardApi(request: Request, env: Env): Promise<Response> {
+  if (!isSameOrigin(request)) return json({ error: "Forbidden" }, 403);
+  if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
+  if (!env.DFM_API) return json({ error: "API service unavailable" }, 503);
+
+  // Forward only the credentials and origin/IP context required by the API.
+  // Never forward cookies, user-id headers or arbitrary proxy headers.
+  const headers = new Headers();
+  for (const name of ["Authorization", "Origin", "CF-Connecting-IP"]) {
+    const value = request.headers.get(name);
+    if (value !== null) headers.set(name, value);
+  }
+  try {
+    const upstream = await env.DFM_API.fetch(new Request(request.url, { method: "GET", headers, redirect: "manual" }));
+    if (upstream.status >= 300 && upstream.status < 400) {
+      return json({ error: "API service unavailable" }, 503);
+    }
+    const responseHeaders = new Headers(upstream.headers);
+    responseHeaders.set("Cache-Control", "private, no-store, max-age=0");
+    responseHeaders.set("X-Content-Type-Options", "nosniff");
+    responseHeaders.delete("Set-Cookie");
+    if (new URL(request.url).pathname === "/api/v1/health") {
+      const sha = env.DFM_GIT_SHA;
+      responseHeaders.set("X-DFM-Web-Commit", sha && /^[a-f0-9]{40}$/.test(sha) ? sha : "unknown");
+      responseHeaders.set("X-DFM-Web-Version", env.CF_VERSION_METADATA?.id ?? "unknown");
+    }
+    return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
+  } catch {
+    return json({ error: "API service unavailable" }, 503);
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (gatewayPaths.has(url.pathname)) return forwardApi(request, env);
     if (url.pathname === "/api/drl/nrl/players") return handlePlayerProfiles(request, env);
-    if (url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
+    if (url.pathname === "/api" || url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
     return env.ASSETS.fetch(request);
   }
 };
