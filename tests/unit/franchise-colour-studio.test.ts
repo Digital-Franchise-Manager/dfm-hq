@@ -3,8 +3,10 @@ import {FRANCHISE_COLOURS,COLOUR_FAMILIES,SPORTING_PALETTES,COLOUR_ROLES,isHexCo
 import {initialFranchiseDraft,validateFranchiseDraft,franchisePayload} from "../../frontend/src/dfm/franchise-hq/identity-policy";
 describe("franchise colour studio",()=>{
  it("preserves the owner's 27 main colours in their specified order",()=>{
-  expect(FRANCHISE_COLOURS.map(c=>c.name)).toEqual(["Purple","Dark Purple","Burgundy","Dark Red","Blood Red","Red","Pink","Baby Pink","Light Orange","Dark Orange","Monaro Yellow","Yellow","Fluoro Yellow","Lime","Green","Emerald Green","Forrest Green","Midnight Blue","Navy Blue","Ocean Blue","Sapphire Blue","Sky Blue","Gun Metal Grey","Grey","Cream","White","Black"]);
-  expect(new Set(FRANCHISE_COLOURS.map(c=>c.hex)).size).toBe(27);
+  expect(FRANCHISE_COLOURS.slice(0,27).map(c=>c.name)).toEqual(["Purple","Dark Purple","Burgundy","Dark Red","Blood Red","Red","Pink","Baby Pink","Light Orange","Dark Orange","Monaro Yellow","Yellow","Fluoro Yellow","Lime","Green","Emerald Green","Forrest Green","Midnight Blue","Navy Blue","Ocean Blue","Sapphire Blue","Sky Blue","Gun Metal Grey","Grey","Cream","White","Black"]);
+  expect(FRANCHISE_COLOURS).toHaveLength(48);
+  expect(new Set(FRANCHISE_COLOURS.map(c=>c.hex)).size).toBe(48);
+  expect(FRANCHISE_COLOURS.slice(27).map(c=>c.name)).toEqual(["Aqua","Turquoise","Dark Turquoise","Teal","Deep Teal","Cyan","Seafoam","Mint Green","Jade Green","Olive Green","Fluoro Green","Maroon","Crimson","Coral","Magenta","Lavender","Royal Blue","Electric Blue","Gold","Silver","Copper"]);
   expect(FRANCHISE_COLOURS.every(c=>isHexColour(c.hex))).toBe(true);
  });
  it("provides 96 distinct named colours in 12 families",()=>{
