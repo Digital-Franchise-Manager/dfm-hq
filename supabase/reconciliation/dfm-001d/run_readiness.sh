@@ -37,6 +37,8 @@ export PGDATABASE=dfm_readiness_candidate
 "${psql_cmd[@]}" -f "$root/managed_fixtures.sql"
 python3 supabase/reconciliation/dfm-001e/verify_and_replay.py --replay
 "${psql_cmd[@]}" -f "$root/inventory_assertions.sql"
+# Reject drift and rehearse transaction failure before the actual package.
+bash supabase/reconciliation/dfm-001g/test_failure_paths.sh
 # Package A: upgrade pre-existing synthetic data without installing the publication RPC.
 "${psql_cmd[@]}" -f supabase/reconciliation/dfm-001f/test/seed_existing.sql -f supabase/reconciliation/dfm-001f/proposed/security_package_a.sql -f supabase/reconciliation/dfm-001f/test/assert_preservation.sql
 # Package B is tested separately, not included in Package A or authorised for release.
