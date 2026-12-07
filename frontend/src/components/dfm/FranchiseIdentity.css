@@ -1,3 +1,25 @@
 .dfm-franchise-identity select{min-height:44px;background:#101610;color:inherit;border:1px solid #829083;border-radius:6px;padding:8px;font-size:16px}
 .dfm-identity-badge{box-sizing:border-box;display:grid;place-items:center;margin:16px auto;width:120px;height:136px;border:6px solid;border-radius:15px 15px 44% 44%;font-size:32px;font-weight:900;letter-spacing:.04em}
 .dfm-identity-name{text-align:center;font-weight:700}.dfm-identity-colours{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dfm-identity-colours input{padding:4px;cursor:pointer}
+
+.dfm-franchise-identity .dfm-account-card{max-width:640px}
+.dfm-colour-studio{min-width:0;margin:18px 0;padding:12px;border:1px solid #435044;border-radius:10px}
+.dfm-colour-studio legend{font-weight:800;padding:0 6px}
+.dfm-colour-studio details{margin:12px 0}
+.dfm-colour-studio summary{min-height:44px;cursor:pointer;padding:10px 0}
+.dfm-role-grid,.dfm-preset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dfm-colour-studio button{margin:0;min-width:0}
+.dfm-role-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;overflow-wrap:anywhere}
+.dfm-role-grid button[aria-pressed=true],.dfm-swatch[aria-pressed=true]{outline:2px solid #b5ee71;outline-offset:1px}
+.dfm-role-chip{width:100%;height:22px;border:1px solid #72816e;border-radius:4px}
+.dfm-preset{display:grid;gap:8px;text-align:left;font-size:12px!important}
+.dfm-preset-strip{display:flex;width:100%;height:24px;border-radius:4px;overflow:hidden}.dfm-preset-strip>span{flex:1}
+.dfm-swatch-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.dfm-colour-studio .dfm-swatch{padding:4px;display:flex;flex-direction:column;align-items:center;gap:5px;background:#101610;font-size:11px}
+.dfm-swatch>span{display:grid;place-items:center;width:100%;height:44px;border:1px solid #72816e;border-radius:4px;font-weight:bold}.dfm-swatch small{font-size:10px;line-height:1.3;overflow-wrap:anywhere;text-align:center}
+.dfm-custom-colour{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end;margin:12px 0}
+.dfm-custom-colour label{margin:0}.dfm-custom-colour button{grid-column:1/-1}
+.dfm-custom-colour input[type=color]{padding:4px;cursor:pointer}
+.dfm-kit-preview{display:grid;justify-items:center;margin:12px 0;gap:6px}.dfm-kit-preview svg{width:min(100%,220px);height:auto}
+.dfm-contrast-note{font-size:12px}
+@media(max-width:360px){.dfm-swatch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

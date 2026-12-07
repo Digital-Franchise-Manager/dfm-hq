@@ -4,6 +4,7 @@ import { initialFranchiseDraft,validateFranchiseDraft,franchiseInitials,type Fra
 import { createFranchise,franchiseCreationEnabled,readOwnedFranchise,type OwnedFranchise } from "../../dfm/franchise-hq/identity-service";
 import "./AccountWorkspace.css";
 import "./FranchiseIdentity.css";
+import FranchiseColourStudio from "./FranchiseColourStudio";
 
 type Props={userId:string;onExit:()=>void;onEnterHQ:()=>void};
 type Lookup={status:"loading"|"error"|"empty"}|{status:"owned";record:OwnedFranchise};
@@ -63,8 +64,7 @@ export default function FranchiseIdentity({userId,onExit,onEnterHQ}:Props){
        <button type="button" aria-expanded={showInitials} onClick={()=>setShowInitials(value=>!value)}>{showInitials?"Hide initials":"Show initials"}</button>
        {showInitials&&<p>Initials: {letters||"Enter both franchise names"}.</p>}
        <label>Region<select value={draft.region} onChange={e=>{const region=REGIONS.find(value=>value===e.target.value);if(region)update("region",region);}}>{REGIONS.map(region=><option key={region}>{region}</option>)}</select></label>
-       <div className="dfm-identity-colours">{(["primary_colour","secondary_colour"] as const).map(key=><label key={key}>{key==="primary_colour"?"Primary colour":"Secondary colour"}<input type="color" value={draft[key]} onChange={e=>update(key,e.target.value)}/></label>)}</div>
-       {(["tertiary_colour","accent_colour"] as const).map(key=><label key={key}>{key==="tertiary_colour"?"Optional tertiary colour":"Optional accent colour"}<input placeholder="#RRGGBB" maxLength={7} value={draft[key]} onChange={e=>update(key,e.target.value)}/></label>)}
+       <FranchiseColourStudio palette={draft} onChange={palette=>setDraft(old=>({...old,...palette}))} disabled={busy}/>
        <p>Colour preview; initials are optional to display. The initial saved logo references use a neutral DFM placeholder until verified identity artwork is available. No wallet or stadium assets are allocated.</p>
        {!franchiseCreationEnabled&&<p role="status">Creation is disabled in this build pending database and release approval. Preview your identity without saving.</p>}
        <button type="submit" disabled={busy||lookup.status!=="empty"||!franchiseCreationEnabled}>{busy?"Verifying…":"Create franchise"}</button>
