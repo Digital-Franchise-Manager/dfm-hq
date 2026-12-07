@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ACESFilmicToneMapping,
   BoxGeometry,
+  Float32BufferAttribute,
   Color,
   CylinderGeometry,
   DirectionalLight,
@@ -24,7 +25,7 @@ import {
   Vector3,
   WebGLRenderer
 } from "three";
-import { createPrecinctMaterials, createPrecinctSky, precinctRandom } from "./precinctMaterials";
+import { createClubhouseSign, createPrecinctMaterials, createPrecinctSky, precinctRandom } from "./precinctMaterials";
 import { addPrecinctTrees, type PrecinctTree } from "./precinctVegetation";
 import "./FranchisePrecinct3D.css";
 
@@ -231,6 +232,7 @@ export default function FranchisePrecinct3D({
     for (let index = 0; index < groundUv.count; index++) {
       groundUv.setXY(index, groundUv.getX(index) * 1350, groundUv.getY(index) * 1350);
     }
+    const groundColors = [];
     groundGeometry.rotateX(-Math.PI / 2);
     const groundVertices = groundGeometry.attributes.position;
     for (let index = 0; index < groundVertices.count; index++) {
@@ -239,8 +241,12 @@ export default function FranchisePrecinct3D({
       const outskirts = MathUtils.smoothstep(Math.hypot(x, z), 435, 670);
       const hills = 21 + 10 * Math.sin(x * 0.016) + 12 * Math.cos(z * 0.015 + x * 0.008);
       groundVertices.setY(index, outskirts * hills);
+      const variation = Math.sin(x * 0.04 + z * 0.017) * Math.sin(z * 0.046 - x * 0.012);
+      groundColors.push(0.88 + variation * 0.09, 0.9 + variation * 0.08, 0.8 + variation * 0.14);
     }
     groundGeometry.computeVertexNormals();
+    groundGeometry.setAttribute("color", new Float32BufferAttribute(groundColors, 3));
+    outerGrass.vertexColors = true;
     const ground = new Mesh(groundGeometry, outerGrass);
     ground.receiveShadow = true;
     ground.position.y = -0.1;
@@ -439,6 +445,7 @@ export default function FranchisePrecinct3D({
     // -------------------------------------------------------------------------
     const groups: Record<string, any> = {};
     const brass = mat("#8c836c", 0.55);
+    const clubhouseSign = createClubhouseSign();
     const clubhouseBrick = materials.surface("brick", "#a47960");
     const facade = materials.surface("concrete", "#c6bdb0");
     const selectedOutline = new MeshBasicMaterial({ color: "#d6e2a2" });
@@ -506,6 +513,16 @@ export default function FranchisePrecinct3D({
       }
       addBox(group, info.w * 0.56, 0.2, 5.2, pathMaterial, 0, 0.31, info.d / 2 + 3.4);
       addBox(group, info.w * 0.32, 0.24, 0.22, accent, 0, info.h + 2.0, info.d / 2 + 0.22);
+
+      if (info.id === "clubhouse") {
+        const sign = new Mesh(
+          new PlaneGeometry(5.2, 1.3),
+          new MeshStandardMaterial({ map: clubhouseSign, roughness: 0.76 })
+        );
+        sign.position.set(0, 4.78, info.d / 2 + 0.28);
+        sign.receiveShadow = true;
+        group.add(sign);
+      }
 
       // Roof plant is kept low and grouped behind the primary roofline.
       addBox(group, info.w * 0.22, 1.0, info.d * 0.18, dark, info.w * 0.28, info.h + 2.1, -info.d * 0.22);
@@ -759,6 +776,7 @@ export default function FranchisePrecinct3D({
       sceneMaterials.forEach(material => material.dispose());
       materials.dispose();
       leaves.dispose();
+      clubhouseSign.dispose();
       sky.dispose();
       sun.shadow.dispose();
       renderer.dispose();

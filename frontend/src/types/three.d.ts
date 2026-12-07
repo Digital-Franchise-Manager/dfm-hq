@@ -8,6 +8,7 @@ declare module "three" {
   export const DirectionalLight: any;
   export const DoubleSide: any;
   export const EquirectangularReflectionMapping: any;
+  export const Float32BufferAttribute: any;
   export const Fog: any;
   export const Group: any;
   export const HemisphereLight: any;

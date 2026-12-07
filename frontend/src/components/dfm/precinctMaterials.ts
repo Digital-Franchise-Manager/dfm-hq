@@ -32,7 +32,7 @@ function texture(width: number, height: number, paint: (x: number, y: number) =>
 }
 
 const surfaceProfiles = {
-  grass: { grain: 45, mottling: 27, tile: 3, bump: 0.027, roughness: 0.92 },
+  grass: { grain: 51, mottling: 10, tile: 3, bump: 0.027, roughness: 0.92 },
   asphalt: { grain: 58, mottling: 16, tile: 2, bump: 0.023, roughness: 0.92 },
   concrete: { grain: 23, mottling: 7, tile: 3, bump: 0.004, roughness: 0.85 },
   brick: { grain: 20, mottling: 11, tile: 1.6, bump: 0.045, roughness: 0.88 },
@@ -120,4 +120,24 @@ export function createPrecinctSky() {
   }, true);
   sky.mapping = EquirectangularReflectionMapping;
   return sky;
+}
+
+export function createClubhouseSign() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 128;
+  const context = canvas.getContext("2d")!;
+  context.fillStyle = "#303a33";
+  context.fillRect(0, 0, 512, 128);
+  context.strokeStyle = "#818870";
+  context.lineWidth = 3;
+  context.strokeRect(10, 10, 492, 108);
+  context.fillStyle = "#eee9d7";
+  context.font = "bold 46px sans-serif";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText("CLUBHOUSE", 256, 66);
+  const sign = new CanvasTexture(canvas);
+  sign.colorSpace = SRGBColorSpace;
+  return sign;
 }
