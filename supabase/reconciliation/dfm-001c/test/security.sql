@@ -56,8 +56,11 @@ DO $$ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 END $$;
 RESET ROLE;
-INSERT INTO dfm_private.drl_nrl_player_master VALUES (1,'Synthetic','Verified','verified'),(2,'Synthetic','Unverified','unverified'),(3,'Synthetic','Ambiguous','verified'),(4,'Synthetic','Unlinked','verified');
-INSERT INTO dfm_private.drl_nrl_players_2026 VALUES (1,1),(2,2),(3,3),(4,3);
+INSERT INTO dfm_private.drl_nrl_player_master VALUES (1,'Synthetic','Verified','verified'),(2,'Synthetic','Unverified','unverified'),(3,'Synthetic','Ambiguous','verified'),(4,'Synthetic','Unlinked','verified'),(5,'Synthetic','SeasonUnverified','verified'),(6,'Synthetic','NoSeasonMap','verified'),(7,'Synthetic','MapMismatch','verified');
+INSERT INTO dfm_private.drl_nrl_players_2026 VALUES (1,1),(2,2),(3,3),(4,3),(5,5),(6,6),(7,7);
+INSERT INTO dfm_private.drl_nrl_player_source_map (season,season_player_id,drl_player_id,identity_status) VALUES
+  (2026,1,1,'verified'),(2026,2,2,'verified'),(2026,3,3,'verified'),(2026,4,3,'verified'),
+  (2026,5,5,'unverified'),(2026,7,4,'verified'),(2025,6,6,'verified');
 SET LOCAL ROLE service_role;
 DO $$ BEGIN
   IF (SELECT count(*) FROM public.drl_nrl_player_profiles_read(2026::smallint)) <> 1 THEN
