@@ -1,13 +1,13 @@
 import {useState} from "react";
-import {COLOUR_ROLES,COLOUR_FAMILIES,SPORTING_PALETTES,isHexColour,normaliseHexColour,colourContrast,readableInk,type ColourRole,type FranchisePalette} from "../../dfm/franchise-hq/colour-studio";
+import {COLOUR_ROLES,FRANCHISE_COLOURS,COLOUR_FAMILIES,SPORTING_PALETTES,isHexColour,normaliseHexColour,colourContrast,readableInk,type ColourRole,type FranchisePalette} from "../../dfm/franchise-hq/colour-studio";
 type Props={palette:FranchisePalette;onChange:(palette:FranchisePalette)=>void;disabled:boolean};
 export default function FranchiseColourStudio({palette,onChange,disabled}:Props){
  const [role,setRole]=useState<ColourRole>("primary_colour");
- const [family,setFamily]=useState<string>(COLOUR_FAMILIES[5].label);
+ const [family,setFamily]=useState<string>("DFM catalogue");
  const [custom,setCustom]=useState("");
  const [notice,setNotice]=useState("");
  const selected=COLOUR_ROLES.find(item=>item.key===role)!;
- const colours=COLOUR_FAMILIES.find(item=>item.label===family)?.colours??COLOUR_FAMILIES[0].colours;
+ const colours=family==="DFM catalogue"?FRANCHISE_COLOURS:COLOUR_FAMILIES.find(item=>item.label===family)?.colours??FRANCHISE_COLOURS;
  const active=palette[role];
  const choose=(hex:string)=>{if(disabled)return;onChange({...palette,[role]:hex});setCustom("");setNotice("");};
  const applyCustom=()=>{const hex=normaliseHexColour(custom);if(hex)choose(hex);else setNotice("Enter six hexadecimal digits, with or without #.");};
@@ -15,7 +15,7 @@ export default function FranchiseColourStudio({palette,onChange,disabled}:Props)
  const contrast=valid?colourContrast(palette.primary_colour,palette.secondary_colour):null;
  return <fieldset className="dfm-colour-studio" disabled={disabled}>
    <legend>Franchise colour studio</legend>
-   <p>Choose a complete sporting palette or customise each colour independently. All options are free.</p>
+   <p>Choose from the DFM catalogue, expanded colour families, sporting presets or custom HEX colours. All four roles are independently configurable.</p>
    <details><summary>Ready-made sporting palettes ({SPORTING_PALETTES.length})</summary>
      <div className="dfm-preset-grid">{SPORTING_PALETTES.map(preset=><button type="button" className="dfm-preset" key={preset.name} onClick={()=>{onChange({...preset.colours});setCustom("");setNotice("");}}>
        <span className="dfm-preset-strip">{Object.values(preset.colours).filter(Boolean).map((hex,i)=><span key={i} style={{backgroundColor:hex}}/>)}</span><span>{preset.name}</span>
@@ -23,9 +23,9 @@ export default function FranchiseColourStudio({palette,onChange,disabled}:Props)
    </details>
    <div className="dfm-role-grid" aria-label="Colour to customise">{COLOUR_ROLES.map(item=><button type="button" key={item.key} aria-pressed={role===item.key} onClick={()=>{setRole(item.key);setCustom("");setNotice("");}}>
      <span className="dfm-role-chip" style={isHexColour(palette[item.key])?{backgroundColor:palette[item.key]}:{}}/>
-     <strong>{item.label}</strong><small>{palette[item.key]||"Not selected"}{item.optional?" · optional":""}</small>
+     <strong>{item.label}</strong><small>{FRANCHISE_COLOURS.find(colour=>colour.hex===palette[item.key].toUpperCase())?.name||palette[item.key]||"Not selected"}{item.optional?" · optional":""}</small>
    </button>)}</div>
-   <label>Colour family<select value={family} onChange={e=>setFamily(e.target.value)}>{COLOUR_FAMILIES.map(item=><option key={item.label}>{item.label}</option>)}</select></label>
+   <label>Colour catalogue<select value={family} onChange={e=>setFamily(e.target.value)}><option value="DFM catalogue">DFM catalogue (27 colours)</option><optgroup label="Expanded colour families">{COLOUR_FAMILIES.map(item=><option key={item.label}>{item.label}</option>)}</optgroup></select></label>
    <div className="dfm-swatch-grid" aria-label={selected.label+" colour choices"}>{colours.map(colour=><button type="button" className="dfm-swatch" key={colour.hex} aria-label={colour.name+" "+colour.hex} aria-pressed={active.toUpperCase()===colour.hex} onClick={()=>choose(colour.hex)}>
      <span style={{backgroundColor:colour.hex,color:readableInk(colour.hex)}}>{active.toUpperCase()===colour.hex?"✓":""}</span><small>{colour.name}</small>
    </button>)}</div>

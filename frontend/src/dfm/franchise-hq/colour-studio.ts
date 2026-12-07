@@ -7,6 +7,118 @@ export const COLOUR_ROLES = [
 ] as const;
 export type ColourRole = typeof COLOUR_ROLES[number]["key"];
 export type FranchisePalette = Record<ColourRole,string>;
+// Owner-specified default catalogue, in the requested order. HEX values are proposed sRGB approximations.
+export const FRANCHISE_COLOURS = [
+  {
+    "name": "Purple",
+    "hex": "#800080"
+  },
+  {
+    "name": "Dark Purple",
+    "hex": "#38184D"
+  },
+  {
+    "name": "Burgundy",
+    "hex": "#651B2C"
+  },
+  {
+    "name": "Dark Red",
+    "hex": "#8B0000"
+  },
+  {
+    "name": "Blood Red",
+    "hex": "#B00020"
+  },
+  {
+    "name": "Red",
+    "hex": "#FF0000"
+  },
+  {
+    "name": "Pink",
+    "hex": "#FF69B4"
+  },
+  {
+    "name": "Baby Pink",
+    "hex": "#F4C2C2"
+  },
+  {
+    "name": "Light Orange",
+    "hex": "#FFB366"
+  },
+  {
+    "name": "Dark Orange",
+    "hex": "#FF8C00"
+  },
+  {
+    "name": "Monaro Yellow",
+    "hex": "#FFCC00"
+  },
+  {
+    "name": "Yellow",
+    "hex": "#FFFF00"
+  },
+  {
+    "name": "Fluoro Yellow",
+    "hex": "#F4FF00"
+  },
+  {
+    "name": "Lime",
+    "hex": "#B8E52E"
+  },
+  {
+    "name": "Green",
+    "hex": "#008000"
+  },
+  {
+    "name": "Emerald Green",
+    "hex": "#008F5D"
+  },
+  {
+    "name": "Forrest Green",
+    "hex": "#174B32"
+  },
+  {
+    "name": "Midnight Blue",
+    "hex": "#0B1838"
+  },
+  {
+    "name": "Navy Blue",
+    "hex": "#142B50"
+  },
+  {
+    "name": "Ocean Blue",
+    "hex": "#0077A8"
+  },
+  {
+    "name": "Sapphire Blue",
+    "hex": "#0F52BA"
+  },
+  {
+    "name": "Sky Blue",
+    "hex": "#74B9E6"
+  },
+  {
+    "name": "Gun Metal Grey",
+    "hex": "#414852"
+  },
+  {
+    "name": "Grey",
+    "hex": "#808080"
+  },
+  {
+    "name": "Cream",
+    "hex": "#F7E8CA"
+  },
+  {
+    "name": "White",
+    "hex": "#FFFFFF"
+  },
+  {
+    "name": "Black",
+    "hex": "#000000"
+  }
+] as const;
+// Retain the expanded colour families as additional optional choices.
 export const COLOUR_FAMILIES = [
   {
     "label": "Red",
