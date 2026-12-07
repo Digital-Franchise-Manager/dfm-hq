@@ -5,9 +5,11 @@ export default function FranchiseColourStudio({palette,onChange,disabled}:Props)
  const [role,setRole]=useState<ColourRole>("primary_colour");
  const [family,setFamily]=useState<string>("DFM catalogue");
  const [custom,setCustom]=useState("");
+ const [search,setSearch]=useState("");
  const [notice,setNotice]=useState("");
  const selected=COLOUR_ROLES.find(item=>item.key===role)!;
  const colours=family==="DFM catalogue"?FRANCHISE_COLOURS:COLOUR_FAMILIES.find(item=>item.label===family)?.colours??FRANCHISE_COLOURS;
+ const visibleColours=colours.filter(colour=>(colour.name+" "+colour.hex).toLowerCase().includes(search.trim().toLowerCase()));
  const active=palette[role];
  const choose=(hex:string)=>{if(disabled)return;onChange({...palette,[role]:hex});setCustom("");setNotice("");};
  const applyCustom=()=>{const hex=normaliseHexColour(custom);if(hex)choose(hex);else setNotice("Enter six hexadecimal digits, with or without #.");};
@@ -25,8 +27,10 @@ export default function FranchiseColourStudio({palette,onChange,disabled}:Props)
      <span className="dfm-role-chip" style={isHexColour(palette[item.key])?{backgroundColor:palette[item.key]}:{}}/>
      <strong>{item.label}</strong><small>{FRANCHISE_COLOURS.find(colour=>colour.hex===palette[item.key].toUpperCase())?.name||palette[item.key]||"Not selected"}{item.optional?" · optional":""}</small>
    </button>)}</div>
-   <label>Colour catalogue<select value={family} onChange={e=>setFamily(e.target.value)}><option value="DFM catalogue">DFM catalogue (27 colours)</option><optgroup label="Expanded colour families">{COLOUR_FAMILIES.map(item=><option key={item.label}>{item.label}</option>)}</optgroup></select></label>
-   <div className="dfm-swatch-grid" aria-label={selected.label+" colour choices"}>{colours.map(colour=><button type="button" className="dfm-swatch" key={colour.hex} aria-label={colour.name+" "+colour.hex} aria-pressed={active.toUpperCase()===colour.hex} onClick={()=>choose(colour.hex)}>
+   <label>Colour catalogue<select value={family} onChange={e=>{setFamily(e.target.value);setSearch("");}}><option value="DFM catalogue">DFM catalogue ({FRANCHISE_COLOURS.length} colours)</option><optgroup label="Expanded colour families">{COLOUR_FAMILIES.map(item=><option key={item.label}>{item.label}</option>)}</optgroup></select></label>
+   <label>Find a colour<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Name or HEX"/></label>
+   {visibleColours.length===0&&<p role="status">No matching colours in this catalogue.</p>}
+   <div className="dfm-swatch-grid" aria-label={selected.label+" colour choices"}>{visibleColours.map(colour=><button type="button" className="dfm-swatch" key={colour.hex} aria-label={colour.name+" "+colour.hex} aria-pressed={active.toUpperCase()===colour.hex} onClick={()=>choose(colour.hex)}>
      <span style={{backgroundColor:colour.hex,color:readableInk(colour.hex)}}>{active.toUpperCase()===colour.hex?"✓":""}</span><small>{colour.name}</small>
    </button>)}</div>
    <div className="dfm-custom-colour"><label>Custom colour<input type="color" value={isHexColour(active)?active:"#FFFFFF"} onChange={e=>choose(e.target.value.toUpperCase())}/></label><label>Custom HEX<input value={custom} placeholder={active||"#RRGGBB"} maxLength={7} autoComplete="off" onChange={e=>setCustom(e.target.value)} /></label><button type="button" onClick={applyCustom}>Apply HEX</button></div>

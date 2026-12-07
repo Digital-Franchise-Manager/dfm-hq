@@ -116,6 +116,90 @@ export const FRANCHISE_COLOURS = [
   {
     "name": "Black",
     "hex": "#000000"
+  },
+  {
+    "name": "Aqua",
+    "hex": "#00FFFF"
+  },
+  {
+    "name": "Turquoise",
+    "hex": "#40E0D0"
+  },
+  {
+    "name": "Dark Turquoise",
+    "hex": "#00CED1"
+  },
+  {
+    "name": "Teal",
+    "hex": "#008080"
+  },
+  {
+    "name": "Deep Teal",
+    "hex": "#004C54"
+  },
+  {
+    "name": "Cyan",
+    "hex": "#00B7EB"
+  },
+  {
+    "name": "Seafoam",
+    "hex": "#8ED8C5"
+  },
+  {
+    "name": "Mint Green",
+    "hex": "#A8E6CF"
+  },
+  {
+    "name": "Jade Green",
+    "hex": "#00A896"
+  },
+  {
+    "name": "Olive Green",
+    "hex": "#708238"
+  },
+  {
+    "name": "Fluoro Green",
+    "hex": "#39FF14"
+  },
+  {
+    "name": "Maroon",
+    "hex": "#800000"
+  },
+  {
+    "name": "Crimson",
+    "hex": "#B91C36"
+  },
+  {
+    "name": "Coral",
+    "hex": "#FF796C"
+  },
+  {
+    "name": "Magenta",
+    "hex": "#FF00FF"
+  },
+  {
+    "name": "Lavender",
+    "hex": "#B8A3E4"
+  },
+  {
+    "name": "Royal Blue",
+    "hex": "#2447B2"
+  },
+  {
+    "name": "Electric Blue",
+    "hex": "#2979FF"
+  },
+  {
+    "name": "Gold",
+    "hex": "#D4AF37"
+  },
+  {
+    "name": "Silver",
+    "hex": "#B7BEC8"
+  },
+  {
+    "name": "Copper",
+    "hex": "#B87333"
   }
 ] as const;
 // Retain the expanded colour families as additional optional choices.
