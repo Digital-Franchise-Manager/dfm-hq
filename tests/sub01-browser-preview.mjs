@@ -1,0 +1,51 @@
+// Isolated, credential-free browser smoke/visual evidence using installed Chrome and Node 24 CDP.
+import {spawn} from "node:child_process";
+import {mkdtemp,readFile,writeFile,mkdir,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import assert from "node:assert/strict";
+const base="http://127.0.0.1:4173";
+const out="sub01-preview";
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function wait(fn,label,limit=60000){const end=Date.now()+limit;let last;while(Date.now()<end){try{const v=await fn();if(v)return v;}catch(e){last=e;}await pause(250);}throw Error(label+" timed out: "+(last?.message||"condition false"));}
+const profile=await mkdtemp(join(tmpdir(),"dfm-chrome-"));
+let server,browser,ws;
+const pending=new Map();
+const errors=[];
+try{
+ await mkdir(out,{recursive:true});
+ server=spawn("npm",["exec","--workspace","@dfm/web","--","vite","preview","--host","127.0.0.1","--port","4173","--strictPort"],{stdio:"inherit",env:{...process.env,VITE_SUPABASE_URL:"",VITE_SUPABASE_ANON_KEY:"",VITE_SUPABASE_PUBLISHABLE_KEY:""}});
+ await wait(async()=>{const r=await fetch(base);return r.ok;},"preview server");
+ browser=spawn(process.env.CHROME_BIN||"google-chrome",["--headless","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:"ignore"});
+ const port=await wait(async()=>Number((await readFile(join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0]),"Chrome debugging port");
+ const target=await wait(async()=>{const r=await fetch("http://127.0.0.1:"+port+"/json/list");return (await r.json()).find(t=>t.type==="page")?.webSocketDebuggerUrl;},"Chrome page");
+ ws=new WebSocket(target);await new Promise((resolve,reject)=>{ws.addEventListener("open",resolve,{once:true});ws.addEventListener("error",reject,{once:true});});
+ let seq=0;
+ ws.addEventListener("message",event=>{const msg=JSON.parse(event.data);if(msg.id){const p=pending.get(msg.id);if(p){pending.delete(msg.id);clearTimeout(p.timer);if(msg.error)p.reject(Error(msg.error.message));else p.resolve(msg.result);}}else if(msg.method==="Runtime.exceptionThrown")errors.push(msg.params.exceptionDetails.text);});
+ const call=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;const timer=setTimeout(()=>{pending.delete(id);reject(Error(method+" timed out"));},45000);pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));});
+ const ev=async(expression)=>{const v=await call("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});if(v.exceptionDetails)throw Error(v.exceptionDetails.text);return v.result.value;};
+ const screenshot=async name=>{const shot=await call("Page.captureScreenshot",{format:"png",fromSurface:true});assert(shot.data.length>10000);await writeFile(join(out,name+".png"),Buffer.from(shot.data,"base64"));};
+ await call("Page.enable");await call("Runtime.enable");await call("Network.enable");await call("Network.setBlockedURLs",{urls:["https://*"]});
+ await call("Emulation.setDeviceMetricsOverride",{width:430,height:932,deviceScaleFactor:1,mobile:true});
+ await call("Page.navigate",{url:base});
+ await wait(()=>ev("document.querySelectorAll('.dfmd-destination-list button').length===4"),"four dashboard cards");
+ assert.deepEqual(await ev("Array.from(document.querySelectorAll('.dfmd-destination-list button strong'),x=>x.textContent)"),["DFM News","Franchise HQ","DRL","DRLW"]);
+ await screenshot("01-dashboard");
+ await ev("document.querySelector('.dfmd-franchise').click()");
+ await wait(()=>ev("Boolean(document.querySelector('.fd-3d-canvas-wrap canvas'))"),"HQ WebGL canvas");
+ await ev("document.querySelector('.fd-3d-precinct').scrollIntoView({block:'start'}); true");
+ await pause(2500);
+ assert.equal(await ev("Boolean(document.querySelector('.fd-3d-fallback'))"),false);
+ assert.equal(await ev("Boolean(document.querySelector('.fd-3d-canvas-wrap canvas').getContext('webgl2'))"),true);
+ await screenshot("02-sub01-aerial-mobile");
+ await ev("Array.from(document.querySelectorAll('.fd-3d-location-list button')).find(x=>x.textContent==='equipment shed').click()");
+ await wait(()=>ev("document.querySelector('.fd-3d-selected b')?.textContent==='EQUIPMENT'"),"equipment navigation");
+ await ev("Array.from(document.querySelectorAll('.fd-3d-actions button')).find(x=>x.textContent.trim()==='GROUND VIEW').click()");
+ await pause(1500);await screenshot("03-sub01-ground-mobile");
+ await call("Emulation.setDeviceMetricsOverride",{width:1366,height:900,deviceScaleFactor:1,mobile:false});
+ await ev("Array.from(document.querySelectorAll('.fd-3d-actions button')).find(x=>x.textContent.trim()==='AERIAL').click();document.querySelector('.fd-3d-canvas-wrap').scrollIntoView({block:'center'});true");
+ await pause(1800);await screenshot("04-sub01-aerial-desktop");
+ assert.deepEqual(errors,[]);
+ await writeFile(join(out,"README.txt"),"Captured from the actual isolated Vite build. No production data or keys. Visual design review only.\n");
+ console.log("SUB-01 browser smoke passed: dashboard destinations, WebGL canvas, fallback selector, ground/aerial cameras; screenshots captured.");
+}finally{ws?.close();browser?.kill();server?.kill();for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error("Browser ended"));}await pause(500);await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:150});}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ACESFilmicToneMapping,
   BoxGeometry,
+  BufferGeometry,
   Float32BufferAttribute,
   Color,
   CylinderGeometry,
@@ -9,11 +10,9 @@ import {
   Fog,
   Group,
   HemisphereLight,
-  InstancedMesh,
   MathUtils,
   Mesh,
   MeshBasicMaterial,
-  Object3D,
   PCFShadowMap,
   MeshStandardMaterial,
   PerspectiveCamera,
@@ -61,17 +60,17 @@ const buildingInfo: BuildingDefinition[] = [
 ];
 
 const FIELD = {
-  playingLength: 100,
-  inGoalLength: 10,
-  width: 68,
-  tryLine: 50,
-  deadBallLine: 60,
-  halfWidth: 34
+  playingLength: SUB01.field.playingLength,
+  inGoalLength: SUB01.field.inGoalLength,
+  width: SUB01.field.width,
+  tryLine: SUB01.field.playingLength/2,
+  deadBallLine: SUB01.field.playingLength/2+SUB01.field.inGoalLength,
+  halfWidth: SUB01.field.width/2
 } as const;
 
 // The exclusion rectangle protects the complete field and a generous safety run-off.
 // No roads, paths, buildings, planting, parking or precinct furniture are placed inside it.
-const FIELD_EXCLUSION = { x: 82, z: 56 } as const;
+const FIELD_EXCLUSION = { x: SUB01.field.exclusionX, z: SUB01.field.exclusionZ } as const;
 
 export default function FranchisePrecinct3D({
   selectedBuilding,
@@ -119,7 +118,7 @@ export default function FranchisePrecinct3D({
     const camera = new PerspectiveCamera(52, 1, 0.15, 900);
     const target = new Vector3();
     let radius = 235;
-    let azimuth = 0.62;
+    let azimuth = 2.65;
     let polar = 0.66;
     let groundView = false;
     let frame: number | null = null;
@@ -154,7 +153,7 @@ export default function FranchisePrecinct3D({
     cameraPresetRef.current = (mode) => {
       groundView = mode === "GROUND";
       radius = groundView ? 22 : 235;
-      azimuth = groundView ? Math.PI : 0.62;
+      azimuth = groundView ? Math.PI : 2.65;
       polar = groundView ? 1.53 : 0.66;
       target.set(groundView ? SUB01.clubhouse.x : 0, 0, groundView ? SUB01.clubhouse.z : 12);
       placeCamera();
@@ -394,11 +393,11 @@ export default function FranchisePrecinct3D({
         const panel=addBox(parent,w+1,0.14,half/Math.cos(pitch),material,0,h+rise/2,side*half/2);
         panel.rotation.x=side*pitch;
         addBox(parent,w+1.1,0.15,0.13,aluminium,0,h+0.015,side*half);
-        const gable=new BoxGeometry(0.12,rise,d);
-        const pos=gable.attributes.position;
-        for(let i=0;i<pos.count;i++){const yy=pos.getY(i);if(yy>0)pos.setY(i, Math.max(0,rise*(1-Math.abs(pos.getZ(i))/(d/2)))-rise/2);}
-        gable.computeVertexNormals();
-        const end=new Mesh(gable,timber);end.position.set(side*w/2,h+rise/2,0);end.castShadow=true;parent.add(end);
+        const gable=new BufferGeometry();
+        const vertices=[0,0,-d/2,0,rise,0,0,0,d/2];
+        if(side<0)vertices.splice(0,9,0,0,d/2,0,rise,0,0,0,-d/2);
+        gable.setAttribute("position",new Float32BufferAttribute(vertices,3));gable.computeVertexNormals();
+        const end=new Mesh(gable,timber);end.position.set(side*w/2,h,0);end.castShadow=true;parent.add(end);
       }
       addBox(parent,w+1.05,0.13,0.22,material,0,h+rise+0.03,0);
     };
@@ -564,10 +563,10 @@ export default function FranchisePrecinct3D({
     const headlamp = mat("#e1dfd5", 0.26);
     const tailLamp = mat("#9d433c", 0.3);
     const parkingRandom = precinctRandom(52);
-    const addParkedCar = (x: number, z: number, paint: any) => {
+    const addParkedCar = (x: number, z: number, paint: any, side: number) => {
       const vehicle = new Group();
       vehicle.position.set(x, 0.025, z);
-      if (parkingRandom() > 0.5) vehicle.rotation.y = Math.PI;
+      if (side<0) vehicle.rotation.y = Math.PI;
       addBox(vehicle, 1.76, 0.55, 4.26, paint, 0, 0.56, 0);
       addBox(vehicle, 1.46, 0.46, 2.26, glass, 0, 1.04, -0.25);
       addBox(vehicle, 1.36, 0.08, 1.86, paint, 0, 1.28, -0.35);
@@ -598,12 +597,12 @@ export default function FranchisePrecinct3D({
       addBox(lot,parking.columns*parking.bayWidth,0.025,0.085,line,parking.x,0.04,parking.z+side*parking.depth/2);
       for(let column=0;column<parking.columns;column++){
         const x=parking.x+(column-(parking.columns-1)/2)*parking.bayWidth;
-        if(parkingRandom()<0.17)addParkedCar(x,rowZ,carColors[Math.floor(parkingRandom()*carColors.length)]);
+        if(parkingRandom()<0.17)addParkedCar(x,rowZ,carColors[Math.floor(parkingRandom()*carColors.length)],side);
         addBox(lot,1.65,0.12,0.16,concrete,x,0.09,rowZ+side*2.2);
       }
     }
     addPath(60,95,3,7);
-    addRoad(84,94,5,12);
+    addRoad(90.5,83,18.5,6);
     // Surrounding streetscape is decorative, not franchise inventory.
     const houseWall=materials.surface("brick","#b5a18a");
     const houseRoof=materials.surface("roofing","#745d50");
@@ -634,8 +633,8 @@ export default function FranchisePrecinct3D({
       }
     };
 
-    addGarden(-41,85,14,2.2);
-    addGarden(5,86,12,2.2);
+    addGarden(-32,85,8,2.2);
+    addGarden(13,86,8,2.2);
     for(const [x,z] of [[-89,-82],[-88,83],[91,-80],[92,70],[-32,-83],[32,-83],[-90,115],[-60,115],[0,115],[60,115],[94,115]] as [number,number][]) addTree(x,z,0.85);
     const landscapeRandom=precinctRandom(4061);
     for(let index=0;index<34;index++){
@@ -660,7 +659,7 @@ export default function FranchisePrecinct3D({
       pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects([field, ...Object.values(groups)], true);
+      const hits = raycaster.intersectObjects([field, ...Object.values(groups),...scene.children.filter((object:any)=>object.userData.buildingId==="stadium"&&object!==stadiumGroup&&object!==field)], true);
       for (const hit of hits) {
         let node: any = hit.object;
         while (node?.visible && node !== scene && !node.userData?.buildingId) node = node.parent;

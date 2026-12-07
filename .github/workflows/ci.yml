@@ -21,6 +21,19 @@ jobs:
       - run: npm install --global npm@12.2.2
       - run: npm ci --no-audit --no-fund
       - run: npm run check
+      - name: Capture SUB-01 isolated browser preview
+        if: github.ref_name == 'feature/dfm-005a-sub01-community-park' || github.head_ref == 'feature/dfm-005a-sub01-community-park'
+        run: node tests/sub01-browser-preview.mjs
+      - name: Retain SUB-01 visual evidence and offline build
+        if: github.ref_name == 'feature/dfm-005a-sub01-community-park' || github.head_ref == 'feature/dfm-005a-sub01-community-park'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dfm-sub01-review
+          path: |
+            sub01-preview/
+            frontend/dist/
+          retention-days: 1
+          if-no-files-found: error
 
   database-persistence:
     name: DRL private persistence SQL tests
