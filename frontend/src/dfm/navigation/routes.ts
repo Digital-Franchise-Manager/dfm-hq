@@ -8,6 +8,12 @@ export const DFM_ROUTES = {
   classic: "/drl/classic-cup",
   draft: "/drl/draft-premiership",
   drlw: "/drlw",
+  account: "/account",
+  login: "/auth/login",
+  register: "/auth/register",
+  recovery: "/auth/recovery",
+  resetPassword: "/auth/reset-password",
+  authCallback: "/auth/callback",
 } as const;
 export type DfmRoute = keyof typeof DFM_ROUTES;
 
@@ -28,5 +34,11 @@ export const DFM_ROUTE_TITLES: Record<DfmRoute | "not-found", string> = {
   classic: "DRL Classic Cup",
   draft: "DRL Draft Premiership",
   drlw: "Digital Rugby League Women's",
+  account: "DFM Account",
+  login: "Sign in",
+  register: "Register",
+  recovery: "Account recovery",
+  resetPassword: "Reset password",
+  authCallback: "Email confirmation",
   "not-found": "Page not found",
 };

@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
+import AccountWorkspace, { type AccountPage } from "./components/dfm/AccountWorkspace";
+import { useDfmAccount } from "./dfm/auth/useDfmAccount";
 import DFMDash from "./components/dfm/DFMDash";
 import { DFM_ROUTES, DFM_ROUTE_TITLES, resolveDfmRoute, type DfmRoute } from "./dfm/navigation/routes";
 import SiteFooter from "./components/SiteFooter";
@@ -47,6 +49,7 @@ export function DRLWDashboard(){const [mode,setMode]=useState<"home"|"classic"|"
 // Use browser history for stable top-level links without adding a router dependency.
 export default function App() {
   const [view, setView] = useState(() => resolveDfmRoute(window.location.pathname));
+  const account = useDfmAccount();
   useEffect(() => {
     const sync = () => setView(resolveDfmRoute(window.location.pathname));
     window.addEventListener("popstate", sync);
@@ -63,6 +66,12 @@ export default function App() {
     setView(next);
   };
   const home = () => go("dashboard");
+  const accountRoute = account.state.status === "verified" && account.state.recovery ? "resetPassword" : view;
+  const accountPages: readonly string[] = ["account","login","register","recovery","resetPassword","authCallback"];
+  if (accountPages.includes(accountRoute)) return <AccountWorkspace key={accountRoute} page={accountRoute as AccountPage} state={account.state} onNavigate={go} onRetry={account.retry} onRecoveryComplete={account.clearRecovery}/>;
+  // Remount competition workspaces when the verified identity changes or is lost.
+  const identity = account.state.status === "verified" ? account.state.user.id : account.state.status;
+  const renderDestination = () => {
   const drl = () => go("drl");
   if (view === "newsroom") return <DFMExperience key="newsroom" initialPage="Newsroom" onExit={home} onEnterDigitalRugbyLeague={drl} onEnterFranchiseHQ={() => go("franchise")}/>;
   if (view === "franchise") return <DFMExperience key="franchise" initialPage="Club Management" onExit={home} onEnterDigitalRugbyLeague={drl}/>;
@@ -71,5 +80,7 @@ export default function App() {
   if (view === "draft") return <DRLDraftPremiership onExit={drl}/>;
   if (view === "drlw") return <DRLWDashboard/>;
   if (view === "not-found") return <main className="content-wrap"><h1>Page not found</h1><p>This DFM destination is not yet mapped. Return to the dashboard to choose an available workspace.</p><button type="button" className="workspace-choice" onClick={home}>Return to DFM dashboard</button></main>;
-  return <DFMDash onEnterNewsroom={() => go("newsroom")} onEnterFranchiseHQ={() => go("franchise")} onEnterDigitalRugbyLeague={drl} onEnterDigitalRugbyLeagueWomens={() => go("drlw")} onEnterClassicCup={() => go("classic")} onEnterDraftPremiership={() => go("draft")}/>;
+  return <DFMDash accountLabel={account.state.status === "verified" ? "Account" : "Sign in"} onEnterAccount={() => go("account")} onEnterNewsroom={() => go("newsroom")} onEnterFranchiseHQ={() => go("franchise")} onEnterDigitalRugbyLeague={drl} onEnterDigitalRugbyLeagueWomens={() => go("drlw")} onEnterClassicCup={() => go("classic")} onEnterDraftPremiership={() => go("draft")}/>;
+  };
+  return <Fragment key={identity}>{renderDestination()}</Fragment>;
 }
