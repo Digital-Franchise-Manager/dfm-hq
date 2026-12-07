@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { FRANCHISE_GROUPS, type FranchiseDestination } from "../../dfm/navigation/sitemap";
 import FranchisePrecinct3D from "./FranchisePrecinct3D";
 import "./FranchiseDevelopment.css";
 
@@ -77,6 +78,7 @@ const costLines = [
 ];
 
 export default function FranchiseDevelopment({ onBack }: { onBack: () => void }) {
+  const [destination, setDestination] = useState<FranchiseDestination>("overview");
   const [clubRank, setClubRank] = useState("Grassroots");
   const availableFunds = "—";
   const fanbase = "—";
@@ -146,6 +148,22 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
     setSelectedBuilding(purchaseBuilding);
   };
 
+  const openDestination = (id: FranchiseDestination) => {
+    setDestination(id);
+    const item = FRANCHISE_GROUPS.flatMap(group => [...group.items] as readonly {id: FranchiseDestination; facility: BuildingId | null}[]).find(item => item.id === id);
+    if (item?.facility) setSelectedBuilding(item.facility);
+  };
+  const extraCopy: Partial<Record<FranchiseDestination, {title:string; body:string}>> = {
+    news: {title:"Franchise Newsroom", body:"Franchise-specific publications, development announcements and achievements will appear here when the authorised franchise news service is connected. Platform news remains in the DFM Newsroom."},
+    competitions: {title:"Franchise Competitions", body:"Your franchise's authorised Classic and Draft competition entries will be listed separately when the membership service is connected."},
+    finances: {title:"Franchise Finances", body:"The virtual wallet, income, expenses and audited transactions require secured franchise economy services. No balance is assumed."},
+    settings: {title:"Franchise Settings", body:"Identity, branding, ownership and account-linked settings require authenticated franchise management. No settings are saved in this preview."},
+    assets: {title:"Franchise Assets", body:"The existing equipment and facilities below are local design-preview objects, not a verified owned-asset inventory."},
+    grounds: {title:"Franchise Grounds", body:"Select the field and stadium below to inspect the existing development preview. The persistent 2D grid builder is a later assignment."},
+    staff: {title:"Franchise Staff", body:"The clubhouse contains the existing starting-staff and facility-manager previews. Appointments are not persisted."},
+    facilities: {title:"Franchise Facilities", body:"Select a building on the sporting complex or use the building catalogue below. Purchases are local previews only."},
+  };
+  const extra = extraCopy[destination];
   return <main className="fd-shell fd-complex-shell">
     <header className="fd-header">
       <button onClick={onBack}>← DFM HQ</button>
@@ -156,6 +174,10 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
     <div className="fd-main fd-complex-main">
       <div className="fd-breadcrumb">DFM HQ / FRANCHISE HQ / SPORTING COMPLEX</div>
 
+      <nav className="fd-sitemap" aria-label="Franchise navigation">
+        {FRANCHISE_GROUPS.map(group => <section key={group.label}><h2>{group.label}</h2><div>{group.items.map(item => <button type="button" key={item.id} aria-pressed={destination === item.id} onClick={() => openDestination(item.id)}>{item.label}</button>)}</div></section>)}
+      </nav>
+      {extra && <section className="fd-sitemap-detail" aria-live="polite"><h2>{extra.title}</h2><p>{extra.body}</p><span>LOCAL PREVIEW / SERVICE NOT CONNECTED</span>{["staff","assets","grounds","facilities"].includes(destination) && <a href={destination === "facilities" ? "#franchise-facilities" : "#franchise-building"}>Open {destination === "facilities" ? "building catalogue" : "selected facility"} ↓</a>}</section>}
       <section className="fd-overview-section">
         <div className="fd-overview-title">
           <div><small>FRANCHISE OVERVIEW</small><h1>YOUR CLUB</h1><p>Franchise performance and available resources.</p></div>
@@ -175,7 +197,7 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
         <FranchisePrecinct3D selectedBuilding={selectedBuilding} owned={owned} underConstruction={underConstruction} rankIsRegional={rankIsRegional} onSelect={setSelectedBuilding}/>
       </section>
 
-      <section className="fd-building-detail">
+      <section className="fd-building-detail" id="franchise-building">
         <div className="fd-section-heading"><div><small>{selected.type}</small><h2>{selected.name}</h2></div><span>{owned.includes(selected.id) ? "OWNED FACILITY" : underConstruction.includes(selected.id) ? "UNDER CONSTRUCTION" : "DEVELOPMENT OPPORTUNITY"}</span></div>
         <p className="fd-building-description">{selected.description}</p>
         <div className="fd-detail-grid">
@@ -190,7 +212,7 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
         {!owned.includes(selected.id) && !underConstruction.includes(selected.id) && <div className="fd-purchase-cta"><div><b>DEVELOP THIS BUILDING</b><p>Building Planner services, immediate landscaping, gardening, footpaths and essential building-site works are included in the purchase quotation. Any additional roads, carparks or precinct-wide works must be separately disclosed.</p></div><button type="button" disabled={selected.id === "franchise-hq" && !canPurchaseHQ} onClick={() => beginPurchase(selected.id)}>VIEW SITE PROPOSALS</button></div>}
       </section>
 
-      <section className="fd-development-section">
+      <section className="fd-development-section" id="franchise-facilities">
         <div className="fd-section-heading"><div><small>BUILDING CATALOGUE</small><h2>DEVELOP THE PRECINCT</h2></div><span>{availableBuildings.length} FACILITIES NOT YET OWNED</span></div>
         <div className="fd-catalogue-grid">{availableBuildings.map((item) => <button key={item.id} onClick={() => { setSelectedBuilding(item.id); setPurchaseBuilding(item.id); }}><small>{item.type}</small><b>{item.name}</b><span>{item.rank}</span></button>)}</div>
       </section>
