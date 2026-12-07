@@ -1,0 +1,1 @@
+REVOKE ALL ON SCHEMA dfm_private FROM PUBLIC, anon, authenticated, service_role;
