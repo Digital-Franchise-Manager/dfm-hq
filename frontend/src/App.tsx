@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
+import FranchiseIdentity from "./components/dfm/FranchiseIdentity";
 import AccountWorkspace, { type AccountPage } from "./components/dfm/AccountWorkspace";
 import { useDfmAccount } from "./dfm/auth/useDfmAccount";
 import DFMDash from "./components/dfm/DFMDash";
@@ -74,7 +75,11 @@ export default function App() {
   const renderDestination = () => {
   const drl = () => go("drl");
   if (view === "newsroom") return <DFMExperience key="newsroom" initialPage="Newsroom" onExit={home} onEnterDigitalRugbyLeague={drl} onEnterFranchiseHQ={() => go("franchise")}/>;
-  if (view === "franchise") return <DFMExperience key="franchise" initialPage="Club Management" onExit={home} onEnterDigitalRugbyLeague={drl}/>;
+  if (view === "franchiseCreate") {
+    if(account.state.status==="verified" && !account.state.recovery) return <FranchiseIdentity userId={account.state.user.id} onExit={home} onEnterHQ={()=>go("franchise")}/>;
+    return <main className="dfm-account"><section className="dfm-account-card"><h1>Franchise identity</h1><p>Sign in with a verified account before checking ownership or creating a franchise.</p><button type="button" onClick={()=>go("account")}>Open account</button><button type="button" onClick={home}>Return to DFM</button></section></main>;
+  }
+  if (view === "franchise") return <DFMExperience key="franchise" initialPage="Club Management" onExit={home} onEnterDigitalRugbyLeague={drl} onEnterFranchiseIdentity={()=>go("franchiseCreate")}/>;
   if (view === "drl") return <DrlDashboard onExit={home} onEnterClassic={() => go("classic")} onEnterDraft={() => go("draft")}/>;
   if (view === "classic") return <DRLClassicCup onExit={drl}/>;
   if (view === "draft") return <DRLDraftPremiership onExit={drl}/>;

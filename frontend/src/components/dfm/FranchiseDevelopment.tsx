@@ -77,7 +77,7 @@ const costLines = [
   { label: "Utility network extensions or other supporting infrastructure", included: false }
 ];
 
-export default function FranchiseDevelopment({ onBack }: { onBack: () => void }) {
+export default function FranchiseDevelopment({ onBack, onEnterIdentity }: { onBack: () => void; onEnterIdentity?: () => void }) {
   const [destination, setDestination] = useState<FranchiseDestination>("overview");
   const [clubRank, setClubRank] = useState("Grassroots");
   const availableFunds = "—";
@@ -173,6 +173,7 @@ export default function FranchiseDevelopment({ onBack }: { onBack: () => void })
 
     <div className="fd-main fd-complex-main">
       <div className="fd-breadcrumb">DFM HQ / FRANCHISE HQ / SPORTING COMPLEX</div>
+      {onEnterIdentity && <button type="button" className="fd-text-button" onClick={onEnterIdentity}>CREATE / VIEW MY FRANCHISE IDENTITY ↗</button>}
 
       <nav className="fd-sitemap" aria-label="Franchise navigation">
         {FRANCHISE_GROUPS.map(group => <section key={group.label}><h2>{group.label}</h2><div>{group.items.map(item => <button type="button" key={item.id} aria-pressed={destination === item.id} onClick={() => openDestination(item.id)}>{item.label}</button>)}</div></section>)}
