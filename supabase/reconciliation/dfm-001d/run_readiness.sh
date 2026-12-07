@@ -37,8 +37,9 @@ export PGDATABASE=dfm_readiness_candidate
 "${psql_cmd[@]}" -f "$root/managed_fixtures.sql"
 python3 supabase/reconciliation/dfm-001e/verify_and_replay.py --replay
 "${psql_cmd[@]}" -f "$root/inventory_assertions.sql"
-for f in supabase/reconciliation/dfm-001c/proposed/franchise_field_permissions.sql supabase/reconciliation/dfm-001c/proposed/player_profile_read.sql supabase/reconciliation/dfm-001c/proposed/quarantine_photo_registration.sql; do
-  "${psql_cmd[@]}" -f "$f"
-done
+# Package A: upgrade pre-existing synthetic data without installing the publication RPC.
+"${psql_cmd[@]}" -f supabase/reconciliation/dfm-001f/test/seed_existing.sql -f supabase/reconciliation/dfm-001f/proposed/security_package_a.sql -f supabase/reconciliation/dfm-001f/test/assert_preservation.sql
+# Package B is tested separately, not included in Package A or authorised for release.
+"${psql_cmd[@]}" -f supabase/reconciliation/dfm-001c/proposed/player_profile_read.sql
 "${psql_cmd[@]}" -f "$root/security_full_schema.sql"
 echo 'Candidate structure and proposal assertions passed; canonical migration gate remains BLOCKED.'
