@@ -13,7 +13,7 @@ function Status({ children }: { children: string }) { return <span className="df
 function Heading({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
   return <div className="dfme-page-heading"><div><p className="dfme-eyebrow">{eyebrow}</p><h1>{title}</h1><p>{text}</p></div></div>;
 }
-export default function DFMExperience({ onEnterDigitalRugbyLeague, initialPage, onExit, onEnterFranchiseHQ }: { onEnterDigitalRugbyLeague: () => void; initialPage?: Page; onExit?: () => void; onEnterFranchiseHQ?: () => void }) {
+export default function DFMExperience({ onEnterDigitalRugbyLeague, initialPage, onExit, onEnterFranchiseHQ, onEnterFranchiseIdentity }: { onEnterDigitalRugbyLeague: () => void; initialPage?: Page; onExit?: () => void; onEnterFranchiseHQ?: () => void; onEnterFranchiseIdentity?: () => void }) {
   const [page, setPage] = useState<Page>(initialPage ?? "HQ Overview");
   const [menuOpen, setMenuOpen] = useState(false);
   const [newsTab, setNewsTab] = useState("Platform");
@@ -23,7 +23,7 @@ export default function DFMExperience({ onEnterDigitalRugbyLeague, initialPage, 
   const [coachRound, setCoachRound] = useState("1");
   const [marketCategory, setMarketCategory] = useState("Franchise-to-Franchise");
   const navigate = (next: Page) => { if (next === "Digital Rugby League") { setMenuOpen(false); onEnterDigitalRugbyLeague(); return; } if (next === "Franchise HQ") { setMenuOpen(false); if (onEnterFranchiseHQ) onEnterFranchiseHQ(); else setPage("Club Management"); return; } setPage(next); setMenuOpen(false); if (next === "Classic Cup" || next === "Draft Premiership") setCompetitionTab("Competition Overview"); };
-  if (page === "Club Management") return <FranchiseDevelopment onBack={onExit ?? (() => navigate("HQ Overview"))}/>;
+  if (page === "Club Management") return <FranchiseDevelopment onBack={onExit ?? (() => navigate("HQ Overview"))} onEnterIdentity={onEnterFranchiseIdentity}/>;
   const descriptions: Record<Page, string> = {
     "Competition": "Your competition hub for Digital Franchise Manager.",
     "Coach's Box": "Franchise coaching communication and discussion.",

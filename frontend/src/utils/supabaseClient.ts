@@ -6,9 +6,11 @@ const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta
 
 // Only a publishable or legacy anon key belongs in a browser build.
 // Preserve the existing SDK storage key and therefore existing browser sessions.
-export const supabase = typeof supabaseUrl === "string" && isSafeAuthOrigin(supabaseUrl) &&
+export const supabaseBrowserConfig = typeof supabaseUrl === "string" && isSafeAuthOrigin(supabaseUrl) &&
   typeof supabaseKey === "string" && isBrowserSupabaseKey(supabaseKey)
-  ? createClient(supabaseUrl, supabaseKey, {
+  ? {url:supabaseUrl,key:supabaseKey} : null;
+export const supabase = supabaseBrowserConfig
+  ? createClient(supabaseBrowserConfig.url, supabaseBrowserConfig.key, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
