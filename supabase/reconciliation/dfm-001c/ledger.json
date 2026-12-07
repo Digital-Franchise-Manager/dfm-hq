@@ -1,6 +1,6 @@
 {
   "source": "JARVIS supabase_migrations.schema_migrations, read-only snapshot",
-  "baseline_commit": "9ee8440964238ad8e238be630edf23faa7db3bf3",
+  "baseline_commit": "33bbb6a223ed1512a9f1e3f7816c106883613ea4",
   "hash_method": "PostgreSQL md5(array_to_string(statements, newline)); integrity fingerprint, not a security signature",
   "hosted": [
     {
@@ -85,14 +85,14 @@
       "name": "activate_drl_classic_draft_league_newsrooms",
       "statement_count": 1,
       "sql_md5": "e4a26eae47dfff6eb50f6fba444dcc00",
-      "repository_status": "recovered_sql_not_for_execution"
+      "repository_status": "existing_version_hosted_text_retained_for_comparison"
     },
     {
       "version": "20261204054030",
       "name": "lock_down_drl_private_schema_usage",
       "statement_count": 1,
       "sql_md5": "dca19b418481863bcfc6f02535c04099",
-      "repository_status": "recovered_sql_not_for_execution"
+      "repository_status": "existing_version_hosted_text_retained_for_comparison"
     },
     {
       "version": "20261205184120",
@@ -303,5 +303,6 @@
     "20261123100000",
     "20261123120000",
     "20261123130000"
-  ]
+  ],
+  "prior_snapshot_baseline": "9ee8440964238ad8e238be630edf23faa7db3bf3"
 }
