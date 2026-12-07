@@ -23,7 +23,7 @@ try{
  let seq=0;
  ws.addEventListener("message",event=>{const msg=JSON.parse(event.data);if(msg.id){const p=pending.get(msg.id);if(p){pending.delete(msg.id);clearTimeout(p.timer);if(msg.error)p.reject(Error(msg.error.message));else p.resolve(msg.result);}}else if(msg.method==="Runtime.exceptionThrown")errors.push(msg.params.exceptionDetails.text);});
  const call=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;const timer=setTimeout(()=>{pending.delete(id);reject(Error(method+" timed out"));},45000);pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));});
- const ev=async(expression)=>{const v=await call("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});if(v.exceptionDetails)throw Error(v.exceptionDetails.text);return v.result.value;};
+ const ev=async(expression)=>{const v=await call("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});if(v.exceptionDetails)throw Error(v.exceptionDetails.exception?.description||v.exceptionDetails.text);return v.result.value;};
  const screenshot=async name=>{const shot=await call("Page.captureScreenshot",{format:"png",fromSurface:true});assert(shot.data.length>10000);await writeFile(join(out,name+".png"),Buffer.from(shot.data,"base64"));};
  await call("Page.enable");await call("Runtime.enable");await call("Network.enable");await call("Network.setBlockedURLs",{urls:["https://*"]});
  await call("Emulation.setDeviceMetricsOverride",{width:430,height:932,deviceScaleFactor:1,mobile:true});
@@ -38,7 +38,7 @@ try{
  assert.equal(await ev("Boolean(document.querySelector('.fd-3d-fallback'))"),false);
  assert.equal(await ev("Boolean(document.querySelector('.fd-3d-canvas-wrap canvas').getContext('webgl2'))"),true);
  await screenshot("02-sub01-aerial-mobile");
- await ev("Array.from(document.querySelectorAll('.fd-3d-location-list button')).find(x=>x.textContent==='equipment shed').click()");
+ await ev("Array.from(document.querySelectorAll('.fd-3d-location-list button')).find(x=>x.textContent.trim().toLowerCase()==='equipment shed').click()");
  await wait(()=>ev("document.querySelector('.fd-3d-selected b')?.textContent==='EQUIPMENT'"),"equipment navigation");
  await ev("Array.from(document.querySelectorAll('.fd-3d-actions button')).find(x=>x.textContent.trim()==='GROUND VIEW').click()");
  await pause(1500);await screenshot("03-sub01-ground-mobile");
