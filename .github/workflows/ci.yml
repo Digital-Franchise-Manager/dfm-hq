@@ -120,3 +120,31 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/reconciliation/dfm-001c/proposed/player_profile_read.sql
           psql -v ON_ERROR_STOP=1 -f supabase/reconciliation/dfm-001c/proposed/quarantine_photo_registration.sql
           psql -v ON_ERROR_STOP=1 -f supabase/reconciliation/dfm-001c/test/security.sql
+
+  migration-readiness:
+    name: DFM-001D canonical replay diagnostic and reconstruction
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dfm_readiness_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d dfm_readiness_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: dfm_readiness_test
+    steps:
+      - uses: actions/checkout@v7
+      - name: Reproduce known canonical blocker and test isolated candidate
+        run: bash supabase/reconciliation/dfm-001d/run_readiness.sh
