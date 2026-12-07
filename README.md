@@ -4,8 +4,8 @@ Digital Franchise Manager (DFM) is an NRL fantasy and fictional franchise stadiu
 
 ## Repository structure
 
-- `apps/web/` — React and Vite TypeScript application foundation.
-- `apps/api/` — authenticated TypeScript request-handler foundation; no application routes are enabled or deployed.
+- `frontend/` — React and Vite TypeScript application; `frontend/cloudflare/` — website Worker and static assets configuration.
+- `apps/api/` — authenticated API Worker (Phase 0 health and session routes); `apps/api/wrangler.jsonc` defines the proposed reproducible deployment configuration.
 - `packages/contracts/` — shared domain contracts and DTO types.
 - `packages/platform-core/` — shared identity, franchise and league boundaries.
 - `backend/dfm/sports/drl/classic/core/` — independent Classic Odds, Awards, Newsroom and Ladder engines.
@@ -26,7 +26,7 @@ Any future engine persistence adapter must use verified live schema, least-privi
 Requirements: Node.js 24 LTS (Node.js 22.17 or newer is accepted by the package engine), npm 12.2.2 and Python 3.12 for DRL tests.
 
 ```sh
-npm install
+npm ci
 npm run dev
 npm run typecheck
 npm test
@@ -34,3 +34,7 @@ npm run build
 npm run check
 python -m unittest discover -s backend/dfm/sports/drl/tests -t . -p "test_*.py"
 ```
+
+## Foundation release procedure
+
+See [DFM-001 deployment traceability](docs/architecture/dfm-001-deployment.md). A green CI run is not a production deployment. Production changes require separate owner approval.
