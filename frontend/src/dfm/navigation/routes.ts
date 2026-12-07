@@ -1,0 +1,32 @@
+// Top-level application destinations only. League-specific routes and
+// authenticated account actions are separate future work.
+export const DFM_ROUTES = {
+  dashboard: "/",
+  newsroom: "/newsroom",
+  franchise: "/franchise-hq",
+  drl: "/drl",
+  classic: "/drl/classic-cup",
+  draft: "/drl/draft-premiership",
+  drlw: "/drlw",
+} as const;
+export type DfmRoute = keyof typeof DFM_ROUTES;
+
+export function resolveDfmRoute(pathname: string): DfmRoute | "not-found" {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  if (path === "/dashboard") return "dashboard";
+  for (const route of Object.keys(DFM_ROUTES) as DfmRoute[]) {
+    if (DFM_ROUTES[route] === path) return route;
+  }
+  return "not-found";
+}
+
+export const DFM_ROUTE_TITLES: Record<DfmRoute | "not-found", string> = {
+  dashboard: "DFM Dashboard",
+  newsroom: "DFM Newsroom",
+  franchise: "Franchise HQ",
+  drl: "Digital Rugby League",
+  classic: "DRL Classic Cup",
+  draft: "DRL Draft Premiership",
+  drlw: "Digital Rugby League Women's",
+  "not-found": "Page not found",
+};

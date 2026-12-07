@@ -13,7 +13,7 @@ function Status({ children }: { children: string }) { return <span className="df
 function Heading({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
   return <div className="dfme-page-heading"><div><p className="dfme-eyebrow">{eyebrow}</p><h1>{title}</h1><p>{text}</p></div></div>;
 }
-export default function DFMExperience({ onEnterDigitalRugbyLeague, initialPage, onExit }: { onEnterDigitalRugbyLeague: () => void; initialPage?: Page; onExit?: () => void }) {
+export default function DFMExperience({ onEnterDigitalRugbyLeague, initialPage, onExit, onEnterFranchiseHQ }: { onEnterDigitalRugbyLeague: () => void; initialPage?: Page; onExit?: () => void; onEnterFranchiseHQ?: () => void }) {
   const [page, setPage] = useState<Page>(initialPage ?? "HQ Overview");
   const [menuOpen, setMenuOpen] = useState(false);
   const [newsTab, setNewsTab] = useState("Platform");
@@ -22,7 +22,7 @@ export default function DFMExperience({ onEnterDigitalRugbyLeague, initialPage, 
   const [playerRound, setPlayerRound] = useState("1");
   const [coachRound, setCoachRound] = useState("1");
   const [marketCategory, setMarketCategory] = useState("Franchise-to-Franchise");
-  const navigate = (next: Page) => { if (next === "Digital Rugby League") { setMenuOpen(false); onEnterDigitalRugbyLeague(); return; } if (next === "Franchise HQ") { setPage("Club Management"); setMenuOpen(false); return; } setPage(next); setMenuOpen(false); if (next === "Classic Cup" || next === "Draft Premiership") setCompetitionTab("Competition Overview"); };
+  const navigate = (next: Page) => { if (next === "Digital Rugby League") { setMenuOpen(false); onEnterDigitalRugbyLeague(); return; } if (next === "Franchise HQ") { setMenuOpen(false); if (onEnterFranchiseHQ) onEnterFranchiseHQ(); else setPage("Club Management"); return; } setPage(next); setMenuOpen(false); if (next === "Classic Cup" || next === "Draft Premiership") setCompetitionTab("Competition Overview"); };
   if (page === "Club Management") return <FranchiseDevelopment onBack={onExit ?? (() => navigate("HQ Overview"))}/>;
   const descriptions: Record<Page, string> = {
     "Competition": "Your competition hub for Digital Franchise Manager.",
@@ -42,7 +42,7 @@ export default function DFMExperience({ onEnterDigitalRugbyLeague, initialPage, 
   };
   const title = page === "HQ Overview" ? "ONE PLATFORM. MULTIPLE SPORTS." : page.toUpperCase();
   return <main className="dfme-shell">
-    <header className="dfme-header"><button className="dfme-mobile-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Open DFM navigation">☰</button><div className="dfme-wordmark"><strong>DIGITAL</strong><strong>FRANCHISE</strong><strong>MANAGER</strong></div><span className="dfme-header-label">HEADQUARTERS</span><button className="dfme-account" aria-label="Account profile" title="Account profile"><span/></button></header>
+    <header className="dfme-header">{onExit && <button type="button" className="dfme-home-return" onClick={onExit} aria-label="Return to DFM dashboard">← DFM</button>}<button className="dfme-mobile-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Open DFM navigation">☰</button><div className="dfme-wordmark"><strong>DIGITAL</strong><strong>FRANCHISE</strong><strong>MANAGER</strong></div><span className="dfme-header-label">HEADQUARTERS</span><button className="dfme-account" aria-label="Account profile" title="Account profile"><span/></button></header>
     {menuOpen && <button className="dfme-scrim" aria-label="Close navigation" onClick={() => setMenuOpen(false)}/>}
     <aside className={menuOpen ? "dfme-sidebar open" : "dfme-sidebar"}><p className="dfme-side-title">DFM HEADQUARTERS</p>{["DFM HQ"].map((group) => { const links = nav.filter((item) => item.group === group); return links.length ? <div className="dfme-nav-group" key={group}><p>{group}</p>{links.map((item) => <button key={item.label} className={page === item.label ? "active" : ""} onClick={() => navigate(item.label)}><span>{item.icon}</span>{item.label === "Newsroom" ? "DFM News" : item.label === "Franchise HQ" ? "Franchise HQ" : item.label}</button>)}</div> : null; })}<div className="dfme-sidebar-foot">DIGITAL FRANCHISE MANAGER<br/><small>MOBILE-FIRST APPLICATION FLOW</small></div></aside>
     <section className="dfme-main"><div className="dfme-content"><div className="dfme-breadcrumb">DIGITAL FRANCHISE MANAGER <span>/</span> {page.toUpperCase()}</div><Heading eyebrow="DIGITAL FRANCHISE MANAGER / HEADQUARTERS" title={title} text={descriptions[page]}/>
