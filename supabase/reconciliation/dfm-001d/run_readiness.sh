@@ -44,4 +44,7 @@ bash supabase/reconciliation/dfm-001g/test_failure_paths.sh
 # Package B is tested separately, not included in Package A or authorised for release.
 "${psql_cmd[@]}" -f supabase/reconciliation/dfm-001c/proposed/player_profile_read.sql
 "${psql_cmd[@]}" -f "$root/security_full_schema.sql"
-echo 'Candidate structure and proposal assertions passed; canonical migration gate remains BLOCKED.'
+# Rehearse restoring Package A before the separate identity proposal alters grants.
+bash supabase/reconciliation/dfm-001h/test/run_synthetic_restore.sh
+"${psql_cmd[@]}" -f supabase/reconciliation/dfm-003b/test/auth_fixtures.sql -f supabase/reconciliation/dfm-003b/proposed/create_franchise.sql -f supabase/reconciliation/dfm-003b/test/creation_security.sql
+echo 'Candidate structure, synthetic backup rehearsal and proposal assertions passed; canonical migration gate remains BLOCKED.'

@@ -148,3 +148,5 @@
 .drldp-newsroom-article{margin-top:8px}
 .drldp-newsroom-article h4{margin:0;font-size:12px}
 @media(max-width:520px){.drldp-newsroom-matchup-card{padding:8px}.drldp-newsroom-matchup-row{grid-template-columns:minmax(0,1fr) 27px minmax(0,1fr);gap:3px}.drldp-newsroom-player{gap:3px}.drldp-newsroom-player-photo{flex-basis:22px;width:22px;height:22px}.drldp-newsroom-player-copy strong{font-size:8px}.drldp-newsroom-player-copy small{font-size:7px}.drldp-newsroom-availability{font-size:8px}.drldp-newsroom-awards{grid-template-columns:1fr}.drldp-newsroom-matchup-teams strong{font-size:9px}}
+
+.drldp-sitemap-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.drldp-sitemap-tabs button{min-height:44px;padding:9px 12px;color:inherit;border:1px solid #ffffff38;background:#151b16;border-radius:6px;font:inherit;font-size:13px}.drldp-sitemap-tabs button[aria-pressed="true"]{border-color:currentColor;font-weight:700}.drldp-sitemap-tabs button:focus-visible{outline:2px solid currentColor;outline-offset:2px}

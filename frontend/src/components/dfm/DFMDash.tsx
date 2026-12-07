@@ -8,6 +8,11 @@ type DashView =
   | "System" | "Display" | "Sound" | "Usage" | "Privacy" | "Account";
 
 type Props = {
+  accountLabel: string;
+  onEnterAccount: () => void;
+  onEnterNewsroom: () => void;
+  onEnterClassicCup: () => void;
+  onEnterDraftPremiership: () => void;
   onEnterFranchiseHQ: () => void;
   onEnterDigitalRugbyLeague: () => void;
   onEnterDigitalRugbyLeagueWomens: () => void;
@@ -27,7 +32,7 @@ function DrawerGroup({ title, count, children }: { title: string; count?: boolea
   </section>;
 }
 
-export default function DFMDash({ onEnterFranchiseHQ, onEnterDigitalRugbyLeague, onEnterDigitalRugbyLeagueWomens }: Props) {
+export default function DFMDash({ accountLabel, onEnterAccount, onEnterNewsroom, onEnterClassicCup, onEnterDraftPremiership, onEnterFranchiseHQ, onEnterDigitalRugbyLeague, onEnterDigitalRugbyLeagueWomens }: Props) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [view, setView] = useState<DashView | "Dash">("Dash");
   const [touchStart, setTouchStart] = useState<{x:number;y:number} | null>(null);
@@ -64,9 +69,12 @@ export default function DFMDash({ onEnterFranchiseHQ, onEnterDigitalRugbyLeague,
   };
 
   const activate = (item: DashView) => {
+    if (item === "Account") { closeDrawer(); onEnterAccount(); return; }
     if (item === "DFM HQ") { choose("Dash"); return; }
     if (item === "DRL HQ") { closeDrawer(); onEnterDigitalRugbyLeague(); return; }
-    if (item === "DRLW HQ") { closeDrawer(); onEnterDigitalRugbyLeagueWomens(); return; }
+    if (item === "DRLW HQ" || item === "DRLW Classic" || item === "DRLW Draft") { closeDrawer(); onEnterDigitalRugbyLeagueWomens(); return; }
+    if (item === "DRL Classic") { closeDrawer(); onEnterClassicCup(); return; }
+    if (item === "DRL Draft") { closeDrawer(); onEnterDraftPremiership(); return; }
     choose(item);
   };
 
@@ -108,14 +116,16 @@ export default function DFMDash({ onEnterFranchiseHQ, onEnterDigitalRugbyLeague,
     <header className="dfmd-header">
       <button className="dfmd-menu-button" type="button" aria-label="Open navigation menu" aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}><span/><span/><span/></button>
       <button className="dfmd-brand" type="button" onClick={() => choose("Dash")} aria-label="DFM Dash home"><strong>DFM</strong><span>DIGITAL FRANCHISE MANAGER</span></button>
-      <div className="dfmd-header-right"><span className="dfmd-status-dot"/> <span>HEADQUARTERS</span></div>
+      <div className="dfmd-header-right"><button type="button" className="dfmd-account-link" onClick={onEnterAccount}>{accountLabel}</button></div>
     </header>
 
     {drawerOpen && <button className="dfmd-scrim" aria-label="Close navigation menu" onClick={closeDrawer}/>}
-    <aside className={drawerOpen ? "dfmd-drawer is-open" : "dfmd-drawer"} aria-label="DFM navigation" aria-hidden={!drawerOpen}>
+    <aside className={drawerOpen ? "dfmd-drawer is-open" : "dfmd-drawer"} aria-label="DFM navigation" aria-hidden={!drawerOpen} inert={!drawerOpen}>
       <div className="dfmd-drawer-head"><div><strong>DFM</strong><span>HEADQUARTERS MENU</span></div><button type="button" onClick={closeDrawer} aria-label="Close navigation">×</button></div>
       <nav className="dfmd-drawer-scroll">
         <DrawerGroup title="HEADQUARTERS" count>
+          <button type="button" className="dfmd-nav-item" onClick={() => { closeDrawer(); onEnterNewsroom(); }}>Newsroom</button>
+          <button type="button" className="dfmd-nav-item" onClick={() => { closeDrawer(); onEnterFranchiseHQ(); }}>Franchise HQ</button>
           {(["DFM HQ", "[LEAGUE NAME] HQ", "DRL HQ", "DRLW HQ"] as DashView[]).map(item => <button className="dfmd-nav-item" key={item} onClick={() => activate(item)}><span>{item}</span><NotificationMark/></button>)}
         </DrawerGroup>
         <DrawerGroup title="COACHES LOUNGE">
@@ -130,7 +140,7 @@ export default function DFMDash({ onEnterFranchiseHQ, onEnterDigitalRugbyLeague,
           {settingsItems.map(item => <button className="dfmd-nav-item" key={item} onClick={() => activate(item)}><span>{item}</span></button>)}
         </DrawerGroup>
       </nav>
-      <button className="dfmd-logout" type="button" disabled title="Account authentication is not connected">LOG OUT <small>UNAVAILABLE</small></button>
+      <button className="dfmd-logout" type="button" onClick={() => { closeDrawer(); onEnterAccount(); }}>ACCOUNT / SIGN OUT</button>
     </aside>
 
     <div className="dfmd-content">
@@ -147,14 +157,17 @@ export default function DFMDash({ onEnterFranchiseHQ, onEnterDigitalRugbyLeague,
         </section>
 
         <section className="dfmd-destination-list" aria-label="DFM Dash destinations">
+          <button type="button" className="dfmd-destination" onClick={onEnterNewsroom}><span className="dfmd-destination-index">01 / PLATFORM MEDIA</span><strong>NEWSROOM</strong><small>Platform announcements; publication feed not connected.</small><b>OPEN NEWSROOM ↗</b></button>
           <button className="dfmd-destination dfmd-franchise" onClick={onEnterFranchiseHQ}>
-            <span className="dfmd-destination-index">02 / YOUR ORGANISATION</span><strong>FRANCHISE HQ</strong><small>Manage your facilities, staff, treasury and development.</small><b>ENTER HEADQUARTERS ↗</b>
+            <span className="dfmd-destination-index">02 / YOUR ORGANISATION</span><strong>FRANCHISE HQ</strong><small>Explore the existing local development preview. Live franchise ownership and balances are not connected.</small><b>ENTER HEADQUARTERS ↗</b>
           </button>
           <button className="dfmd-destination dfmd-drl" onClick={onEnterDigitalRugbyLeague}>
             <span className="dfmd-destination-index">03 / MEN'S COMPETITION</span><strong>DIGITAL RUGBY LEAGUE</strong><small>Enter the men's rugby league environment.</small><b>ENTER DRL ↗</b>
           </button>
+          <button type="button" className="dfmd-destination dfmd-drl" onClick={onEnterClassicCup}><span className="dfmd-destination-index">MVP / SALARY-CAP FANTASY</span><strong>DRL CLASSIC CUP</strong><small>Existing competition workspace. Live roster, scoring and progression require secured services.</small><b>OPEN CLASSIC CUP ↗</b></button>
+          <button type="button" className="dfmd-destination" onClick={onEnterDraftPremiership}><span className="dfmd-destination-index">DEFERRED / ARCHIVE PREVIEW</span><strong>DRL DRAFT PREMIERSHIP</strong><small>Existing Draft archive and foundation retained; live gameplay deferred.</small><b>OPEN DRAFT PREVIEW ↗</b></button>
           <button className="dfmd-destination dfmd-drlw" onClick={onEnterDigitalRugbyLeagueWomens}>
-            <span className="dfmd-destination-index">04 / WOMEN'S COMPETITION</span><strong>DIGITAL RUGBY LEAGUE WOMEN'S</strong><small>Enter the independent women's rugby league environment.</small><b>ENTER DRLW ↗</b>
+            <span className="dfmd-destination-index">DEFERRED / WOMEN’S COMPETITION</span><strong>DIGITAL RUGBY LEAGUE WOMEN'S</strong><small>Independent women's competition foundation preview; gameplay deferred.</small><b>ENTER DRLW ↗</b>
           </button>
           <button className="dfmd-destination dfmd-community" onClick={() => choose("Coaches Lounge")}>
             <span className="dfmd-destination-index">05 / COMMUNITY</span><strong>COACHES LOUNGE</strong><small>Connect with other franchise owners and coaches.</small><b>OPEN COMMUNITY ↗</b>

@@ -69,3 +69,6 @@
 .drl-round-stepper button:disabled{opacity:.4}
 .drl-round-swipe button,.drl-round-swipe select{touch-action:manipulation}
 @media(max-width:480px){.drl-round-stepper{gap:6px}.drl-round-stepper button{font-size:8px;padding:7px}}
+
+.dfme-home-return{min-height:44px;padding:6px 9px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:6px;white-space:nowrap;font:inherit;cursor:pointer}
+.dfme-home-return:focus-visible,.dfm-hub-return:focus-visible{outline:2px solid currentColor;outline-offset:2px}
