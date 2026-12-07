@@ -1,19 +1,28 @@
 declare module "three" {
   export const ACESFilmicToneMapping: any;
   export const BoxGeometry: any;
+  export const CanvasTexture: any;
   export const Color: any;
   export const ConeGeometry: any;
   export const CylinderGeometry: any;
   export const DirectionalLight: any;
+  export const DoubleSide: any;
+  export const EquirectangularReflectionMapping: any;
+  export const Float32BufferAttribute: any;
   export const Fog: any;
   export const Group: any;
   export const HemisphereLight: any;
+  export const InstancedMesh: any;
   export const MathUtils: any;
   export const Mesh: any;
+  export const MeshBasicMaterial: any;
   export const MeshStandardMaterial: any;
+  export const Object3D: any;
+  export const PCFShadowMap: any;
   export const PerspectiveCamera: any;
   export const PlaneGeometry: any;
   export const Raycaster: any;
+  export const RepeatWrapping: any;
   export const Scene: any;
   export const SRGBColorSpace: any;
   export const TorusGeometry: any;

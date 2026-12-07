@@ -2,15 +2,19 @@ import { useEffect, useRef, useState } from "react";
 import {
   ACESFilmicToneMapping,
   BoxGeometry,
+  Float32BufferAttribute,
   Color,
-  ConeGeometry,
   CylinderGeometry,
   DirectionalLight,
   Fog,
   Group,
   HemisphereLight,
+  InstancedMesh,
   MathUtils,
   Mesh,
+  MeshBasicMaterial,
+  Object3D,
+  PCFShadowMap,
   MeshStandardMaterial,
   PerspectiveCamera,
   PlaneGeometry,
@@ -21,6 +25,8 @@ import {
   Vector3,
   WebGLRenderer
 } from "three";
+import { createClubhouseSign, createPrecinctMaterials, createPrecinctSky, precinctRandom } from "./precinctMaterials";
+import { addPrecinctTrees, type PrecinctTree } from "./precinctVegetation";
 import "./FranchisePrecinct3D.css";
 
 export type PrecinctBuildingId =
@@ -81,6 +87,7 @@ export default function FranchisePrecinct3D({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const groupsRef = useRef<Record<string, any>>({});
   const onSelectRef = useRef(onSelect);
+  const redrawRef = useRef<(() => void) | null>(null);
   const cameraPresetRef = useRef<((mode: "AERIAL" | "GROUND") => void) | null>(null);
   const [webglError, setWebglError] = useState(false);
   const [cameraMode, setCameraMode] = useState<"AERIAL" | "GROUND">("AERIAL");
@@ -104,53 +111,91 @@ export default function FranchisePrecinct3D({
     }
 
     const scene = new Scene();
-    scene.background = new Color("#b8c8bd");
-    scene.fog = new Fog("#b8c8bd", 260, 520);
-    const camera = new PerspectiveCamera(58, 1, 0.1, 900);
-    const target = new Vector3(0, 0, 0);
+    const sky = createPrecinctSky();
+    scene.background = sky;
+    scene.environment = sky;
+    scene.environmentIntensity = 0.55;
+    scene.fog = new Fog("#c6d8e3", 490, 920);
+    const camera = new PerspectiveCamera(52, 1, 0.15, 900);
+    const target = new Vector3();
     let radius = 450;
     let azimuth = 0.15;
     let polar = 0.72;
+    let groundView = false;
+    let frame: number | null = null;
+    const requestRender = () => {
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        renderer.render(scene, camera);
+      });
+    };
+    redrawRef.current = () => {
+      renderer.shadowMap.needsUpdate = true;
+      requestRender();
+    };
 
     const placeCamera = () => {
+      const horizontal = groundView ? radius : radius * Math.sin(polar);
       camera.position.set(
-        target.x + radius * Math.sin(polar) * Math.sin(azimuth),
-        target.y + radius * Math.cos(polar),
-        target.z + radius * Math.sin(polar) * Math.cos(azimuth)
+        target.x + horizontal * Math.sin(azimuth),
+        groundView ? 1.7 : target.y + radius * Math.cos(polar),
+        target.z + horizontal * Math.cos(azimuth)
       );
-      camera.lookAt(target);
+      if (groundView) {
+        camera.lookAt(target.x, camera.position.y + Math.tan(Math.PI / 2 - polar) * radius, target.z);
+      } else {
+        camera.lookAt(target);
+      }
+      camera.fov = groundView ? 57 : Math.min(76, 52 / Math.sqrt(Math.min(1, camera.aspect)));
+      camera.updateProjectionMatrix();
+      requestRender();
     };
-    placeCamera();
     cameraPresetRef.current = (mode) => {
-      radius = mode === "GROUND" ? 185 : 450;
-      polar = mode === "GROUND" ? 1.24 : 0.72;
-      target.y = mode === "GROUND" ? 2 : 0;
+      groundView = mode === "GROUND";
+      radius = groundView ? 23 : 450;
+      azimuth = groundView ? 3.82 : 0.15;
+      polar = groundView ? 1.42 : 0.72;
+      target.set(groundView ? -128 : 0, 0, groundView ? -82 : 0);
       placeCamera();
     };
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
-    renderer.shadowMap.enabled = false;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = PCFShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.05;
 
-    scene.add(new HemisphereLight(0xeaf2e9, 0x465345, 2.0));
-    const sun = new DirectionalLight(0xfff2d8, 2.25);
-    sun.position.set(-100, 180, 100);
+    scene.add(new HemisphereLight(0xe0edff, 0x73624c, 0.9));
+    const sun = new DirectionalLight(0xffebcd, 2.5);
+    sun.position.set(-135, 140, -115);
+    sun.castShadow = true;
+    const shadowSize = Math.min(renderer.capabilities.maxTextureSize, 4096);
+    sun.shadow.mapSize.set(shadowSize, shadowSize);
+    Object.assign(sun.shadow.camera, { left: -212, right: 212, top: 210, bottom: -210, near: 1, far: 505 });
+    sun.shadow.camera.updateProjectionMatrix();
+    sun.shadow.normalBias = 0.13;
+    sun.shadow.bias = -0.00018;
+    sun.shadow.radius = 2;
     scene.add(sun);
+    placeCamera();
 
+    const materials = createPrecinctMaterials(renderer.capabilities.getMaxAnisotropy());
     const mat = (color: string, roughness = 0.86) =>
       new MeshStandardMaterial({ color, roughness });
-    const turf = mat("#397b3d");
-    const outerGrass = mat("#557d4d");
-    const road = mat("#303838");
-    const pathMaterial = mat("#c5c9bd");
-    const concrete = mat("#aeb8ad");
-    const dark = mat("#202a28");
-    const roof = mat("#303a37");
-    const glass = mat("#77a9ad", 0.28);
-    const lime = mat("#c7ff00");
-    const white = mat("#f4f5eb");
+    const turf = materials.surface("grass", "#527748");
+    const outerGrass = materials.surface("grass", "#6e7d4d");
+    const road = materials.surface("asphalt", "#505253");
+    const pathMaterial = materials.surface("concrete", "#b9b4a7");
+    const concrete = materials.surface("concrete", "#9f9d93");
+    const dark = mat("#333733");
+    const roof = materials.surface("roofing", "#4e5859");
+    const glass = new MeshStandardMaterial({ color: "#506570", roughness: 0.2, metalness: 0.46 });
+    const accent = mat("#647044");
+    const white = mat("#e8e5d8");
 
     const addBox = (
       parent: any,
@@ -162,15 +207,49 @@ export default function FranchisePrecinct3D({
       y: number,
       z: number
     ) => {
-      const mesh = new Mesh(new BoxGeometry(w, h, d), material);
+      const geometry = new BoxGeometry(w, h, d);
+      if (material.map) {
+        const uv = geometry.attributes.uv;
+        const normal = geometry.attributes.normal;
+        for (let index = 0; index < uv.count; index++) {
+          uv.setXY(
+            index,
+            uv.getX(index) * (normal.getX(index) ? d : w),
+            uv.getY(index) * (normal.getY(index) ? d : h)
+          );
+        }
+      }
+      const mesh = new Mesh(geometry, material);
+      mesh.castShadow = h >= 0.25;
+      mesh.receiveShadow = true;
       mesh.position.set(x, y, z);
       parent.add(mesh);
       return mesh;
     };
 
-    const ground = new Mesh(new PlaneGeometry(400, 400), outerGrass);
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -0.22;
+    const groundGeometry = new PlaneGeometry(1350, 1350, 84, 84);
+    const groundUv = groundGeometry.attributes.uv;
+    for (let index = 0; index < groundUv.count; index++) {
+      groundUv.setXY(index, groundUv.getX(index) * 1350, groundUv.getY(index) * 1350);
+    }
+    const groundColors = [];
+    groundGeometry.rotateX(-Math.PI / 2);
+    const groundVertices = groundGeometry.attributes.position;
+    for (let index = 0; index < groundVertices.count; index++) {
+      const x = groundVertices.getX(index);
+      const z = groundVertices.getZ(index);
+      const outskirts = MathUtils.smoothstep(Math.hypot(x, z), 435, 670);
+      const hills = 21 + 10 * Math.sin(x * 0.016) + 12 * Math.cos(z * 0.015 + x * 0.008);
+      groundVertices.setY(index, outskirts * hills);
+      const variation = Math.sin(x * 0.04 + z * 0.017) * Math.sin(z * 0.046 - x * 0.012);
+      groundColors.push(0.88 + variation * 0.09, 0.9 + variation * 0.08, 0.8 + variation * 0.14);
+    }
+    groundGeometry.computeVertexNormals();
+    groundGeometry.setAttribute("color", new Float32BufferAttribute(groundColors, 3));
+    outerGrass.vertexColors = true;
+    const ground = new Mesh(groundGeometry, outerGrass);
+    ground.receiveShadow = true;
+    ground.position.y = -0.1;
     scene.add(ground);
 
     const isOutsideFieldExclusion = (x: number, z: number, halfW = 0, halfD = 0) =>
@@ -217,7 +296,11 @@ export default function FranchisePrecinct3D({
       0
     );
     field.userData.buildingId = "stadium";
-    const inGoalTurf = mat("#326d38");
+    const inGoalTurf = materials.surface("grass", "#4a6e42");
+    const mownTurf = materials.surface("grass", "#5c7d4a");
+    for (let x = -45; x < 50; x += 20) {
+      addBox(scene, 10, 0.012, FIELD.width - 0.2, mownTurf, x, 0.112, 0);
+    }
     addBox(scene, FIELD.inGoalLength, 0.02, FIELD.width - 0.4, inGoalTurf, -FIELD.tryLine - FIELD.inGoalLength / 2, 0.125, 0);
     addBox(scene, FIELD.inGoalLength, 0.02, FIELD.width - 0.4, inGoalTurf, FIELD.tryLine + FIELD.inGoalLength / 2, 0.125, 0);
 
@@ -263,21 +346,45 @@ export default function FranchisePrecinct3D({
       }
       const direction = facing === "NORTH" ? -1 : 1;
       addBox(scene, length + 8, 0.8, 17, concrete, 0, 0.4, z);
-      const seatLight = mat("#d5ddd2");
+      const seatLight = mat("#ffffff", 0.56);
+      const seatDark = new Color("#374b53");
+      const seatBlue = new Color("#526c75");
+      const count = 6 * Math.ceil(length / 0.85);
+      const cushions = new InstancedMesh(new BoxGeometry(0.55, 0.14, 0.46), seatLight, count);
+      const backs = new InstancedMesh(new BoxGeometry(0.55, 0.42, 0.095), seatLight, count);
+      const seatPose = new Object3D();
+      let seatIndex = 0;
       for (let row = 0; row < 6; row++) {
         const rowZ = z + direction * (row * 2.1 - 4.8);
         const rowY = 1.1 + row * 0.72;
         addBox(scene, length, 0.55, 1.25, dark, 0, rowY, rowZ);
-        for (let seat = -length / 2 + 2; seat < length / 2 - 1; seat += 2.2) {
-          addBox(scene, 1.45, 0.48, 0.8, row % 2 === 0 ? lime : seatLight, seat, rowY + 0.38, rowZ);
+        for (const aisleX of [-length / 3, 0, length / 3]) {
+          addBox(scene, 1.5, 0.3, 2.1, concrete, aisleX, rowY + 0.25, rowZ);
         }
+        for (let seat = -length / 2 + 1; seat < length / 2 - 1; seat += 0.85) {
+          if ([-length / 3, 0, length / 3].some(aisle => Math.abs(seat - aisle) < 1.05)) continue;
+          const plastic = row % 3 === 0 ? seatDark : seatBlue;
+          seatPose.position.set(seat, rowY + 0.33, rowZ);
+          seatPose.updateMatrix();
+          cushions.setMatrixAt(seatIndex, seatPose.matrix);
+          cushions.setColorAt(seatIndex, plastic);
+          seatPose.position.set(seat, rowY + 0.54, rowZ + direction * 0.24);
+          seatPose.updateMatrix();
+          backs.setMatrixAt(seatIndex, seatPose.matrix);
+          backs.setColorAt(seatIndex++, plastic);
+        }
+      }
+      for (const seats of [cushions, backs]) {
+        seats.count = seatIndex;
+        seats.receiveShadow = true;
+        scene.add(seats);
       }
       const roofZ = z + direction * 7.8;
       addBox(scene, length + 12, 0.65, 14, roof, 0, 6.4, roofZ);
-      for (const x of [-length / 2 - 3, length / 2 + 3]) {
+      for (const x of [-length / 2 - 3, -length / 4, 0, length / 4, length / 2 + 3]) {
         addBox(scene, 0.65, 6.5, 0.65, dark, x, 3.25, roofZ);
       }
-      addBox(scene, length + 6, 0.4, 1.4, lime, 0, 7.0, roofZ + direction * 6.2);
+      addBox(scene, length + 6, 0.4, 1.4, accent, 0, 7.0, roofZ + direction * 6.2);
     };
     addGrandstand(-70, "NORTH", 78);
     addGrandstand(70, "SOUTH", 58);
@@ -290,7 +397,7 @@ export default function FranchisePrecinct3D({
     scoreboard.position.set(0, 0, -103);
     addBox(scoreboard, 19, 8, 1.2, dark, 0, 12, 0);
     addBox(scoreboard, 17.6, 6.4, 0.2, mat("#18251e", 0.35), 0, 12, 0.72);
-    addBox(scoreboard, 18.4, 0.35, 0.35, lime, 0, 16.2, 0.8);
+    addBox(scoreboard, 18.4, 0.35, 0.35, accent, 0, 16.2, 0.8);
     scene.add(scoreboard);
 
     for (const [x, z] of [[-94, -68], [94, -68], [-94, 68], [94, 68]] as Array<[number, number]>) {
@@ -300,7 +407,12 @@ export default function FranchisePrecinct3D({
       const pole = new Mesh(new CylinderGeometry(0.28, 0.38, 25, 10), mat("#68736e"));
       pole.position.set(x, 12.5, z);
       scene.add(pole);
-      addBox(scene, 4.5, 1.0, 1.4, mat("#fff0c4"), x, 25.2, z);
+      pole.castShadow = true;
+      addBox(scene, 4.5, 0.18, 0.42, dark, x, 24.8, z);
+      const fixture = mat("#e6e7e0", 0.29);
+      for (let offset = -1.8; offset <= 1.9; offset += 0.72) {
+        addBox(scene, 0.56, 0.48, 0.38, fixture, x + offset, 25.08, z);
+      }
     }
 
     // -------------------------------------------------------------------------
@@ -332,6 +444,11 @@ export default function FranchisePrecinct3D({
     // stepped masses, glazing, covered entries, roof plant and facade rhythm.
     // -------------------------------------------------------------------------
     const groups: Record<string, any> = {};
+    const brass = mat("#8c836c", 0.55);
+    const clubhouseSign = createClubhouseSign();
+    const clubhouseBrick = materials.surface("brick", "#a47960");
+    const facade = materials.surface("concrete", "#c6bdb0");
+    const selectedOutline = new MeshBasicMaterial({ color: "#d6e2a2" });
     const makeBuilding = (info: BuildingDefinition) => {
       if (!isOutsideFieldExclusion(info.x, info.z, info.w / 2 + 3, info.d / 2 + 3)) {
         throw new Error(`Building ${info.id} intersects the protected rugby league field exclusion zone.`);
@@ -345,8 +462,20 @@ export default function FranchisePrecinct3D({
 
       const foundation = addBox(group, info.w + 2, 0.3, info.d + 2, concrete, 0, 0.15, 0);
       const podium = addBox(group, info.w + 0.8, 0.8, info.d + 0.8, dark, 0, 0.7, 0);
-      const body = addBox(group, info.w, info.h, info.d, mat("#aeb9b1"), 0, 0.8 + info.h / 2, 0);
-      const upperWing = addBox(
+      const body = addBox(
+        group, info.w, info.h, info.d, info.id === "clubhouse" ? clubhouseBrick : facade,
+        0, 0.8 + info.h / 2, 0
+      );
+      const outline = new Group();
+      const edgeWidth = info.w + 2.65;
+      const edgeDepth = info.d + 2.65;
+      for (const side of [-1, 1]) {
+        addBox(outline, edgeWidth, 0.025, 0.13, selectedOutline, 0, 0.08, side * edgeDepth / 2);
+        addBox(outline, 0.13, 0.025, edgeDepth, selectedOutline, side * edgeWidth / 2, 0.08, 0);
+      }
+      outline.visible = false;
+      group.add(outline);
+      addBox(
         group,
         info.w * 0.62,
         Math.max(2.2, info.h * 0.34),
@@ -356,8 +485,8 @@ export default function FranchisePrecinct3D({
         info.h + 1.6,
         -info.d * 0.04
       );
-      const roofMesh = addBox(group, info.w + 1.8, 0.85, info.d + 1.8, roof, 0, info.h + 1.35, 0);
-      addBox(group, info.w * 0.9, 0.32, 0.45, lime, 0, info.h + 1.86, info.d / 2 + 0.15);
+      addBox(group, info.w + 1.8, 0.85, info.d + 1.8, roof, 0, info.h + 1.35, 0);
+      addBox(group, info.w * 0.9, 0.32, 0.45, accent, 0, info.h + 1.86, info.d / 2 + 0.15);
 
       // Repeated curtain-wall bays establish a deliberate facade module.
       const bayCount = Math.max(3, Math.floor(info.w / 3.2));
@@ -366,22 +495,44 @@ export default function FranchisePrecinct3D({
         const bayX = -info.w * 0.41 + bayWidth * (bay + 0.5);
         addBox(group, bayWidth * 0.72, info.h * 0.54, 0.16, glass, bayX, info.h * 0.55 + 0.8, info.d / 2 + 0.1);
         addBox(group, 0.12, info.h * 0.62, 0.2, dark, bayX + bayWidth / 2, info.h * 0.54 + 0.8, info.d / 2 + 0.12);
+        addBox(group, bayWidth * 0.78, 0.09, 0.32, brass, bayX, info.h * 0.48 + 0.8, info.d / 2 + 0.21);
       }
 
       // Recessed entry, projecting canopy, accessible forecourt and steps.
       addBox(group, info.w * 0.24, info.h * 0.58, 0.22, dark, 0, info.h * 0.4 + 0.8, info.d / 2 + 0.16);
-      addBox(group, info.w * 0.46, 0.55, 3.8, roof, 0, info.h * 0.86 + 0.8, info.d / 2 + 1.8);
+      const canopyHeight = 3.8;
+      addBox(group, info.w * 0.46, 0.24, 3.8, roof, 0, canopyHeight, info.d / 2 + 1.8);
+      for (const side of [-1, 1]) {
+        addBox(group, 0.16, canopyHeight - 0.3, 0.16, dark, side * info.w * 0.2, (canopyHeight + 0.3) / 2, info.d / 2 + 3.36);
+        addBox(group, 0.92, 2.28, 0.08, glass, side * 0.48, 1.94, info.d / 2 + 0.32);
+        addBox(group, 0.06, 0.26, 0.075, brass, side * 0.13, 1.93, info.d / 2 + 0.4);
+        addBox(group, 0.09, info.h, 0.11, roof, side * (info.w / 2 - 0.34), info.h / 2 + 0.75, info.d / 2 + 0.12);
+      }
+      for (let step = 0; step < 3; step++) {
+        addBox(group, info.w * 0.33, 0.16, 0.42, concrete, 0, 0.36 + step * 0.15, info.d / 2 + 1.78 - step * 0.41);
+      }
       addBox(group, info.w * 0.56, 0.2, 5.2, pathMaterial, 0, 0.31, info.d / 2 + 3.4);
-      addBox(group, info.w * 0.32, 0.24, 0.22, lime, 0, info.h + 2.0, info.d / 2 + 0.22);
+      addBox(group, info.w * 0.32, 0.24, 0.22, accent, 0, info.h + 2.0, info.d / 2 + 0.22);
+
+      if (info.id === "clubhouse") {
+        const sign = new Mesh(
+          new PlaneGeometry(5.2, 1.3),
+          new MeshStandardMaterial({ map: clubhouseSign, roughness: 0.76 })
+        );
+        sign.position.set(0, 4.78, info.d / 2 + 0.28);
+        sign.receiveShadow = true;
+        group.add(sign);
+      }
 
       // Roof plant is kept low and grouped behind the primary roofline.
       addBox(group, info.w * 0.22, 1.0, info.d * 0.18, dark, info.w * 0.28, info.h + 2.1, -info.d * 0.22);
 
       group.userData.body = body;
-      group.userData.roof = roofMesh;
+      body.material = body.material.clone();
+      group.userData.bodyColor = body.material.color.clone();
+      group.userData.outline = outline;
       group.userData.foundation = foundation;
       group.userData.podium = podium;
-      group.userData.upperWing = upperWing;
       scene.add(group);
       groups[info.id] = group;
     };
@@ -391,11 +542,39 @@ export default function FranchisePrecinct3D({
     stadiumGroup.userData.buildingId = "stadium";
     scene.add(stadiumGroup);
     groups.stadium = stadiumGroup;
+    groupsRef.current = groups;
 
     // -------------------------------------------------------------------------
     // PARKING AND LANDSCAPE ZONES. Planting beds and trees are in outer campus
     // areas only; no landscape object can be placed inside the field exclusion.
     // -------------------------------------------------------------------------
+    const carColors = ["#9eaaaf", "#754643", "#deded6", "#384957"].map(color =>
+      new MeshStandardMaterial({ color, roughness: 0.32, metalness: 0.35 })
+    );
+    const tyre = mat("#242423");
+    const headlamp = mat("#e1dfd5", 0.26);
+    const tailLamp = mat("#9d433c", 0.3);
+    const parkingRandom = precinctRandom(52);
+    const addParkedCar = (x: number, z: number, paint: any) => {
+      const vehicle = new Group();
+      vehicle.position.set(x, 0.025, z);
+      if (parkingRandom() > 0.5) vehicle.rotation.y = Math.PI;
+      addBox(vehicle, 1.76, 0.55, 4.26, paint, 0, 0.56, 0);
+      addBox(vehicle, 1.46, 0.46, 2.26, glass, 0, 1.04, -0.25);
+      addBox(vehicle, 1.36, 0.08, 1.86, paint, 0, 1.28, -0.35);
+      for (const side of [-1, 1]) {
+        addBox(vehicle, 0.42, 0.13, 0.08, headlamp, side * 0.58, 0.64, 2.15);
+        addBox(vehicle, 0.36, 0.11, 0.08, tailLamp, side * 0.63, 0.67, -2.15);
+        for (const axle of [-1.3, 1.33]) {
+          const wheel = new Mesh(new CylinderGeometry(0.31, 0.31, 0.22, 12), tyre);
+          wheel.rotation.z = Math.PI / 2;
+          wheel.position.set(side * 0.78, 0.31, axle);
+          wheel.castShadow = true;
+          vehicle.add(wheel);
+        }
+      }
+      scene.add(vehicle);
+    };
     const addParking = (x: number, z: number, columns: number, rows: number) => {
       const width = columns * 3.2 + 4;
       const depth = rows * 5.8 + 5;
@@ -409,30 +588,24 @@ export default function FranchisePrecinct3D({
           const bayX = x - width / 2 + 3 + column * 3.2;
           const bayZ = z - depth / 2 + 3 + row * 5.8;
           addBox(scene, 0.08, 0.025, 5.1, bayLine, bayX, 0.04, bayZ);
+          if (column < columns - 1 && parkingRandom() < 0.13) {
+            addParkedCar(bayX + 1.6, bayZ, carColors[Math.floor(parkingRandom() * carColors.length)]);
+          }
         }
       }
-      addBox(scene, width - 2, 0.12, 1.5, lime, x, 0.05, z + depth / 2 - 1.2);
+      addBox(scene, width - 2, 0.12, 1.5, accent, x, 0.05, z + depth / 2 - 1.2);
     };
     addParking(-155, 0, 7, 7);
     addParking(155, 0, 7, 7);
     addParking(-80, -145, 8, 4);
     addParking(80, -145, 8, 4);
 
-    const treeMat = mat("#285a35");
-    const trunkMat = mat("#76543a");
+    const trees: PrecinctTree[] = [];
     const addTree = (x: number, z: number, scale = 1) => {
-      if (!isOutsideFieldExclusion(x, z, 2.2 * scale, 2.2 * scale)) {
+      if (!isOutsideFieldExclusion(x, z, 4 * scale, 4 * scale)) {
         throw new Error("Landscape tree intersects the protected rugby league field exclusion zone.");
       }
-      const trunk = new Mesh(
-        new CylinderGeometry(0.22 * scale, 0.34 * scale, 2.2 * scale, 7),
-        trunkMat
-      );
-      trunk.position.set(x, 1.1 * scale, z);
-      scene.add(trunk);
-      const crown = new Mesh(new ConeGeometry(1.8 * scale, 4.8 * scale, 7), treeMat);
-      crown.position.set(x, 4.0 * scale, z);
-      scene.add(crown);
+      trees.push({ x, z, scale });
     };
 
     const addGarden = (x: number, z: number, w: number, d: number) => {
@@ -461,6 +634,13 @@ export default function FranchisePrecinct3D({
       [-126, -145], [126, -145], [-126, 145], [126, 145]
     ];
     for (const [x, z] of treePositions) addTree(x, z, 0.9);
+    const landscapeRandom = precinctRandom(4061);
+    for (let index = 0; index < 72; index++) {
+      const angle = landscapeRandom() * 2 * Math.PI;
+      const spread = 262 + landscapeRandom() * 170;
+      addTree(Math.cos(angle) * spread, Math.sin(angle) * spread, 1.1 + landscapeRandom() * 0.85);
+    }
+    const leaves = addPrecinctTrees(scene, trees);
 
     // -------------------------------------------------------------------------
     // INTERACTION: facility raycasting, touch orbit, pinch zoom and wheel zoom.
@@ -478,10 +658,11 @@ export default function FranchisePrecinct3D({
       pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(scene.children, true);
+      const hits = raycaster.intersectObjects([field, ...Object.values(groups)], true);
       for (const hit of hits) {
         let node: any = hit.object;
-        while (node && node !== scene && !node.userData?.buildingId) node = node.parent;
+        while (node?.visible && node !== scene && !node.userData?.buildingId) node = node.parent;
+        if (!node?.visible) continue;
         const id = node?.userData?.buildingId as PrecinctBuildingId | undefined;
         if (id) {
           onSelectRef.current(id);
@@ -507,6 +688,11 @@ export default function FranchisePrecinct3D({
       }
     };
 
+    const zoom = (amount: number) => {
+      radius = MathUtils.clamp(radius + amount, groundView ? 15 : 130, groundView ? 26 : 500);
+      placeCamera();
+    };
+
     const onPointerMove = (event: PointerEvent) => {
       if (!pointers.has(event.pointerId)) return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -514,7 +700,7 @@ export default function FranchisePrecinct3D({
         const points = [...pointers.values()];
         const nextDistance = distance(points[0]!, points[1]!);
         if (pinchDistance > 0) {
-          radius = MathUtils.clamp(radius + (pinchDistance - nextDistance) * 0.34, 130, 500);
+          zoom((pinchDistance - nextDistance) * (groundView ? 0.04 : 0.34));
         }
         pinchDistance = nextDistance;
         moved = true;
@@ -526,7 +712,7 @@ export default function FranchisePrecinct3D({
         const dy = event.clientY - previous.y;
         if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
         azimuth -= dx * 0.006;
-        polar = MathUtils.clamp(polar + dy * 0.005, 0.3, 1.38);
+        polar = MathUtils.clamp(polar + dy * 0.005, groundView ? 1.22 : 0.3, groundView ? 1.7 : 1.38);
         placeCamera();
       }
       previous = { x: event.clientX, y: event.clientY };
@@ -551,8 +737,7 @@ export default function FranchisePrecinct3D({
 
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
-      radius = MathUtils.clamp(radius + event.deltaY * 0.065, 130, 500);
-      placeCamera();
+      zoom(event.deltaY * (groundView ? 0.012 : 0.065));
     };
 
     canvas.addEventListener("pointerdown", onPointerDown);
@@ -566,36 +751,36 @@ export default function FranchisePrecinct3D({
       const height = canvas.clientHeight || 420;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
-      camera.updateProjectionMatrix();
+      placeCamera();
     };
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     resize();
 
-    let frame = 0;
-    const animate = () => {
-      frame = requestAnimationFrame(animate);
-      renderer.render(scene, camera);
-    };
-    animate();
-
     return () => {
-      cancelAnimationFrame(frame);
+      if (frame !== null) cancelAnimationFrame(frame);
       observer.disconnect();
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerup", onPointerUp);
       canvas.removeEventListener("pointercancel", onPointerUp);
       canvas.removeEventListener("wheel", onWheel);
+      const geometries = new Set<any>();
+      const sceneMaterials = new Set<any>([clubhouseBrick, facade]);
       scene.traverse((object: any) => {
-        object.geometry?.dispose?.();
-        if (Array.isArray(object.material)) {
-          object.material.forEach((material: any) => material.dispose?.());
-        } else {
-          object.material?.dispose?.();
-        }
+        if (object.geometry) geometries.add(object.geometry);
+        if (object.material) sceneMaterials.add(object.material);
+        if (object.isInstancedMesh) object.dispose();
       });
+      geometries.forEach(geometry => geometry.dispose());
+      sceneMaterials.forEach(material => material.dispose());
+      materials.dispose();
+      leaves.dispose();
+      clubhouseSign.dispose();
+      sky.dispose();
+      sun.shadow.dispose();
       renderer.dispose();
+      redrawRef.current = null;
       groupsRef.current = {};
       cameraPresetRef.current = null;
     };
@@ -609,34 +794,17 @@ export default function FranchisePrecinct3D({
         group.visible = true;
         continue;
       }
-      group.visible = true;
-      group.traverse((object: any) => {
-        if (!object.isMesh) return;
-        object.visible =
-          ownedNow ||
-          underConstruction.includes(id as PrecinctBuildingId) ||
-          object === group.userData.foundation ||
-          object === group.userData.podium;
-        if (object.material?.color) {
-          if (object === group.userData.body) {
-            object.material.color.set(
-              ownedNow
-                ? "#aeb9b1"
-                : underConstruction.includes(id as PrecinctBuildingId)
-                  ? "#9c9a72"
-                  : "#68736b"
-            );
-          }
-          if (object === group.userData.roof) {
-            object.material.color.set(
-              selectedNow ? "#c7ff00" : ownedNow ? "#303a37" : "#48534c"
-            );
-          }
-          object.material.needsUpdate = true;
-        }
-      });
-      group.scale.setScalar(selectedNow ? 1.025 : 1);
+      const construction = underConstruction.includes(id as PrecinctBuildingId);
+      const { foundation, podium, outline, body, bodyColor } = group.userData;
+      for (const object of group.children) {
+        object.visible = object === outline
+          ? selectedNow
+          : ownedNow || construction || object === foundation || object === podium;
+      }
+      body.material.color.copy(bodyColor);
+      if (construction && !ownedNow) body.material.color.lerp(new Color("#afa080"), 0.5);
     }
+    redrawRef.current?.();
   }, [selectedBuilding, owned, underConstruction]);
 
   return (
