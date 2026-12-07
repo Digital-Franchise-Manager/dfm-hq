@@ -1,7 +1,12 @@
 import {describe,it,expect} from "vitest";
-import {COLOUR_FAMILIES,SPORTING_PALETTES,COLOUR_ROLES,isHexColour,normaliseHexColour,colourContrast,readableInk} from "../../frontend/src/dfm/franchise-hq/colour-studio";
+import {FRANCHISE_COLOURS,COLOUR_FAMILIES,SPORTING_PALETTES,COLOUR_ROLES,isHexColour,normaliseHexColour,colourContrast,readableInk} from "../../frontend/src/dfm/franchise-hq/colour-studio";
 import {initialFranchiseDraft,validateFranchiseDraft,franchisePayload} from "../../frontend/src/dfm/franchise-hq/identity-policy";
 describe("franchise colour studio",()=>{
+ it("preserves the owner's 27 main colours in their specified order",()=>{
+  expect(FRANCHISE_COLOURS.map(c=>c.name)).toEqual(["Purple","Dark Purple","Burgundy","Dark Red","Blood Red","Red","Pink","Baby Pink","Light Orange","Dark Orange","Monaro Yellow","Yellow","Fluoro Yellow","Lime","Green","Emerald Green","Forrest Green","Midnight Blue","Navy Blue","Ocean Blue","Sapphire Blue","Sky Blue","Gun Metal Grey","Grey","Cream","White","Black"]);
+  expect(new Set(FRANCHISE_COLOURS.map(c=>c.hex)).size).toBe(27);
+  expect(FRANCHISE_COLOURS.every(c=>isHexColour(c.hex))).toBe(true);
+ });
  it("provides 96 distinct named colours in 12 families",()=>{
   const entries=COLOUR_FAMILIES.flatMap(f=>f.colours.map(c=>({name:c.name,hex:c.hex})));
   expect(COLOUR_FAMILIES).toHaveLength(12);expect(entries).toHaveLength(96);
