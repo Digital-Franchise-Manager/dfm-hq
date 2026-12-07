@@ -23,3 +23,6 @@
 .dfm-kit-preview{display:grid;justify-items:center;margin:12px 0;gap:6px}.dfm-kit-preview svg{width:min(100%,220px);height:auto}
 .dfm-contrast-note{font-size:12px}
 @media(max-width:360px){.dfm-swatch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.dfm-registration-steps{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;font-size:13px}.dfm-registration-steps li{padding:6px;border:1px solid #435044;border-radius:5px}.dfm-registration-steps li[aria-current=step]{border-color:#b5ee71;color:#b5ee71}
+.dfm-registration-logo{display:block;width:min(100%,180px);height:auto;margin:12px auto}.dfm-precinct-options{display:grid;gap:10px}.dfm-precinct-options button{display:grid;gap:6px;text-align:left;width:100%;margin:0}.dfm-precinct-options button[aria-pressed=true]{outline:2px solid #b5ee71;outline-offset:2px}.dfm-precinct-art svg{width:100%;height:auto;display:block}.dfm-precinct-brand{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:2px solid}.dfm-precinct-brand img{width:48px;height:48px;object-fit:contain}.dfm-franchise-identity input[type=checkbox]{width:20px;min-height:20px}
