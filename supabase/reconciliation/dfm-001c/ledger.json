@@ -1,0 +1,308 @@
+{
+  "source": "JARVIS supabase_migrations.schema_migrations, read-only snapshot",
+  "baseline_commit": "33bbb6a223ed1512a9f1e3f7816c106883613ea4",
+  "hash_method": "PostgreSQL md5(array_to_string(statements, newline)); integrity fingerprint, not a security signature",
+  "hosted": [
+    {
+      "version": "20261117024400",
+      "name": "create_franchises_and_public_profiles",
+      "statement_count": 1,
+      "sql_md5": "a094fd3d7a1cccc4570b42424d8e4c98",
+      "repository_status": "existing_version"
+    },
+    {
+      "version": "20261117194130",
+      "name": "security_baseline_lockdown",
+      "statement_count": 1,
+      "sql_md5": "b4992eb975f8d5736b830e47700201c3",
+      "repository_status": "existing_version"
+    },
+    {
+      "version": "20261117194151",
+      "name": "public_franchise_profiles_projection",
+      "statement_count": 1,
+      "sql_md5": "98981c7d028cbe4a63258ea44577743f",
+      "repository_status": "existing_version"
+    },
+    {
+      "version": "20261119171617",
+      "name": "create_private_drl_nrl_players_archive",
+      "statement_count": 1,
+      "sql_md5": "ac8dac13f4fa6cce4a923255f21d63c6",
+      "repository_status": "existing_version"
+    },
+    {
+      "version": "20261119184757",
+      "name": "split_drl_player_archive_by_season_and_add_master",
+      "statement_count": 1,
+      "sql_md5": "9a7e6134601a202452f2b6a459a276a0",
+      "repository_status": "existing_version"
+    },
+    {
+      "version": "20261119185151",
+      "name": "verify_cross_season_drl_player_identities",
+      "statement_count": 1,
+      "sql_md5": "a77e46c65c153345ddaa88cfa815e6de",
+      "repository_status": "existing_version"
+    },
+    {
+      "version": "20261119185251",
+      "name": "isolate_conflicting_player_identity_source_records",
+      "statement_count": 1,
+      "sql_md5": "3df3f72ed013d9f52416b1329832412d",
+      "repository_status": "existing_version"
+    },
+    {
+      "version": "20261125121936",
+      "name": "remove_photo_usage_rights_enforcement",
+      "statement_count": 1,
+      "sql_md5": "3de72afc8b7dec2ec1dd207f81082f33",
+      "repository_status": "existing_version"
+    },
+    {
+      "version": "20261129015834",
+      "name": "create_drl_archive_season_datasets",
+      "statement_count": 1,
+      "sql_md5": "3b2767ac82f59f67bd92d8fa66a247b5",
+      "repository_status": "existing_version"
+    },
+    {
+      "version": "20261201154949",
+      "name": "create_1998_nrl_player_season_archive",
+      "statement_count": 1,
+      "sql_md5": "5b5b0ae510a2ad5a7fbc8993b149fa8a",
+      "repository_status": "existing_version"
+    },
+    {
+      "version": "20261201163100",
+      "name": "create_historical_player_season_and_fantasy_positions",
+      "statement_count": 1,
+      "sql_md5": "486cdda58a4d038e8c130e2270ae77cb",
+      "repository_status": "existing_version"
+    },
+    {
+      "version": "20261204053906",
+      "name": "activate_drl_classic_draft_league_newsrooms",
+      "statement_count": 1,
+      "sql_md5": "e4a26eae47dfff6eb50f6fba444dcc00",
+      "repository_status": "existing_version_hosted_text_retained_for_comparison"
+    },
+    {
+      "version": "20261204054030",
+      "name": "lock_down_drl_private_schema_usage",
+      "statement_count": 1,
+      "sql_md5": "dca19b418481863bcfc6f02535c04099",
+      "repository_status": "existing_version_hosted_text_retained_for_comparison"
+    },
+    {
+      "version": "20261205184120",
+      "name": "dfm_universe_private_foundation",
+      "statement_count": 1,
+      "sql_md5": "2f06f290023db5db1e4c6ba82f8ced90",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205184242",
+      "name": "dfm_universe_fixtures_and_weather",
+      "statement_count": 1,
+      "sql_md5": "8e756229ec38a008551d26896553b2cc",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205184301",
+      "name": "dfm_universe_basic_match_and_vote",
+      "statement_count": 1,
+      "sql_md5": "7d8dd2c6dd5d24c565695b83bd2bcff6",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205185309",
+      "name": "dfm_universe_global_civilisation",
+      "statement_count": 1,
+      "sql_md5": "f094783ffdf9b541699990245f1b1d78",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205190657",
+      "name": "dfm_universe_v7_historical_engine",
+      "statement_count": 1,
+      "sql_md5": "258098a5f43258579ed4582f66b0751d",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205191112",
+      "name": "dfm_universe_creator_reset_pause",
+      "statement_count": 1,
+      "sql_md5": "dbab905761274b46ef7fbc263af84493",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205193824",
+      "name": "dfm_genesis_planetary_geography",
+      "statement_count": 1,
+      "sql_md5": "1bb14bba673e23cbcaa65192ebcba818",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205193926",
+      "name": "dfm_genesis_real_time_ratio",
+      "statement_count": 1,
+      "sql_md5": "e77168c29056ca3e7ba28422c2d436f6",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205194008",
+      "name": "dfm_genesis_creator_time_authority",
+      "statement_count": 1,
+      "sql_md5": "2c3765137d7017dfb147ec90657b90f1",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205194112",
+      "name": "dfm_genesis_demographics",
+      "statement_count": 1,
+      "sql_md5": "4b706bad662c43c84fd5669951fcccdf",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205194216",
+      "name": "dfm_genesis_continental_configuration",
+      "statement_count": 1,
+      "sql_md5": "de9b9db1b9e2e66466d861f2477e849c",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205194507",
+      "name": "dfm_genesis_natural_laws",
+      "statement_count": 1,
+      "sql_md5": "30aef8ab8bcb8c159bce4db4818eea22",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205194720",
+      "name": "dfm_genesis_resident_policy",
+      "statement_count": 1,
+      "sql_md5": "015d5ab786b5818704dba228bea7969a",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205194959",
+      "name": "dfm_genesis_civilisation_policy",
+      "statement_count": 1,
+      "sql_md5": "febdf9e7d9a559dcb21a0cc09466cae5",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205195145",
+      "name": "dfm_genesis_autonomy_policy",
+      "statement_count": 1,
+      "sql_md5": "b8fb0e5757ec31d72acb5d50eb3762b1",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205195513",
+      "name": "dfm_genesis_foundation_012",
+      "statement_count": 1,
+      "sql_md5": "4a6e5ec0284bed99fe488725f8ead82d",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205195834",
+      "name": "dfm_genesis_aggregate_millennium",
+      "statement_count": 1,
+      "sql_md5": "159dd52f2f8bc659d86c622dc37f8564",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205200044",
+      "name": "dfm_genesis_engine_prototypes",
+      "statement_count": 1,
+      "sql_md5": "761bcd0ff8ccc7cc9d040c744d1626b3",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205200303",
+      "name": "dfm_genesis_integrated_preview",
+      "statement_count": 1,
+      "sql_md5": "8e80a489bbb7376cccaea6ba3681d845",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205200411",
+      "name": "dfm_genesis_persistent_annual",
+      "statement_count": 1,
+      "sql_md5": "78660037da86b62fa2e47e6df33f5831",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205200455",
+      "name": "dfm_genesis_creator_time_security",
+      "statement_count": 1,
+      "sql_md5": "a701f522822a087007746f04fe8e0ba2",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205200557",
+      "name": "dfm_genesis_daily_guarded",
+      "statement_count": 1,
+      "sql_md5": "a3725cff91bf9da8d3a1603631b6ccce",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205200952",
+      "name": "dfm_genesis_daily_integration",
+      "statement_count": 1,
+      "sql_md5": "35b6293989a2fd33c0bda2dc6563161e",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205201048",
+      "name": "dfm_genesis_resident_identity_extension",
+      "statement_count": 1,
+      "sql_md5": "c8ccf034fe75277151b4693bf350efb5",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205201228",
+      "name": "dfm_genesis_cultural_autonomy",
+      "statement_count": 1,
+      "sql_md5": "b488c62a5a2b3907acbec104e5ead034",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205201349",
+      "name": "aion_private_reporting",
+      "statement_count": 1,
+      "sql_md5": "661fff848080c8a6cdbdb1da35ca7cce",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205201441",
+      "name": "aion_creator_enrollment",
+      "statement_count": 1,
+      "sql_md5": "8b22d38148d23fa87dcc25837ef2bb16",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205202204",
+      "name": "dfm_unified_login_rpc",
+      "statement_count": 1,
+      "sql_md5": "36339743277ac7e910940756e8d36641",
+      "repository_status": "historical_metadata_only"
+    },
+    {
+      "version": "20261205202526",
+      "name": "remove_abandoned_dfm_experiments",
+      "statement_count": 1,
+      "sql_md5": "1118c0d919e48bf9d0b214ec546af643",
+      "repository_status": "historical_metadata_only"
+    }
+  ],
+  "repository_only": [
+    "20261123090000",
+    "20261123100000",
+    "20261123120000",
+    "20261123130000"
+  ],
+  "prior_snapshot_baseline": "9ee8440964238ad8e238be630edf23faa7db3bf3"
+}

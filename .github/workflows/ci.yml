@@ -85,3 +85,38 @@ jobs:
         run: python -m unittest discover -s backend/dfm/sports/drl/nrl/extractor/tests -p "test_*.py"
       - name: Run NRL historical extractor and collector tests
         run: python -m unittest discover -s backend/dfm/sports/drl/nrl/extractors/tests -p "test_*.py"
+
+  database-recovery-proposals:
+    name: DFM-001C disposable database security tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dfm_recovery_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d dfm_recovery_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: dfm_recovery_test
+    steps:
+      - uses: actions/checkout@v7
+      - name: Exercise proposals against synthetic fixtures only
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/reconciliation/dfm-001c/test/fixture.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261117024400_create_franchises_and_public_profiles.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261117194151_public_franchise_profiles_projection.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/reconciliation/dfm-001c/proposed/franchise_field_permissions.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/reconciliation/dfm-001c/proposed/player_profile_read.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/reconciliation/dfm-001c/proposed/quarantine_photo_registration.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/reconciliation/dfm-001c/test/security.sql
