@@ -16,7 +16,7 @@ async function authenticatedRequest(expectedId:string,path:string,body?:unknown,
   const response=await fetch(new URL(path,supabaseBrowserConfig.url),{
     method:body===undefined?"GET":"POST",
     headers:{apikey:supabaseBrowserConfig.key,Authorization:"Bearer "+token,Accept:"application/json",...(body===undefined?{}:{"Content-Type":"application/json"})},
-    body:body===undefined?undefined:JSON.stringify(body),credentials:"omit",cache:"no-store",redirect:"error",signal
+    ...(body===undefined?{}:{body:JSON.stringify(body)}),credentials:"omit",cache:"no-store",redirect:"error",...(signal?{signal}:{})
   });
   if(!response.ok) throw new Error("Franchise service unavailable or request denied");
   return response.json() as Promise<unknown>;

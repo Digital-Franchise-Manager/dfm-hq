@@ -23,7 +23,7 @@ export default function DFMExperience({ onEnterDigitalRugbyLeague, initialPage, 
   const [coachRound, setCoachRound] = useState("1");
   const [marketCategory, setMarketCategory] = useState("Franchise-to-Franchise");
   const navigate = (next: Page) => { if (next === "Digital Rugby League") { setMenuOpen(false); onEnterDigitalRugbyLeague(); return; } if (next === "Franchise HQ") { setMenuOpen(false); if (onEnterFranchiseHQ) onEnterFranchiseHQ(); else setPage("Club Management"); return; } setPage(next); setMenuOpen(false); if (next === "Classic Cup" || next === "Draft Premiership") setCompetitionTab("Competition Overview"); };
-  if (page === "Club Management") return <FranchiseDevelopment onBack={onExit ?? (() => navigate("HQ Overview"))} onEnterIdentity={onEnterFranchiseIdentity}/>;
+  if (page === "Club Management") return <FranchiseDevelopment onBack={onExit ?? (() => navigate("HQ Overview"))} {...(onEnterFranchiseIdentity?{onEnterIdentity:onEnterFranchiseIdentity}:{})}/>;
   const descriptions: Record<Page, string> = {
     "Competition": "Your competition hub for Digital Franchise Manager.",
     "Coach's Box": "Franchise coaching communication and discussion.",
