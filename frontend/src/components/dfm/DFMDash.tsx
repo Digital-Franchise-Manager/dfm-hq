@@ -8,6 +8,8 @@ type DashView =
   | "System" | "Display" | "Sound" | "Usage" | "Privacy" | "Account";
 
 type Props = {
+  accountLabel: string;
+  onEnterAccount: () => void;
   onEnterNewsroom: () => void;
   onEnterClassicCup: () => void;
   onEnterDraftPremiership: () => void;
@@ -30,7 +32,7 @@ function DrawerGroup({ title, count, children }: { title: string; count?: boolea
   </section>;
 }
 
-export default function DFMDash({ onEnterNewsroom, onEnterClassicCup, onEnterDraftPremiership, onEnterFranchiseHQ, onEnterDigitalRugbyLeague, onEnterDigitalRugbyLeagueWomens }: Props) {
+export default function DFMDash({ accountLabel, onEnterAccount, onEnterNewsroom, onEnterClassicCup, onEnterDraftPremiership, onEnterFranchiseHQ, onEnterDigitalRugbyLeague, onEnterDigitalRugbyLeagueWomens }: Props) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [view, setView] = useState<DashView | "Dash">("Dash");
   const [touchStart, setTouchStart] = useState<{x:number;y:number} | null>(null);
@@ -67,6 +69,7 @@ export default function DFMDash({ onEnterNewsroom, onEnterClassicCup, onEnterDra
   };
 
   const activate = (item: DashView) => {
+    if (item === "Account") { closeDrawer(); onEnterAccount(); return; }
     if (item === "DFM HQ") { choose("Dash"); return; }
     if (item === "DRL HQ") { closeDrawer(); onEnterDigitalRugbyLeague(); return; }
     if (item === "DRLW HQ" || item === "DRLW Classic" || item === "DRLW Draft") { closeDrawer(); onEnterDigitalRugbyLeagueWomens(); return; }
@@ -113,7 +116,7 @@ export default function DFMDash({ onEnterNewsroom, onEnterClassicCup, onEnterDra
     <header className="dfmd-header">
       <button className="dfmd-menu-button" type="button" aria-label="Open navigation menu" aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}><span/><span/><span/></button>
       <button className="dfmd-brand" type="button" onClick={() => choose("Dash")} aria-label="DFM Dash home"><strong>DFM</strong><span>DIGITAL FRANCHISE MANAGER</span></button>
-      <div className="dfmd-header-right"><span className="dfmd-status-dot"/> <span>HEADQUARTERS</span></div>
+      <div className="dfmd-header-right"><button type="button" className="dfmd-account-link" onClick={onEnterAccount}>{accountLabel}</button></div>
     </header>
 
     {drawerOpen && <button className="dfmd-scrim" aria-label="Close navigation menu" onClick={closeDrawer}/>}
@@ -137,7 +140,7 @@ export default function DFMDash({ onEnterNewsroom, onEnterClassicCup, onEnterDra
           {settingsItems.map(item => <button className="dfmd-nav-item" key={item} onClick={() => activate(item)}><span>{item}</span></button>)}
         </DrawerGroup>
       </nav>
-      <button className="dfmd-logout" type="button" disabled title="Account authentication is not connected">LOG OUT <small>UNAVAILABLE</small></button>
+      <button className="dfmd-logout" type="button" onClick={() => { closeDrawer(); onEnterAccount(); }}>ACCOUNT / SIGN OUT</button>
     </aside>
 
     <div className="dfmd-content">
