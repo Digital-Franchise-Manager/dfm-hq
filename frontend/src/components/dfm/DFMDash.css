@@ -72,3 +72,6 @@
 .dfm-hub-return{min-height:44px;padding:8px 10px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:6px;white-space:nowrap;font:inherit;cursor:pointer}
 
 .dfmd-account-link{min-height:44px;padding:8px 12px;background:#152017;color:inherit;border:1px solid currentColor;border-radius:5px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+
+@media(min-width:560px){.dfmd-destination-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dfmd-destination-list .dfmd-destination{min-height:128px}

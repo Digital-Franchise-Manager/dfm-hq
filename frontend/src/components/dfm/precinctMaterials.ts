@@ -122,21 +122,21 @@ export function createPrecinctSky() {
   return sky;
 }
 
-export function createClubhouseSign() {
+export function createClubhouseSign(name="CLUBHOUSE", primary="#303a33", secondary="#818870") {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 128;
   const context = canvas.getContext("2d")!;
-  context.fillStyle = "#303a33";
+  context.fillStyle = primary;
   context.fillRect(0, 0, 512, 128);
-  context.strokeStyle = "#818870";
+  context.strokeStyle = secondary;
   context.lineWidth = 3;
   context.strokeRect(10, 10, 492, 108);
   context.fillStyle = "#eee9d7";
   context.font = "bold 46px sans-serif";
   context.textAlign = "center";
   context.textBaseline = "middle";
-  context.fillText("CLUBHOUSE", 256, 66);
+  context.fillText(name.toUpperCase(), 256, 66, 476);
   const sign = new CanvasTexture(canvas);
   sign.colorSpace = SRGBColorSpace;
   return sign;
