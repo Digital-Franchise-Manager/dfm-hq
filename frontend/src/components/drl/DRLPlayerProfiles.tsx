@@ -57,7 +57,7 @@ function ClassicCardStatistics({ player }: { player: PlayerProfile }) {
     </div>)}
   </dl>;
 }
-function PlayerCardCollection({ player, role }: { player: PlayerProfile; role?: PlayerCardRole }) {
+function PlayerCardCollection({ player, role }: { player: PlayerProfile; role?: PlayerCardRole | undefined }) {
   const careerVerified = player.career_appearances !== null && player.career_appearances !== undefined;
   const earned = careerVerified
     ? milestoneCards.filter((card) => player.career_appearances! >= card.minimum)
