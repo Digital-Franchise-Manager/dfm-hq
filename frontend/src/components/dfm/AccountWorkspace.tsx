@@ -79,8 +79,8 @@ export default function AccountWorkspace({page,state,onNavigate,onRetry,onRecove
        verified && !canReset && page!=="resetPassword" ? <>
          <p role="status">Signed in — identity verified by Supabase Auth.</p>
          <dl><dt>Email</dt><dd>{state.user.email ?? "Not supplied"}</dd><dt>Account creation</dt><dd>{state.user.created_at ? new Date(state.user.created_at).toLocaleDateString("en-AU") : "Not supplied"}</dd></dl>
-         <p>Franchise ownership, profile editing and game progression are not connected by this account foundation.</p>
-         <button type="button" disabled={busy} onClick={()=>onNavigate("franchiseCreate")}>My franchise identity</button>
+         <p>Continue to franchise identity after verification. Establishment and gameplay persistence remain subject to release approval.</p>
+         <button type="button" disabled={busy} onClick={()=>onNavigate("franchiseCreate")}>{page==="register"||page==="authCallback"?"Continue registration — franchise identity":"My franchise identity"}</button>
          <button type="button" disabled={busy} onClick={checkGateway}>Verify DFM API session</button>
          <button type="button" disabled={busy} onClick={signOut}>Sign out of this device</button>
        </> : formPage ? <form onSubmit={submit}>
