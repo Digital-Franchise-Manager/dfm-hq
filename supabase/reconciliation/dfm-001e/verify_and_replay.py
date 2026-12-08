@@ -30,7 +30,7 @@ def verify():
     retired = set(hosted) - repo_versions
     unapplied = repo_versions - set(hosted)
     plan = m["candidate_plan"]
-    if len(hosted) != 42 or len(shared) != 13 or len(retired) != 29 or len(unapplied) != 4:
+    if len(hosted) != 44 or len(shared) != 15 or len(retired) != 29 or len(unapplied) != 4:
         raise SystemExit("Migration classification changed; review required")
     if [x["version"] for x in plan] != sorted(shared):
         raise SystemExit("Candidate must include shared versions once, in order")
@@ -52,7 +52,7 @@ def verify():
             raise SystemExit(f"Candidate input integrity mismatch: {x['version']}")
     if m["release_gate"] != "BLOCKED":
         raise SystemExit("Unapproved canonical release gate change")
-    print("Verified 17 canonical paths, 42 hosted entries, 13 ordered candidate steps, 29 retired and 4 unapplied versions.")
+    print("Verified 19 canonical paths, 44 hosted entries, 15 ordered candidate steps, 29 retired and 4 unapplied versions.")
     return plan
 
 def main():
