@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../utils/supabaseClient";
 import "./DRLPlayerProfiles.css";
+import { classicCardCells, type ClassicCardMetrics } from "./classic-card-metrics";
 
 type PlayerStats = {
   appearances: number | null; tries: number | null; try_assists: number | null;
@@ -16,6 +17,8 @@ type PlayerProfile = {
   career_appearances: number | null;
   achievement_cards: AchievementCardCode[];
   stats: PlayerStats | null;
+  // Optional future authenticated fantasy feed; unavailable fields stay blank.
+  classic_card_metrics?: ClassicCardMetrics | null;
 };
 type PlayerFeed = { season: number; players: PlayerProfile[]; source_status: "connected" | "unavailable" };
 type SortKey = "points" | "tries" | "try_assists" | "tackles" | "metres_gained" | "line_breaks" | "appearances";
@@ -43,6 +46,15 @@ const achievementCardDetails: Record<AchievementCardCode, { label: string; class
 function displayStat(value: number | null | undefined, suffix = ""): string {
   return value === null || value === undefined ? "Not supplied" : `${value.toLocaleString()}${suffix}`;
 }
+function ClassicCardStatistics({ player }: { player: PlayerProfile }) {
+  const cells = classicCardCells(player.classic_card_metrics, player.stats?.appearances);
+  return <dl className="drl-classic-card-stats" aria-label="DRL Classic player statistics">
+    {cells.map(({ code, label, value, tone }) => <div className="drl-classic-card-stat" key={code}>
+      <dt title={label} aria-label={label}>{code}</dt>
+      <dd className={`drl-stat-${tone}`} aria-label={value === "—" ? "Not available" : undefined}>{value}</dd>
+    </div>)}
+  </dl>;
+}
 function PlayerCardCollection({ player }: { player: PlayerProfile }) {
   const careerVerified = player.career_appearances !== null && player.career_appearances !== undefined;
   const earned = careerVerified
@@ -58,8 +70,10 @@ function PlayerCardCollection({ player }: { player: PlayerProfile }) {
     <div className="drl-player-card-grid">
       {cards.map((card) => <article key={card.code} className={`drl-milestone-card ${card.className}`}>
         <span className="drl-card-mark">DRL</span><strong>{card.label}</strong><small>{card.code === "white" || card.code === "mint" || card.code === "neon-lime" || card.code === "emerald" || card.code === "platinum" ? "CAREER MILESTONE" : "ACHIEVEMENT CARD"}</small>
+        <ClassicCardStatistics player={player} />
       </article>)}
     </div>
+    {cards.length > 0 && <p className="drl-card-pending">— means fantasy statistics are not available from the connected feed. GP may use verified season appearances.</p>}
     {careerVerified && cards.length === 0 && <p className="drl-card-pending">No verified milestone or achievement cards have been awarded.</p>}
   </section>;
 }
