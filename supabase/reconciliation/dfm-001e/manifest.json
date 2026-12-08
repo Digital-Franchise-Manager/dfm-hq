@@ -1,7 +1,7 @@
 {
   "baseline_commit": "da1d8f15b4d9898906859d519cbdd04edec72957",
   "release_gate": "BLOCKED",
-  "notes": "Historical SQL remains authoritative in hosted ledger; no migration repair. Retired statements intentionally not copied to public GitHub. Fingerprints use MD5 for comparison, not cryptographic authentication.",
+  "notes": "Historical SQL remains authoritative in hosted ledger; no migration repair. Retired statements intentionally not copied to public GitHub. Fingerprints use MD5 for comparison, not cryptographic authentication. December 8 reconciliation: both independently applied player-card metadata migrations match hosted SQL after outer whitespace trimming. The logo migration is included unchanged from draft PR #82; no image assets or rights clearance are added. Canonical release remains BLOCKED.",
   "canonical_files": [
     {
       "version": "20261117024400",
@@ -87,6 +87,16 @@
       "version": "20261204054030",
       "path": "supabase/migrations/20261204054030_lock_down_drl_private_schema_usage.sql",
       "blob_sha": "533154178502a28241aa55818d010850a61268f1"
+    },
+    {
+      "version": "20261208090929",
+      "path": "supabase/migrations/20261208090929_drl_team_logo_catalog.sql",
+      "blob_sha": "e1899866e2b5fef72d0c5ebad4194987147f6967"
+    },
+    {
+      "version": "20261208092335",
+      "path": "supabase/migrations/20261208092335_drl_player_card_role_definitions.sql",
+      "blob_sha": "1a9fdc1fe28b121716f1685854ff0b673b5071cf"
     }
   ],
   "hosted_versions": [
@@ -845,6 +855,42 @@
       "repository_path": null,
       "archived_exact_sql": null,
       "replay_action": "exclude_retired"
+    },
+    {
+      "version": "20261208090929",
+      "name": "drl_team_logo_catalog",
+      "statement_count": 1,
+      "sql_md5": "f08be0f9c9eda39707e6b1cc0457b77b",
+      "trimmed_md5": "deac10720889d886e6e72c4c6ab69dcd",
+      "text_length": 12581,
+      "uuid_literal": false,
+      "email_like": false,
+      "secret_like": false,
+      "dml": true,
+      "auth_reference": false,
+      "drop_statement": false,
+      "status": "shared_trimmed_text_match",
+      "repository_path": "supabase/migrations/20261208090929_drl_team_logo_catalog.sql",
+      "archived_exact_sql": null,
+      "replay_action": "include_candidate"
+    },
+    {
+      "version": "20261208092335",
+      "name": "drl_player_card_role_definitions",
+      "statement_count": 1,
+      "sql_md5": "dae5b4b0853d11a9eb3c5e70ddf900cf",
+      "trimmed_md5": "7d7e94c5e473a576632a07c49ebd0639",
+      "text_length": 1430,
+      "uuid_literal": false,
+      "email_like": false,
+      "secret_like": false,
+      "dml": true,
+      "auth_reference": false,
+      "drop_statement": false,
+      "status": "shared_trimmed_text_match",
+      "repository_path": "supabase/migrations/20261208092335_drl_player_card_role_definitions.sql",
+      "archived_exact_sql": null,
+      "replay_action": "include_candidate"
     }
   ],
   "repository_only": [
@@ -951,6 +997,18 @@
       "path": "supabase/reconciliation/dfm-001c/historical/20261204054030_lock_down_drl_private_schema_usage.sql",
       "mode": "exact_hosted_text",
       "expected_hash": "dca19b418481863bcfc6f02535c04099"
+    },
+    {
+      "version": "20261208090929",
+      "path": "supabase/migrations/20261208090929_drl_team_logo_catalog.sql",
+      "mode": "trimmed_text_match",
+      "expected_hash": "deac10720889d886e6e72c4c6ab69dcd"
+    },
+    {
+      "version": "20261208092335",
+      "path": "supabase/migrations/20261208092335_drl_player_card_role_definitions.sql",
+      "mode": "trimmed_text_match",
+      "expected_hash": "7d7e94c5e473a576632a07c49ebd0639"
     }
   ]
 }

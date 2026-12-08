@@ -3,6 +3,7 @@
   "main": "./src/worker.ts",
   "compatibility_date": "2026-11-20",
   "keep_vars": true,
+  "previews": {},
   "vars": {
     "ALLOWED_ORIGIN": "https://digitalfranchisemanager.com,https://drl.digitalfranchisemanager.com"
   },

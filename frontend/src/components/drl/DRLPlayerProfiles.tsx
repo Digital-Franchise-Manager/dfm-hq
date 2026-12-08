@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../utils/supabaseClient";
 import "./DRLPlayerProfiles.css";
+import { PlayerCardRoleBadge } from "./PlayerCardRoleBadge";
+import type { PlayerCardRole } from "./player-card-role";
 import { classicCardCells, type ClassicCardMetrics } from "./classic-card-metrics";
 
 type PlayerStats = {
@@ -55,7 +57,7 @@ function ClassicCardStatistics({ player }: { player: PlayerProfile }) {
     </div>)}
   </dl>;
 }
-function PlayerCardCollection({ player }: { player: PlayerProfile }) {
+function PlayerCardCollection({ player, role }: { player: PlayerProfile; role?: PlayerCardRole | undefined }) {
   const careerVerified = player.career_appearances !== null && player.career_appearances !== undefined;
   const earned = careerVerified
     ? milestoneCards.filter((card) => player.career_appearances! >= card.minimum)
@@ -69,7 +71,7 @@ function PlayerCardCollection({ player }: { player: PlayerProfile }) {
     {!careerVerified && <p className="drl-card-pending">Career appearance records have not been verified. Career milestone cards are withheld; independently verified achievement cards remain displayed.</p>}
     <div className="drl-player-card-grid">
       {cards.map((card) => <article key={card.code} className={`drl-milestone-card ${card.className}`}>
-        <span className="drl-card-mark">DRL</span><strong>{card.label}</strong><small>{card.code === "white" || card.code === "mint" || card.code === "neon-lime" || card.code === "emerald" || card.code === "platinum" ? "CAREER MILESTONE" : "ACHIEVEMENT CARD"}</small>
+        <span className="drl-card-mark">DRL</span><div className="drl-role-name"><strong>{player.first_name} {player.last_name}</strong><PlayerCardRoleBadge role={role} /></div><strong>{card.label}</strong><small>{card.code === "white" || card.code === "mint" || card.code === "neon-lime" || card.code === "emerald" || card.code === "platinum" ? "CAREER MILESTONE" : "ACHIEVEMENT CARD"}</small>
         <ClassicCardStatistics player={player} />
       </article>)}
     </div>
@@ -82,7 +84,8 @@ function ActionPhoto({ player, compact = false }: { player: PlayerProfile; compa
     ? <img className={compact ? "drl-player-action-photo compact" : "drl-player-action-photo"} src={player.photo_url} alt={player.photo_alt ?? `${player.first_name} ${player.last_name} in ${player.team_name ?? "club"} colours during match play`} loading="lazy" />
     : <div className={compact ? "drl-player-photo-fallback compact" : "drl-player-photo-fallback"} aria-label="Verified current-club action photo pending review"><span>PHOTO<br/>PENDING</span></div>;
 }
-export default function DRLPlayerProfiles() {
+// Role context must come from the authenticated, active round squad, not the public player feed.
+export default function DRLPlayerProfiles({ squadRoles }: { squadRoles?: Readonly<Record<number, PlayerCardRole>> } = {}) {
   const [season, setSeason] = useState("2026");
   const [players, setPlayers] = useState<PlayerProfile[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -162,7 +165,7 @@ export default function DRLPlayerProfiles() {
           <div className="drl-player-profile-head"><ActionPhoto player={selected} />
             <div><span>2026 NRL PLAYER PROFILE</span><h2>{selected.first_name} {selected.last_name}</h2><p>{selected.team_name ?? "Current club not verified"} · {selected.position ?? "Position not supplied"}</p></div>
           </div>
-          <PlayerCardCollection player={selected} />
+          <PlayerCardCollection player={selected} role={squadRoles?.[selected.drl_player_id]} />
           <div className="drl-player-stat-grid">{statLabels.map((stat) => <article key={stat.key}><span>{stat.label}</span><strong>{displayStat(selected.stats?.[stat.key], stat.suffix)}</strong></article>)}</div>
         </> : <div className="drl-player-empty"><strong>SELECT A PLAYER</strong><p>Choose a player to view their season profile, card collection and verified statistics.</p></div>}
       </aside>

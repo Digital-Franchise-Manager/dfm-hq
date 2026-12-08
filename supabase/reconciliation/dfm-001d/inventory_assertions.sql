@@ -20,6 +20,8 @@ DECLARE actual text[]; expected text[] := ARRAY[
   'dfm_private.drl_nrl_players_2024',
   'dfm_private.drl_nrl_players_2026',
   'dfm_private.drl_nrl_players_legacy_archive',
+  'dfm_private.drl_player_card_role_definitions',
+  'dfm_private.drl_team_logo_catalog',
   'drl_archive.season_datasets',
   'public.franchise_public_profiles',
   'public.franchises'
@@ -41,6 +43,15 @@ BEGIN
      OR has_schema_privilege('anon','drl_archive','USAGE')
      OR has_schema_privilege('authenticated','drl_archive','USAGE') THEN
     RAISE EXCEPTION 'private schema access mismatch';
+  END IF;
+  IF (SELECT count(*) FROM dfm_private.drl_player_card_role_definitions) <> 3
+     OR (SELECT count(*) FROM dfm_private.drl_team_logo_catalog) <> 42
+     OR EXISTS (SELECT 1 FROM dfm_private.drl_team_logo_catalog WHERE asset_status <> 'source_identified' OR rights_status <> 'unverified')
+     OR has_table_privilege('anon','dfm_private.drl_player_card_role_definitions','SELECT')
+     OR has_table_privilege('authenticated','dfm_private.drl_player_card_role_definitions','SELECT')
+     OR has_table_privilege('anon','dfm_private.drl_team_logo_catalog','SELECT')
+     OR has_table_privilege('authenticated','dfm_private.drl_team_logo_catalog','SELECT') THEN
+    RAISE EXCEPTION 'player-card metadata inventory or access mismatch';
   END IF;
   IF to_regprocedure('public.drl_nrl_player_profiles_read(smallint)') IS NOT NULL THEN
     RAISE EXCEPTION 'unexpected pre-existing profile RPC';
