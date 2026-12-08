@@ -124,7 +124,7 @@ export default function DFMDash({ accountLabel, onEnterAccount, onEnterNewsroom,
       <div className="dfmd-drawer-head"><div><strong>DFM</strong><span>HEADQUARTERS MENU</span></div><button type="button" onClick={closeDrawer} aria-label="Close navigation">×</button></div>
       <nav className="dfmd-drawer-scroll">
         <DrawerGroup title="HEADQUARTERS" count>
-          <button type="button" className="dfmd-nav-item" onClick={() => { closeDrawer(); onEnterNewsroom(); }}>Newsroom</button>
+          <button type="button" className="dfmd-nav-item" onClick={() => { closeDrawer(); onEnterNewsroom(); }}>DFM News</button>
           <button type="button" className="dfmd-nav-item" onClick={() => { closeDrawer(); onEnterFranchiseHQ(); }}>Franchise HQ</button>
           {(["DFM HQ", "[LEAGUE NAME] HQ", "DRL HQ", "DRLW HQ"] as DashView[]).map(item => <button className="dfmd-nav-item" key={item} onClick={() => activate(item)}><span>{item}</span><NotificationMark/></button>)}
         </DrawerGroup>
@@ -150,28 +150,11 @@ export default function DFMDash({ accountLabel, onEnterAccount, onEnterNewsroom,
           <div className="dfmd-welcome-mark" aria-hidden="true"><span>DFM</span><i/></div>
         </section>
 
-        <section className="dfmd-rank-card" aria-label="User rank">
-          <div className="dfmd-rank-icon">01</div>
-          <div className="dfmd-rank-copy"><span>USER RANK</span><strong>RANK DATA NOT CONNECTED</strong><small>Your franchise rank and progression will appear here.</small></div>
-          <span className="dfmd-card-arrow">↗</span>
-        </section>
-
         <section className="dfmd-destination-list" aria-label="DFM Dash destinations">
-          <button type="button" className="dfmd-destination" onClick={onEnterNewsroom}><span className="dfmd-destination-index">01 / PLATFORM MEDIA</span><strong>NEWSROOM</strong><small>Platform announcements; publication feed not connected.</small><b>OPEN NEWSROOM ↗</b></button>
-          <button className="dfmd-destination dfmd-franchise" onClick={onEnterFranchiseHQ}>
-            <span className="dfmd-destination-index">02 / YOUR ORGANISATION</span><strong>FRANCHISE HQ</strong><small>Explore the existing local development preview. Live franchise ownership and balances are not connected.</small><b>ENTER HEADQUARTERS ↗</b>
-          </button>
-          <button className="dfmd-destination dfmd-drl" onClick={onEnterDigitalRugbyLeague}>
-            <span className="dfmd-destination-index">03 / MEN'S COMPETITION</span><strong>DIGITAL RUGBY LEAGUE</strong><small>Enter the men's rugby league environment.</small><b>ENTER DRL ↗</b>
-          </button>
-          <button type="button" className="dfmd-destination dfmd-drl" onClick={onEnterClassicCup}><span className="dfmd-destination-index">MVP / SALARY-CAP FANTASY</span><strong>DRL CLASSIC CUP</strong><small>Existing competition workspace. Live roster, scoring and progression require secured services.</small><b>OPEN CLASSIC CUP ↗</b></button>
-          <button type="button" className="dfmd-destination" onClick={onEnterDraftPremiership}><span className="dfmd-destination-index">DEFERRED / ARCHIVE PREVIEW</span><strong>DRL DRAFT PREMIERSHIP</strong><small>Existing Draft archive and foundation retained; live gameplay deferred.</small><b>OPEN DRAFT PREVIEW ↗</b></button>
-          <button className="dfmd-destination dfmd-drlw" onClick={onEnterDigitalRugbyLeagueWomens}>
-            <span className="dfmd-destination-index">DEFERRED / WOMEN’S COMPETITION</span><strong>DIGITAL RUGBY LEAGUE WOMEN'S</strong><small>Independent women's competition foundation preview; gameplay deferred.</small><b>ENTER DRLW ↗</b>
-          </button>
-          <button className="dfmd-destination dfmd-community" onClick={() => choose("Coaches Lounge")}>
-            <span className="dfmd-destination-index">05 / COMMUNITY</span><strong>COACHES LOUNGE</strong><small>Connect with other franchise owners and coaches.</small><b>OPEN COMMUNITY ↗</b>
-          </button>
+          <button type="button" className="dfmd-destination" onClick={onEnterNewsroom}><strong>DFM News</strong><small>Platform announcements and updates.</small><b>OPEN NEWS ↗</b></button>
+          <button type="button" className="dfmd-destination dfmd-franchise" onClick={onEnterFranchiseHQ}><strong>Franchise HQ</strong><small>Manage your sporting organisation and precinct.</small><b>ENTER HQ ↗</b></button>
+          <button type="button" className="dfmd-destination dfmd-drl" onClick={onEnterDigitalRugbyLeague}><strong>DRL</strong><small>Digital Rugby League · Classic Cup and Draft Premiership.</small><b>ENTER DRL ↗</b></button>
+          <button type="button" className="dfmd-destination dfmd-drlw" onClick={onEnterDigitalRugbyLeagueWomens}><strong>DRLW</strong><small>Digital Rugby League Women's · foundation preview.</small><b>ENTER DRLW ↗</b></button>
         </section>
         <p className="dfmd-footnote">DFM PLATFORM · LIVE ACCOUNT AND COMPETITION SERVICES WILL DISPLAY VERIFIED INFORMATION WHEN CONNECTED</p>
       </> : renderView()}

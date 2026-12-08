@@ -1,6 +1,7 @@
 declare module "three" {
   export const ACESFilmicToneMapping: any;
   export const BoxGeometry: any;
+  export const BufferGeometry: any;
   export const CanvasTexture: any;
   export const Color: any;
   export const ConeGeometry: any;
