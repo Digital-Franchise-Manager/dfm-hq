@@ -197,3 +197,14 @@
 
 .fd-staff-list article button{margin-top:10px;min-height:32px;padding:7px 9px;border:1px solid #c7ff0066;background:#c7ff000c;color:#c7ff00;font-size:7px;font-weight:900;letter-spacing:.08em}
 .fd-staff-list article button:disabled{border-color:#ffffff20;background:#ffffff06;color:#7f897b;opacity:1}
+
+/* Supplementary accessible navigation; visual precinct remains mounted. */
+.fd-sitemap{display:grid;gap:10px;margin:0 0 18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.fd-sitemap section,.fd-sitemap-detail{padding:12px;border:1px solid #ffffff26;background:#10140f;min-width:0}
+.fd-sitemap h2,.fd-sitemap-detail h2{margin:0 0 8px;color:#e5ebde;font-size:14px}
+.fd-sitemap section>div{display:flex;flex-wrap:wrap;gap:6px}
+.fd-sitemap button,.fd-sitemap-detail a{min-height:44px;padding:8px 10px;border:1px solid #ffffff30;background:#11160f;color:#eef3e8;font:inherit;font-size:12px;border-radius:4px}
+.fd-sitemap button[aria-pressed="true"]{border-color:#c7ff00;color:#c7ff00}
+.fd-sitemap button:focus-visible,.fd-sitemap-detail a:focus-visible{outline:2px solid #c7ff00;outline-offset:2px}
+.fd-sitemap-detail{margin-bottom:18px}.fd-sitemap-detail p{font-size:13px;line-height:1.6;color:#b9c0b4}.fd-sitemap-detail span{display:block;color:#c7ff00;font-size:10px}.fd-sitemap-detail a{display:inline-flex;align-items:center;margin-top:10px}
+#franchise-building,#franchise-facilities{scroll-margin-top:90px}

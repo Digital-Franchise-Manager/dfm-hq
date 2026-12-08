@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { AwardsPanel } from "./core/awards_engine";
+import { CLASSIC_LEAGUE_TABS, LEAGUE_STANDINGS, type ClassicLeagueTab, type LeagueStanding } from "../../../src/dfm/navigation/sitemap";
 import { LeagueLadderPanel, OverallRankingsPanel, type RankingScope } from "./core/ladder_engine";
 import { LockoutNotice } from "./core/lockout_engine";
 import { ClassicCupNewsroomPanel, LeagueNewsPanel } from "./core/newsroom";
@@ -8,23 +8,18 @@ import { MarketplacePanel, TradeStatus } from "./core/trade_engine";
 import { listDrlLeagues, type DrlLeagueSummary } from "../../../src/utils/drlNewsroomClient";
 import "./DRLClassicCup.css";
 
-type Screen = "dashboard" | "newsroom" | "roster" | "marketplace" | "rankings" | "leagues" | "active-leagues" | "create-league" | "join-leagues" | "league";
-type LeagueTab = "news" | "chatroom" | "roster" | "fixture" | "ladder" | "marketplace";
+type Screen = "dashboard" | "newsroom" | "roster" | "marketplace" | "rankings" | "leagues" | "active-leagues" | "create-league" | "join-leagues" | "league" | "setup-league" | "public-leagues";
+type LeagueTab = ClassicLeagueTab;
 
 type Props = { onExit: () => void };
 
-const leagueTabs: { id: LeagueTab; label: string }[] = [
-  { id: "news", label: "League News" },
-  { id: "chatroom", label: "Chatroom (Coaches Box)" },
-  { id: "roster", label: "Roster" },
-  { id: "fixture", label: "Fixture" },
-  { id: "ladder", label: "Ladder" },
-  { id: "marketplace", label: "Marketplace" }
-];
+const leagueTabs = CLASSIC_LEAGUE_TABS;
 
 export default function DRLClassicCup({ onExit }: Props) {
   const [screen, setScreen] = useState<Screen>("dashboard");
   const [leagueTab, setLeagueTab] = useState<LeagueTab>("news");
+  const [standing, setStanding] = useState<LeagueStanding>("league");
+  const [privacy, setPrivacy] = useState<"private" | "public">("private");
   const [rankingScope, setRankingScope] = useState<RankingScope>("AUS");
   const [leagueName, setLeagueName] = useState("");
   const [joinCode, setJoinCode] = useState("");
@@ -39,11 +34,13 @@ export default function DRLClassicCup({ onExit }: Props) {
   const fixtureSwipeProps = { onTouchStart: (event: React.TouchEvent<HTMLElement>) => setFixtureTouchStart(event.touches[0]?.clientX ?? null), onTouchEnd: (event: React.TouchEvent<HTMLElement>) => { if (fixtureTouchStart === null) return; const delta = (event.changedTouches[0]?.clientX ?? fixtureTouchStart) - fixtureTouchStart; if (Math.abs(delta) > 55) setFixtureRound((round) => Math.max(1, Math.min(30, round + (delta < 0 ? 1 : -1)))); setFixtureTouchStart(null); } };
 
   const navigate = (next: Screen) => { setNotice(""); setScreen(next); };
-  const openLeague = (league: DrlLeagueSummary) => { setSelectedLeague(league); setLeagueTab("news"); navigate("league"); };
+  const openLeague = (league: DrlLeagueSummary) => { setSelectedLeague(league); setLeagueTab("news"); setStanding("league"); navigate("league"); };
 
   useEffect(() => {
     if (screen !== "active-leagues") return;
     let cancelled = false;
+    setActiveLeagues([]);
+    setSelectedLeague(null);
     setLoadingLeagues(true);
     setLeagueLoadError("");
     listDrlLeagues("classic").then((leagues) => {
@@ -58,7 +55,9 @@ export default function DRLClassicCup({ onExit }: Props) {
   const goBack = () => {
     if (screen === "dashboard") { onExit(); return; }
     if (screen === "active-leagues" || screen === "create-league" || screen === "join-leagues") { navigate("leagues"); return; }
-    if (screen === "league") { navigate("active-leagues"); return; }
+    if (screen === "setup-league") { navigate("create-league"); return; }
+    if (screen === "public-leagues") { navigate("join-leagues"); return; }
+    if (screen === "league") { setSelectedLeague(null); navigate("active-leagues"); return; }
     navigate("dashboard");
   };
 
@@ -102,22 +101,28 @@ export default function DRLClassicCup({ onExit }: Props) {
       {loadingLeagues && <div className="drlcc-empty"><strong>LOADING CLASSIC LEAGUES</strong><p>Checking your authenticated league memberships.</p></div>}
       {leagueLoadError && <div className="drlcc-empty" role="alert"><strong>LEAGUES COULD NOT BE LOADED</strong><p>{leagueLoadError}</p></div>}
       {!loadingLeagues && !leagueLoadError && activeLeagues.length === 0 && <div className="drlcc-empty"><strong>NO ACTIVE CLASSIC LEAGUES</strong><p>No active Classic Cup league memberships were found for this account.</p></div>}
-      <div className="drlcc-dashboard-grid">{activeLeagues.map((league) => <button key={league.id} type="button" className="drlcc-destination" onClick={() => openLeague(league)}><span>CLASSIC CUP / {league.memberRole.toUpperCase()}</span><strong>{league.name}</strong><small>{league.visibility.toUpperCase()} LEAGUE</small><b>OPEN LEAGUE NEWS ↗</b></button>)}</div>
+      <div className="drlcc-dashboard-grid">{activeLeagues.map((league) => <button key={league.id} type="button" className="drlcc-destination" onClick={() => openLeague(league)}><span>CLASSIC CUP / {league.memberRole.toUpperCase()}</span><strong>{league.name}</strong><small>{league.visibility.toUpperCase()} LEAGUE</small><b>OPEN LEAGUE DASHBOARD ↗</b></button>)}</div>
     </>;
   } else if (screen === "create-league") {
-    content = <><div className="drlcc-page-title"><span>CLASSIC CUP / LEAGUES</span><h1>CREATE LEAGUES</h1><p>Configure a new Classic Cup league.</p></div><form className="drlcc-form" onSubmit={(event) => { event.preventDefault(); setNotice("League creation is not connected. No league has been created or saved."); }}>
+    content = <><div className="drlcc-page-title"><span>CLASSIC CUP / LEAGUES</span><h1>CREATE LEAGUES</h1><p>Configure a new Classic Cup league.</p></div><form className="drlcc-form" onSubmit={(event) => { event.preventDefault(); navigate("setup-league"); }}>
       <label>LEAGUE NAME<input value={leagueName} onChange={(event) => setLeagueName(event.target.value)} placeholder="Enter league name" required maxLength={60} /></label>
-      <label>LEAGUE PRIVACY<select defaultValue="private"><option value="private">Private</option><option value="public">Public</option></select></label>
+      <label>LEAGUE PRIVACY<select value={privacy} onChange={event => setPrivacy(event.target.value === "public" ? "public" : "private")}><option value="private">Private</option><option value="public">Public</option></select></label>
       <p className="drlcc-inline-note">League creation requires the authenticated Classic Cup league service. This form is a UI workflow preview and does not save data.</p>
       <button type="submit" className="drlcc-primary-button" disabled={!leagueName.trim()}>CONTINUE TO LEAGUE SETUP</button>
     </form>{notice && <p className="drlcc-feedback" role="status">{notice}</p>}</>;
   } else if (screen === "join-leagues") {
-    content = <><div className="drlcc-page-title"><span>CLASSIC CUP / LEAGUES</span><h1>JOIN LEAGUES</h1><p>Find a public league or enter an invitation code for a private league.</p></div><form className="drlcc-form" onSubmit={(event) => { event.preventDefault(); setNotice("League discovery and joining are not connected. No membership has been created."); }}>
+    content = <><div className="drlcc-page-title"><span>CLASSIC CUP / LEAGUES</span><h1>JOIN LEAGUES</h1><p>Find a public league or enter an invitation code for a private league.</p></div><form className="drlcc-form" onSubmit={(event) => { event.preventDefault(); if (joinCode.trim()) setNotice("Invitation joining is not connected. No membership has been created."); else navigate("public-leagues"); }}>
       <label>LEAGUE SEARCH<input value={leagueSearch} onChange={(event) => setLeagueSearch(event.target.value)} placeholder="Search public leagues" /></label>
       <label>INVITATION CODE<input value={joinCode} onChange={(event) => setJoinCode(event.target.value)} placeholder="Enter private league code" maxLength={32} /></label>
       <p className="drlcc-inline-note">League discovery and membership changes require the authenticated Classic Cup league service. No league data is fabricated.</p>
       <button type="submit" className="drlcc-primary-button" disabled={!joinCode.trim() && !leagueSearch.trim()}>CONTINUE</button>
     </form>{notice && <p className="drlcc-feedback" role="status">{notice}</p>}</>;
+  } else if (screen === "setup-league") {
+    content = <section className="drlcc-panel"><h1>CLASSIC LEAGUE SETUP</h1><p>Name: {leagueName} · Visibility: {privacy}</p><div className="drlcc-empty"><strong>SETUP PREVIEW ONLY</strong><p>Commissioner configuration, invitations and creation require the authenticated Classic service. No league has been saved.</p></div></section>;
+  } else if (screen === "public-leagues") {
+    content = <section className="drlcc-panel"><h1>PUBLIC CLASSIC LEAGUES</h1><p>Search: {leagueSearch || "All public leagues"}</p><div className="drlcc-empty"><strong>DISCOVERY SERVICE NOT CONNECTED</strong><p>No public league list or membership has been fabricated.</p></div></section>;
+  } else if (!selectedLeague) {
+    content = <section className="drlcc-panel"><h1>SELECT A CLASSIC LEAGUE</h1><button type="button" onClick={() => navigate("active-leagues")}>Return to active leagues</button></section>;
   } else {
     content = <><div className="drlcc-page-title"><span>CLASSIC CUP / SELECTED LEAGUE</span><h1>{selectedLeague?.name ?? "LEAGUE DASHBOARD"}</h1><p>Private league facilities and publications for your selected Classic Cup membership.</p></div>
       <nav className="drlcc-league-tabs" aria-label="League navigation">{leagueTabs.map((tab) => <button type="button" key={tab.id} className={leagueTab === tab.id ? "is-active" : ""} onClick={() => setLeagueTab(tab.id)}>{tab.label}</button>)}</nav>
@@ -125,7 +130,8 @@ export default function DRLClassicCup({ onExit }: Props) {
       {leagueTab === "chatroom" && <section className="drlcc-panel"><div className="drlcc-panel-heading"><span>LEAGUE COMMUNICATION</span><h2>CHATROOM / COACHES BOX</h2></div><div className="drlcc-empty"><strong>CHAT SERVICE NOT CONNECTED</strong><p>League members' conversations and announcements will appear here when the secured Coaches Box service is connected.</p></div></section>}
       {leagueTab === "roster" && <><div className="drlcc-two-column"><RosterPanel onPlayerSelect={() => setNotice("Player details require the connected roster feed.")} /><PlayerProfilePanel /></div><LockoutNotice context="League roster actions" /></>}
       {leagueTab === "fixture" && <section className="drlcc-panel drlcc-round-swipe" {...fixtureSwipeProps}><div className="drlcc-panel-heading"><span>SELECTED LEAGUE</span><h2>FIXTURE</h2></div><div className="drlcc-round-stepper"><button type="button" onClick={() => setFixtureRound((round) => Math.max(1, round - 1))} disabled={fixtureRound === 1}>← PREVIOUS ROUND</button><strong>ROUND {fixtureRound}</strong><button type="button" onClick={() => setFixtureRound((round) => Math.min(30, round + 1))} disabled={fixtureRound === 30}>NEXT ROUND →</button></div><div className="drlcc-empty"><strong>FIXTURE SERVICE NOT CONNECTED</strong><p>League matchups and round schedules will appear here when the fixture service is connected.</p></div></section>}
-      {leagueTab === "ladder" && <LeagueLadderPanel />}
+      {leagueTab === "ladder" && <><nav className="drlcc-league-tabs" aria-label="Standings navigation">{LEAGUE_STANDINGS.map(item => <button type="button" key={item.id} aria-pressed={standing === item.id} className={standing === item.id ? "is-active" : ""} onClick={() => setStanding(item.id)}>{item.label}</button>)}</nav>{standing === "league" ? <LeagueLadderPanel/> : <section className="drlcc-panel"><h2>{standing === "player" ? "Player Award Standings" : "Coach Award Standings"}</h2><div className="drlcc-empty">Verified league award standings are not connected.</div></section>}</>}
+      {leagueTab === "settings" && <section className="drlcc-panel"><h2>League Settings</h2><p>{selectedLeague.memberRole === "commissioner" ? "Commissioner settings require server-authorised actions." : "Member preferences require the authorised league service."} No settings are saved.</p></section>}
       {leagueTab === "marketplace" && <MarketplacePanel />}
       {notice && <p className="drlcc-feedback" role="status">{notice}</p>}
     </>;

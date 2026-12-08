@@ -13,7 +13,7 @@ function Status({ children }: { children: string }) { return <span className="df
 function Heading({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
   return <div className="dfme-page-heading"><div><p className="dfme-eyebrow">{eyebrow}</p><h1>{title}</h1><p>{text}</p></div></div>;
 }
-export default function DFMExperience({ onEnterDigitalRugbyLeague, initialPage, onExit, onEnterFranchiseHQ }: { onEnterDigitalRugbyLeague: () => void; initialPage?: Page; onExit?: () => void; onEnterFranchiseHQ?: () => void }) {
+export default function DFMExperience({ onEnterDigitalRugbyLeague, initialPage, onExit, onEnterFranchiseHQ, onEnterFranchiseIdentity }: { onEnterDigitalRugbyLeague: () => void; initialPage?: Page; onExit?: () => void; onEnterFranchiseHQ?: () => void; onEnterFranchiseIdentity?: () => void }) {
   const [page, setPage] = useState<Page>(initialPage ?? "HQ Overview");
   const [menuOpen, setMenuOpen] = useState(false);
   const [newsTab, setNewsTab] = useState("Platform");
@@ -23,7 +23,7 @@ export default function DFMExperience({ onEnterDigitalRugbyLeague, initialPage, 
   const [coachRound, setCoachRound] = useState("1");
   const [marketCategory, setMarketCategory] = useState("Franchise-to-Franchise");
   const navigate = (next: Page) => { if (next === "Digital Rugby League") { setMenuOpen(false); onEnterDigitalRugbyLeague(); return; } if (next === "Franchise HQ") { setMenuOpen(false); if (onEnterFranchiseHQ) onEnterFranchiseHQ(); else setPage("Club Management"); return; } setPage(next); setMenuOpen(false); if (next === "Classic Cup" || next === "Draft Premiership") setCompetitionTab("Competition Overview"); };
-  if (page === "Club Management") return <FranchiseDevelopment onBack={onExit ?? (() => navigate("HQ Overview"))}/>;
+  if (page === "Club Management") return <FranchiseDevelopment onBack={onExit ?? (() => navigate("HQ Overview"))} {...(onEnterFranchiseIdentity?{onEnterIdentity:onEnterFranchiseIdentity}:{})}/>;
   const descriptions: Record<Page, string> = {
     "Competition": "Your competition hub for Digital Franchise Manager.",
     "Coach's Box": "Franchise coaching communication and discussion.",
@@ -36,7 +36,7 @@ export default function DFMExperience({ onEnterDigitalRugbyLeague, initialPage, 
     "Classic Cup": "Traditional fantasy competition workspace. Competition setup, league entry and management destinations are mapped here.",
     "Draft Premiership": "Franchise-based draft competition workspace. League setup, roster, fixture, ladder and market destinations are mapped here.",
     "Club Management": "Own, develop and manage your sporting organisation.",
-    "Newsroom": "Platform announcements, competition updates, team news and franchise publications.",
+    "Newsroom": "Platform announcements only. Franchise publications belong in Franchise HQ; competition news belongs in its own mode.",
     "DRLW": "Digital Rugby League Women's — dedicated sport environment.",
     "Franchise HQ": "This destination is closed and unavailable while its future scope is being defined."
   };
@@ -60,7 +60,7 @@ export default function DFMExperience({ onEnterDigitalRugbyLeague, initialPage, 
         <section className="dfme-standings-card"><div className="dfme-card-top"><span>COACHES</span><Status>{`ROUND ${coachRound}`}</Status></div><label>SELECT ROUND<select value={coachRound} onChange={e=>setCoachRound(e.target.value)}>{Array.from({length:30},(_,i)=><option key={i+1} value={String(i+1)}>Round {i+1}</option>)}</select></label><p>Coach standings will appear when official coach data is connected.</p></section>
       </div><div className="dfme-note"><strong>STANDINGS DATA</strong><p>Each section has its own independent round selector. No ladder positions, player statistics or coach results are invented.</p></div></div>}
       {page === "Marketplace" && <div className="dfme-flow-panel"><div className="dfme-tabs">{["Franchise-to-Franchise","Restricted Free Agent","Free Agents"].map((tab)=><button className={marketCategory===tab?"selected":""} key={tab} onClick={()=>setMarketCategory(tab)}>{tab}</button>)}</div><div className="dfme-empty"><span>MARKETPLACE / {marketCategory.toUpperCase()}</span><h2>{marketCategory.toUpperCase()}</h2><p>{marketCategory==="Franchise-to-Franchise"?"Transfers negotiated directly between franchises will be listed here.":marketCategory==="Restricted Free Agent"?"Restricted free agents and their signing process will be displayed here.":"Available free agents eligible for recruitment will be displayed here."}</p><Status>MARKET DATA NOT CONNECTED</Status></div></div>}
-      {page === "Newsroom" && <div className="dfme-flow-panel"><div className="dfme-tabs">{["Platform","Competitions","Teams","Transfers"].map((tab) => <button className={newsTab === tab ? "selected" : ""} key={tab} onClick={() => setNewsTab(tab)}>{tab}</button>)}</div><div className="dfme-empty"><span>NEWSROOM / {newsTab.toUpperCase()}</span><h2>PUBLICATION FEED NOT CONNECTED</h2><p>This destination is ready for published articles and announcements. No sample stories or invented results are displayed.</p><Status>AWAITING CONTENT SERVICE</Status></div></div>}
+      {page === "Newsroom" && <div className="dfme-flow-panel"><div className="dfme-tabs">{["Platform"].map((tab) => <button className={newsTab === tab ? "selected" : ""} key={tab} onClick={() => setNewsTab(tab)}>{tab}</button>)}</div><div className="dfme-empty"><span>NEWSROOM / {newsTab.toUpperCase()}</span><h2>PUBLICATION FEED NOT CONNECTED</h2><p>This destination is ready for published articles and announcements. No sample stories or invented results are displayed.</p><Status>AWAITING CONTENT SERVICE</Status></div></div>}
       {page === "DRLW" && <div className="dfme-empty"><span>DIGITAL RUGBY LEAGUE WOMEN'S</span><h2>SPORT ENVIRONMENT FOUNDATION</h2><p>The DRLW destination is mapped. Its competition rules, engines, player data and dedicated interface will be implemented as a separate sport experience.</p><Status>DESIGN FOUNDATION</Status></div>}
       {page === "Franchise HQ" && <div className="dfme-empty"><span>DFM / FRANCHISE HQ</span><h2>DESTINATION CLOSED</h2><p>Franchise HQ remains closed and inactive by instruction. No registration, identity builder, roster or franchise administration workflow is available.</p><Status>CLOSED</Status></div>}
     </div><SiteFooter/></section>

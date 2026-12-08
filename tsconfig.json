@@ -27,6 +27,9 @@
     },
     {
       "path": "./backend/dfm/sports/drl/persistence"
+    },
+    {
+      "path": "./backend/dfm/assets/identity"
     }
   ]
 }

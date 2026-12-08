@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any, List
 
 class FranchiseWizardConfig(BaseModel):
-    logo_type: str = Field(..., description="Mascot, Wordmark, Lettermark, Numerical, Geometrical, Geographical, or Hybrid")
+    logo_type: str = Field(..., description="Legacy scaffold: Mascot, Wordmark, Lettermark, Numerical, Geometrical, Geographical, Hybrid, Heraldic Crest, Heritage Emblem, Silhouette, Symbolic, or Minimalist. Canonical design contract is packages/contracts/src/identity-engine.ts.")
     sub_style: Optional[str] = Field(None, description="Specific sub-style configuration based on logo type")
     typography_style: Optional[str] = Field(None, description="Font style if typography/wordmark is selected")
     badge_enabled: bool = Field(..., description="Whether a shield/crest container is used")
@@ -14,7 +14,7 @@ class FranchiseIdentityCreate(BaseModel):
     user_id: str = Field(..., description="Supabase Auth UUID of the manager")
     primary_name: str = Field(..., min_length=2, max_length=40, description="Location e.g. Campbelltown")
     secondary_name: str = Field(..., min_length=2, max_length=40, description="Mascot / Geographical e.g. Crushers")
-    abbreviated_name: str = Field(..., min_length=3, max_length=4, description="3-4 Letter Abbreviation e.g. CRSH")
+    abbreviated_name: str = Field(..., min_length=3, max_length=4, description="Deprecated legacy input; not authoritative. Supported creation derives two initials from the full names and displays them only on request.")
     
     # Colour Palette (Black and white permitted for contrast)
     primary_colour: str = Field(..., description="Hex code for primary colour")
