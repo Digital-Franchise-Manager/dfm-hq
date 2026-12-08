@@ -1,4 +1,6 @@
 import React from "react";
+import { PlayerCardRoleBadge } from "../../../../../src/components/drl/PlayerCardRoleBadge";
+import type { PlayerCardRole } from "../../../../../src/components/drl/player-card-role";
 
 export type ClassicPlayer = {
   id: string;
@@ -8,6 +10,8 @@ export type ClassicPlayer = {
   price?: number;
   average?: number;
   totalPoints?: number;
+  // Scoped to the authenticated active squad, never a global player attribute.
+  role?: PlayerCardRole;
 };
 
 type RosterPanelProps = {
@@ -60,7 +64,7 @@ export function PlayerProfilePanel({ player }: { player?: ClassicPlayer }) {
   return <section className="drlcc-panel">
     <div className="drlcc-panel-heading"><span>ROSTER MANAGEMENT</span><h2>PLAYER PROFILE</h2></div>
     {player ? <div className="drlcc-player-profile">
-      <h3>{player.name}</h3><p>{player.club} · {player.position}</p>
+      <h3 className="drl-role-name">{player.name}<PlayerCardRoleBadge role={player.role} /></h3><p>{player.club} · {player.position}</p>
       <div className="drlcc-player-metrics"><span>PRICE <b>{player.price === undefined ? "—" : "$" + player.price}</b></span><span>AVERAGE <b>{player.average ?? "—"}</b></span><span>TOTAL <b>{player.totalPoints ?? "—"}</b></span></div>
       <div className="drlcc-player-actions">{actions.map((action) => <button type="button" key={action.key} disabled title="Player action service not connected"><b>{action.key}</b><span>{action.label}</span></button>)}</div>
     </div> : <div className="drlcc-player-profile">

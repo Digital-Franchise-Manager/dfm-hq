@@ -1,0 +1,4 @@
+.drl-role-name{display:flex;align-items:center;gap:.35rem;min-width:0;flex-wrap:wrap}
+.drl-role-badge{box-sizing:border-box;display:inline-grid;place-items:center;flex:none;width:1.5rem;height:1.5rem;aspect-ratio:1;border:2px solid #fff;border-radius:50%;color:#fff;vertical-align:middle}
+.drl-role-letters{display:block;font-family:Arial,sans-serif;font-size:.875rem;font-weight:800;line-height:1;text-align:center;letter-spacing:0}
+.drl-role-letters-vc{font-size:.625rem}
