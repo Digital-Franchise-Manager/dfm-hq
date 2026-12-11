@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 
@@ -15,8 +16,31 @@ def blob_sha(data):
 def md5(data):
     return hashlib.md5(data).hexdigest()
 
+def verify_preflight(manifest):
+    """Keep the review-only SQL inventory aligned with existing canonical evidence."""
+    preflight = (ROOT / "supabase/reconciliation/dfm-001f/preflight_read_only.sql").read_text()
+    rows = [(x["version"], x["name"], x["sql_md5"]) for x in manifest["hosted_versions"]]
+    if len(rows) != len({row[0] for row in rows}):
+        raise SystemExit("Duplicate migration version in manifest")
+    expected = ",\n".join("  ('%s','%s','%s')" % row for row in rows)
+    ledger_block = "WITH expected(version,name,sql_md5) AS (VALUES\n" + expected + "\n), actual AS ("
+    if ledger_block not in preflight:
+        raise SystemExit("DFM-001F ledger inventory differs from manifest")
+    inventory = (ROOT / "supabase/reconciliation/dfm-001d/inventory_assertions.sql").read_text()
+    inventory_array = inventory.split("expected text[] := ARRAY[", 1)[1].split("];", 1)[0]
+    table_names = re.findall(r"'((?:dfm_private|drl_archive|public)\.[a-z0-9_]+)'", inventory_array)
+    if not table_names or len(table_names) != len(set(table_names)):
+        raise SystemExit("Invalid DFM-001D application inventory")
+    expected_tables = ",\n".join("  ('%s','%s')" % tuple(name.split(".")) for name in table_names)
+    if "), expected_tables(schema_name,table_name) AS (VALUES\n" + expected_tables + "\n), actual_tables AS (" not in preflight:
+        raise SystemExit("DFM-001F table inventory differs from DFM-001D")
+    if f"(SELECT count(*)={len(rows)} FROM actual)" not in preflight or f"(SELECT count(*)={len(table_names)} FROM actual_tables)" not in preflight:
+        raise SystemExit("DFM-001F preflight counts differ from inventory")
+    print("Verified DFM-001F ledger and table inventory consistency.")
+
 def verify():
     m = json.loads(MANIFEST.read_text())
+    verify_preflight(m)
     canonical = {x["path"]: x for x in m["canonical_files"]}
     actual = {str(p.relative_to(ROOT)) for p in (ROOT / "supabase/migrations").glob("*.sql")}
     if actual != set(canonical):
