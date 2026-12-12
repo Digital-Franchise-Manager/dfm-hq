@@ -42,7 +42,8 @@
   "modules": [
     "B01-B05 proposed/foundation.sql",
     "B06 existing core and league membership SQL",
-    "B07 proposed/lockdown.sql"
+    "B07 proposed/lockdown.sql",
+    "B07 approved static role palette source (isolated only)"
   ],
   "runner": "test/run.sh",
   "guards": [

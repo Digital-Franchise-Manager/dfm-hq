@@ -13,4 +13,5 @@ END $$;
 \ir ../../../dfm/sports/drl/classic/league_membership.sql
 \ir ../../../dfm/sports/drl/draft/league_membership.sql
 \ir modes.sql
+\ir ../../../migrations/20261208092335_drl_player_card_role_definitions.sql
 \ir lockdown.sql

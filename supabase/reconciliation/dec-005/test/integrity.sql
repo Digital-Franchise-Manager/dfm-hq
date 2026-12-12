@@ -6,6 +6,7 @@ DO $$ DECLARE r record; n bigint; BEGIN
  IF n<>0 THEN RAISE EXCEPTION 'Unexpected player seed %',r.relname; END IF;
  END LOOP;
 END $$;
+DO $ BEGIN IF (SELECT count(*) FROM dfm_private.drl_player_card_role_definitions)<>3 THEN RAISE EXCEPTION 'Role palette missing'; END IF; END $;
 INSERT INTO auth.users VALUES ('00000000-0000-0000-0000-000000000001');
 INSERT INTO public.franchises(id,user_id,primary_name,secondary_name,abbreviated_name,primary_colour,secondary_colour,wizard_config,primary_logo_url,wordmark_logo_url,simplified_logo_url)
 VALUES ('00000000-0000-0000-0000-000000000011','00000000-0000-0000-0000-000000000001','Synthetic','One','SO','#123456','#FFFFFF','{}','/test.svg','/test.svg','/test.svg');
@@ -35,4 +36,23 @@ INSERT INTO dfm_private.drl_draft_player_ownership(league_id,drl_player_id,franc
 DO $$ BEGIN
  BEGIN INSERT INTO dfm_private.drl_draft_player_ownership SELECT * FROM dfm_private.drl_draft_player_ownership; RAISE EXCEPTION 'Duplicate Draft ownership accepted'; EXCEPTION WHEN unique_violation THEN NULL; END;
 END $$;
+INSERT INTO dfm_private.drl_classic_leagues(id,name,visibility,commissioner_user_id) VALUES('00000000-0000-0000-0000-000000000051','Synthetic Classic','public','00000000-0000-0000-0000-000000000001');
+INSERT INTO dfm_private.drl_classic_rule_versions VALUES('test-a',100,1,'{}'),('test-b',100,1,'{}');
+INSERT INTO dfm_private.drl_classic_price_versions(drl_player_id,season,round_number,version,price,rule_version,import_id) SELECT drl_player_id,2026,1,1,10,'test-a','00000000-0000-0000-0000-000000000041' FROM dfm_private.drl_nrl_player_master;
+INSERT INTO dfm_private.drl_classic_rosters VALUES('00000000-0000-0000-0000-000000000051','00000000-0000-0000-0000-000000000011',2026,1,'test-a',now());
+INSERT INTO dfm_private.drl_classic_roster_slots SELECT '00000000-0000-0000-0000-000000000051','00000000-0000-0000-0000-000000000011',2026,1,1,drl_player_id,1,'test-a' FROM dfm_private.drl_nrl_player_master;
+INSERT INTO dfm_private.nrl_fixtures VALUES('00000000-0000-0000-0000-000000000061','synthetic','fixture',2026,1,now(),'00000000-0000-0000-0000-000000000041');
+INSERT INTO dfm_private.nrl_stat_revisions SELECT '00000000-0000-0000-0000-000000000061',drl_player_id,1,'{}',false,'00000000-0000-0000-0000-000000000041' FROM dfm_private.drl_nrl_player_master;
+INSERT INTO dfm_private.nrl_stat_revisions SELECT '00000000-0000-0000-0000-000000000061',drl_player_id,2,'{}',true,'00000000-0000-0000-0000-000000000041' FROM dfm_private.drl_nrl_player_master;
+DO $ BEGIN
+ BEGIN INSERT INTO dfm_private.drl_classic_roster_slots SELECT league_id,franchise_id,season,round_number,2,drl_player_id,price_version,rule_version FROM dfm_private.drl_classic_roster_slots; RAISE EXCEPTION 'Duplicate Classic player accepted'; EXCEPTION WHEN unique_violation THEN NULL; END;
+ BEGIN UPDATE dfm_private.drl_classic_roster_slots SET rule_version='test-b'; RAISE EXCEPTION 'Mismatched rule accepted'; EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+ BEGIN INSERT INTO dfm_private.drl_classic_base_scores(fixture_id,drl_player_id,stat_revision,rule_version,base_score) SELECT fixture_id,drl_player_id,revision,'test-a',5 FROM dfm_private.nrl_stat_revisions WHERE NOT verified; RAISE EXCEPTION 'Unverified scoring input accepted'; EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+END $;
+INSERT INTO dfm_private.drl_classic_base_scores(fixture_id,drl_player_id,stat_revision,rule_version,base_score) SELECT fixture_id,drl_player_id,revision,'test-a',5 FROM dfm_private.nrl_stat_revisions WHERE verified;
+INSERT INTO dfm_private.drl_classic_captain_adjustments SELECT league_id,franchise_id,season,round_number,drl_player_id,2 FROM dfm_private.drl_classic_roster_slots;
+DO $ BEGIN
+ IF (SELECT base_score FROM dfm_private.drl_classic_base_scores)<>5 THEN RAISE EXCEPTION 'Captain adjustment altered base score'; END IF;
+ BEGIN UPDATE dfm_private.drl_classic_base_scores SET base_score=10; RAISE EXCEPTION 'Score history rewritten'; EXCEPTION WHEN SQLSTATE '55000' THEN NULL; END;
+END $;
 ROLLBACK;

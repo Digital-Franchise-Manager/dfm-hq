@@ -134,7 +134,7 @@ CREATE TABLE dfm_private.nrl_fixtures (
 CREATE TABLE dfm_private.nrl_stat_revisions (
  fixture_id uuid NOT NULL REFERENCES dfm_private.nrl_fixtures ON DELETE RESTRICT,drl_player_id bigint NOT NULL REFERENCES dfm_private.drl_nrl_player_master ON DELETE RESTRICT,
  revision integer NOT NULL CHECK(revision>0),stats jsonb NOT NULL CHECK(jsonb_typeof(stats)='object'),verified boolean NOT NULL DEFAULT false,
- import_id uuid NOT NULL REFERENCES dfm_private.nrl_import_runs ON DELETE RESTRICT,PRIMARY KEY(fixture_id,drl_player_id,revision)
+ import_id uuid NOT NULL REFERENCES dfm_private.nrl_import_runs ON DELETE RESTRICT,PRIMARY KEY(fixture_id,drl_player_id,revision),UNIQUE(fixture_id,drl_player_id,revision,verified)
 );
 CREATE TRIGGER stats_history_immutable BEFORE UPDATE OR DELETE ON dfm_private.nrl_stat_revisions FOR EACH ROW EXECUTE FUNCTION dfm_private.reject_history_change();
 CREATE TABLE dfm_private.drl_nrl_player_photo_assets (
