@@ -1,0 +1,7 @@
+# Hosted transition — deliberately non-executable
+Not authorised. Preserve Auth account/UUID, project, credentials, managed schemas and migration history. Never run the CI bootstrap against JARVIS.
+1. Reconcile current catalog and all 44 version/name/SQL fingerprints with DFM-001E; inventory views, triggers, FK, RLS, ACL, functions, scheduled jobs, Edge Function and client dependencies.
+2. Obtain private encrypted backup and actual isolated compatible Supabase restoration; record redacted counts and checksums. Archive historical NRL datasets, do not reimport retired rows.
+3. Validate candidate on fresh actual Supabase and isolated restored clone, including auth session, storage and API exposure. Finalise approved catalogue, economy, scoring, roster, pricing, data rights and compatibility.
+4. Produce explicit DFM-owned object allowlist and ordered forward-only migration, no broad CASCADE, preserve managed objects and historical ledger, lock/statement timeouts, assert exact preconditions and postconditions, reviewed rollback/forward correction. Generate canonical migration using current Supabase CLI only with separate approval. Resolve existing unapplied drafts without falsifying ledger.
+5. Obtain separate owner approval for exact SQL hash, maintenance, destructive application scope and recovery. Stop on drift, failed tests or unknown dependencies. Verify retained Auth UUID, empty new player data, ACLs, constraints and new migration only; no production deployment without separate approval.
