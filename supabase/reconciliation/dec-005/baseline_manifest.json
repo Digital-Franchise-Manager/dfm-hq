@@ -1,0 +1,55 @@
+{
+  "status": "CI-only candidate; hosted blocked",
+  "base": "2581ded29e7c14667b02cdf0bc94147f37c05bf2",
+  "history": {
+    "hosted": 44,
+    "canonical": 19,
+    "shared": 15,
+    "hosted_only": 29,
+    "unapplied": 4,
+    "reference": "supabase/reconciliation/dfm-001e/manifest.json"
+  },
+  "source_blobs": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha": "572fe10dcf9db89b1cf2a5ff45755c7181a99725"
+    },
+    {
+      "path": "supabase/dfm/sports/drl/core/drl_mode_persistence.sql",
+      "sha": "1a0a017d29d1e6d37394186261a080529e4c330e"
+    },
+    {
+      "path": "supabase/dfm/sports/drl/classic/league_membership.sql",
+      "sha": "b7c5af344c43a3626273ad0b8e62912e878955da"
+    },
+    {
+      "path": "supabase/dfm/sports/drl/draft/league_membership.sql",
+      "sha": "c0f6d0bc52837f0b4dde1d01e682a6ca1f0b7bab"
+    },
+    {
+      "path": "supabase/migrations/20261117194151_public_franchise_profiles_projection.sql",
+      "sha": "b79ab6c893d4ba063cbeee362274f745487442ec"
+    },
+    {
+      "path": "supabase/migrations/20261208092335_drl_player_card_role_definitions.sql",
+      "sha": "1a9fdc1fe28b121716f1685854ff0b673b5071cf"
+    },
+    {
+      "path": "supabase/reconciliation/dfm-001e/manifest.json",
+      "sha": "f26b2fc6c9284df62c631d13ce75e2d15a6f90a5"
+    }
+  ],
+  "modules": [
+    "B01-B05 proposed/foundation.sql",
+    "B06 existing core and league membership SQL",
+    "B07 proposed/lockdown.sql"
+  ],
+  "runner": "test/run.sh",
+  "guards": [
+    "GitHub Actions",
+    "loopback PostgreSQL",
+    "dfm_dec005_test",
+    "synthetic fixture marker"
+  ],
+  "production_transition": "BLOCKED"
+}
